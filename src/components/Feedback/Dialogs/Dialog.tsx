@@ -10,7 +10,7 @@ import TextButton from '../../Input/Button/TextButton';
 import TextField from '../../Input/Text Field/TextField';
 import {
   FILL_NEUTRAL_SUBTLE,
-  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
   OVERLAY_SCRIM,
 } from '../../../constants/colors';
@@ -27,6 +27,7 @@ type DialogProps = {
   textFieldKeyboardType?: KeyboardTypeOptions;
   textFieldMaxLength?: number;
   textFieldError?: string;
+  textFieldHelperText?: string;
   textFieldSuffix?: string;
   autoFocusTextField?: boolean;
   cancelLabel?: string;
@@ -49,6 +50,7 @@ function Dialog({
   textFieldKeyboardType,
   textFieldMaxLength,
   textFieldError,
+  textFieldHelperText,
   textFieldSuffix,
   autoFocusTextField = false,
   cancelLabel = '취소',
@@ -73,23 +75,26 @@ function Dialog({
       <View style={[styles.overlay, isKeyboardVisible && styles.overlayDocked]}>
         <KeyboardStickyView style={styles.stickyWrapper}>
           <View style={styles.card}>
-            <Text style={styles.title}>{title}</Text>
-            {description && <Text style={styles.description}>{description}</Text>}
-            {showTextField && (
-              <View style={styles.textFieldWrapper}>
-                <TextField
-                  value={textFieldValue}
-                  onChangeText={onChangeTextField ?? (() => {})}
-                  placeholder={textFieldPlaceholder ?? '텍스트'}
-                  keyboardType={textFieldKeyboardType}
-                  maxLength={textFieldMaxLength}
-                  error={textFieldError}
-                  suffix={textFieldSuffix}
-                  autoFocus={autoFocusTextField}
-                  onClear={onChangeTextField ? () => onChangeTextField('') : undefined}
-                />
-              </View>
-            )}
+            <View style={styles.content}>
+              <Text style={styles.title}>{title}</Text>
+              {description && <Text style={styles.description}>{description}</Text>}
+              {showTextField && (
+                <View style={styles.textFieldWrapper}>
+                  <TextField
+                    value={textFieldValue}
+                    onChangeText={onChangeTextField ?? (() => {})}
+                    placeholder={textFieldPlaceholder ?? '텍스트'}
+                    keyboardType={textFieldKeyboardType}
+                    maxLength={textFieldMaxLength}
+                    error={textFieldError}
+                    helperText={textFieldHelperText}
+                    suffix={textFieldSuffix}
+                    autoFocus={autoFocusTextField}
+                    onClear={onChangeTextField ? () => onChangeTextField('') : undefined}
+                  />
+                </View>
+              )}
+            </View>
             <View style={styles.footer}>
               {!singleButton && (
                 <TextButton
@@ -131,16 +136,19 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: FILL_NEUTRAL_SUBTLE,
     borderRadius: 4,
-    padding: 20,
+  },
+  content: {
+    paddingHorizontal: 24,
+    paddingVertical: 20,
   },
   title: {
-    ...TYPOGRAPHY.h3,
+    ...TYPOGRAPHY.subtitle2,
     color: FOREGROUND_PRIMARY,
   },
   description: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle4,
     marginTop: 4,
-    color: FOREGROUND_NEUTRAL_NORMAL,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   textFieldWrapper: {
     marginTop: 16,
@@ -148,8 +156,9 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: 8,
-    marginTop: 16,
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
 });
 

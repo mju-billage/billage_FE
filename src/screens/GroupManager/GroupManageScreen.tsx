@@ -47,6 +47,8 @@ import {
   LEAVE_GROUP_CONFIRM_TITLE,
   SNACKBAR_GROUP_DELETED_PREFIX,
   SNACKBAR_GROUP_DELETED_SUFFIX,
+  SNACKBAR_GROUP_LEFT_PREFIX,
+  SNACKBAR_GROUP_LEFT_SUFFIX,
 } from '../../constants/groupManagerScreenText';
 import {
   FEEDBACK_NEGATIVE_BOLD,
@@ -145,13 +147,25 @@ function GroupManageScreen() {
     }
     run(async () => {
       try {
+        const leftGroupName = group.name;
         await groupMembershipService.leaveGroup(group.id);
         setConfirmKind('none');
         if (getCachedGroups().length === 0) {
           navigation.reset({ index: 0, routes: [{ name: 'PostLogin' }] });
           return true;
         }
-        navigation.goBack();
+        navigation.reset({
+          index: 1,
+          routes: [
+            { name: 'Main', params: { screen: 'More' } },
+            {
+              name: 'AllGroups',
+              params: {
+                snackbarMessage: `${SNACKBAR_GROUP_LEFT_PREFIX}${leftGroupName}${SNACKBAR_GROUP_LEFT_SUFFIX}`,
+              },
+            },
+          ],
+        });
         return true;
       } catch (error) {
         handleApiError(error);

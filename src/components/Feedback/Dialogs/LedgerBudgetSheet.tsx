@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import BottomSheet from './BottomSheet';
 import TextField from '../../Input/Text Field/TextField';
 import Button from '../../Input/Button/Button';
-import { capDigits } from '../../../utils/currency';
+import { capDigits, formatWon } from '../../../utils/currency';
 import { TEXT_FIELD_MAX_LENGTH_ERROR } from '../../../constants/commonText';
 import {
   BUDGET_SAVE_LABEL,
@@ -42,7 +42,7 @@ function LedgerBudgetSheet({
         {BUDGET_SHEET_TITLE(ledgerName)}
       </Text>
       <TextField
-        value={value}
+        value={value ? formatWon(Number(value)) : ''}
         onChangeText={text => {
           const { value: next, overflow } = capDigits(
             text.replace(/[^0-9]/g, ''),
@@ -57,7 +57,6 @@ function LedgerBudgetSheet({
         keyboardType="number-pad"
         error={error}
         suffix="원"
-        autoFocus
       />
       <View style={styles.buttonRow}>
         <View style={styles.cancelButton}>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -51,13 +51,9 @@ import {
   TRANSACTION_MEMO_EMPTY_PLACEHOLDER,
   TRANSACTION_MEMO_LABEL,
   TRANSACTION_PAYER_COUNT_SUFFIX,
-  TRANSACTION_RECEIPT_AMOUNT_LABEL,
   TRANSACTION_RECEIPT_DETAIL_LABEL,
-  TRANSACTION_RECEIPT_ITEM_NAME_LABEL,
   TRANSACTION_RECEIPT_ITEMS_EMPTY_LABEL,
   TRANSACTION_RECEIPT_LABEL,
-  TRANSACTION_RECEIPT_QUANTITY_LABEL,
-  TRANSACTION_RECEIPT_UNIT_PRICE_LABEL,
 } from '../../constants/ledgerScreenText';
 import {
   DATE_SHEET_TITLE_EXPENSE,
@@ -78,14 +74,17 @@ import {
   TEXT_INPUT_SHEET_EDIT_LABEL,
   TRANSACTION_REGISTER_RECEIPT_MAX,
 } from '../../constants/transactionScreenText';
-import { FOREGROUND_DISABLED } from '../../constants/colors';
+import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import Divider from '../../components/Data Display/Divider/Divider';
+import Receipt from '../../components/Data Display/Receipt/Receipt';
 import { formatFullDate } from '../../utils/dateHeader';
 import { transactionDetailLayoutStyles as layoutStyles } from '../Transactions/transactionDetailLayout';
 
 const EDIT_ICON = require('../../assets/icons/action/Edit.png');
 const DELETE_ICON = require('../../assets/icons/action/Delete.png');
+const CHEVRON_DOWN_ICON = require('../../assets/icons/nav/Chevron Down.png');
+const CHEVRON_UP_ICON = require('../../assets/icons/nav/Chevron Up.png');
 
 type TransactionDetailNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -127,6 +126,7 @@ function TransactionDetailScreen() {
   const [managerOptions, setManagerOptions] = useState<{ key: string; label: string }[]>([]);
   const [ledgerOptions, setLedgerOptions] = useState<{ key: string; label: string }[]>([]);
   const [pendingScanValues, setPendingScanValues] = useState<ScanApplyValues | null>(null);
+  const [receiptDetailExpanded, setReceiptDetailExpanded] = useState(true);
   const { isLocked: isApproving, run: runApprove } = useSubmitLock();
   const { isLocked: isDeleting, run: runDelete } = useSubmitLock();
   const { isLocked: isPatching, run: runPatch } = useSubmitLock();
@@ -597,40 +597,22 @@ function TransactionDetailScreen() {
 
         {entry.receiptFiles.length > 0 && (
           <View style={layoutStyles.section}>
-            <Text style={layoutStyles.receiptSectionLabel}>{TRANSACTION_RECEIPT_DETAIL_LABEL}</Text>
-            {entry.ocr && entry.ocr.items.length > 0 ? (
-              <View style={styles.ocrTable}>
-                <View style={styles.ocrRow}>
-                  <Text style={[styles.ocrCell, styles.ocrCellName, styles.ocrHeaderText]}>
-                    {TRANSACTION_RECEIPT_ITEM_NAME_LABEL}
-                  </Text>
-                  <Text style={[styles.ocrCell, styles.ocrCellQuantity, styles.ocrHeaderText]}>
-                    {TRANSACTION_RECEIPT_QUANTITY_LABEL}
-                  </Text>
-                  <Text style={[styles.ocrCell, styles.ocrCellUnitPrice, styles.ocrHeaderText]}>
-                    {TRANSACTION_RECEIPT_UNIT_PRICE_LABEL}
-                  </Text>
-                  <Text style={[styles.ocrCell, styles.ocrCellAmount, styles.ocrHeaderText]}>
-                    {TRANSACTION_RECEIPT_AMOUNT_LABEL}
-                  </Text>
-                </View>
-                {entry.ocr.items.map((item, index) => (
-                  <View key={index} style={styles.ocrRow}>
-                    <Text style={[styles.ocrCell, styles.ocrCellName]}>{item.name}</Text>
-                    <Text style={[styles.ocrCell, styles.ocrCellQuantity]}>
-                      {item.quantity != null ? item.quantity : ''}
-                    </Text>
-                    <Text style={[styles.ocrCell, styles.ocrCellUnitPrice]}>
-                      {item.unitPrice != null ? item.unitPrice.toLocaleString() : ''}
-                    </Text>
-                    <Text style={[styles.ocrCell, styles.ocrCellAmount]}>
-                      {item.amount != null ? item.amount.toLocaleString() : ''}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <Text style={styles.ocrEmptyText}>{TRANSACTION_RECEIPT_ITEMS_EMPTY_LABEL}</Text>
+            <Pressable
+              style={layoutStyles.sectionLabelRow}
+              onPress={() => setReceiptDetailExpanded(expanded => !expanded)}
+            >
+              <Text style={layoutStyles.receiptSectionLabel}>{TRANSACTION_RECEIPT_DETAIL_LABEL}</Text>
+              <Image
+                source={receiptDetailExpanded ? CHEVRON_UP_ICON : CHEVRON_DOWN_ICON}
+                style={styles.receiptDetailChevron}
+              />
+            </Pressable>
+            {receiptDetailExpanded && (
+              entry.ocr && entry.ocr.items.length > 0 ? (
+                <Receipt items={entry.ocr.items} total={entry.amount} />
+              ) : (
+                <Text style={styles.ocrEmptyText}>{TRANSACTION_RECEIPT_ITEMS_EMPTY_LABEL}</Text>
+              )
             )}
           </View>
         )}
@@ -780,37 +762,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
-  ocrTable: {
-    gap: 8,
-  },
-  ocrRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  ocrCell: {
-    ...TYPOGRAPHY.body3,
-  },
-  ocrHeaderText: {
-    color: FOREGROUND_DISABLED,
-  },
-  ocrCellName: {
-    flex: 2,
-  },
-  ocrCellQuantity: {
-    flex: 1,
-    textAlign: 'right',
-  },
-  ocrCellUnitPrice: {
-    flex: 1,
-    textAlign: 'right',
-  },
-  ocrCellAmount: {
-    flex: 1,
-    textAlign: 'right',
-  },
   ocrEmptyText: {
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_DISABLED,
+  },
+  receiptDetailChevron: {
+    width: 20,
+    height: 20,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
 });
 

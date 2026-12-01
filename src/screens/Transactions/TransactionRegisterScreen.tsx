@@ -57,6 +57,7 @@ import DetailFieldRow from '../../components/Data Display/Lists/DetailFieldRow';
 import Divider from '../../components/Data Display/Divider/Divider';
 import AttachmentAddButton, { ATTACHMENT_SIZE } from '../../components/Input/Button/AttachmentAddButton';
 import Thumbnail from '../../components/Data Display/Image Placeholder/Thumbnail';
+import Receipt from '../../components/Data Display/Receipt/Receipt';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import TransactionDateSheet from './TransactionDateSheet';
@@ -67,6 +68,7 @@ import {
   useReceiptAttachments,
   type ScanApplyValues,
 } from '../../hooks/useReceiptAttachments';
+import type { OcrItem } from '../../services/ocrService';
 import { todayKey } from '../../utils/calendarGrid';
 import { truncateWithEllipsis } from '../../utils/truncateWithEllipsis';
 import { capDigits } from '../../utils/currency';
@@ -94,6 +96,7 @@ import {
   TRANSACTION_MANAGER_LABEL,
   TRANSACTION_MEMO_LABEL,
   TRANSACTION_MEMO_PLACEHOLDER,
+  TRANSACTION_RECEIPT_DETAIL_LABEL,
   TRANSACTION_RECEIPT_LABEL,
 } from '../../constants/ledgerScreenText';
 import {
@@ -224,6 +227,7 @@ function TransactionRegisterScreen() {
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>('none');
   const [activeDialog, setActiveDialog] = useState<ActiveDialog>('none');
   const [pendingScanResult, setPendingScanResult] = useState<ScanApplyValues | null>(null);
+  const [scannedReceiptItems, setScannedReceiptItems] = useState<(OcrItem & { name: string })[]>([]);
   const { isLocked, run } = useSubmitLock();
   const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null);
 
@@ -235,8 +239,13 @@ function TransactionRegisterScreen() {
   const applyScanValues = (values: ScanApplyValues) => {
     setAmount(values.amount);
     if (values.date !== null) {
-      setDate(values.date);
+      setDate(fromIsoDate(values.date));
     }
+    // 이름을 못 읽은 줄은 "상품명" 칸에 보여줄 게 없다 — 서버가 상세 조회 때 돌려주는
+    // EntryOcrItem 도 name 이 항상 있는 것만 담겨 온다(types/entry.ts), 그 기준과 맞춘다.
+    setScannedReceiptItems(
+      values.items.filter((item): item is OcrItem & { name: string } => item.name != null),
+    );
   };
 
   const handleScanRecognized = (
@@ -250,8 +259,9 @@ function TransactionRegisterScreen() {
     }
     // 사용자가 이미 채워 둔 값을 말없이 덮지 않는다. 서버가 못 읽어 비운 칸은 충돌이 아니다.
     const amountConflict = amount !== 0 && amount !== values.amount;
+    const scannedDate = values.date !== null ? fromIsoDate(values.date) : null;
     const dateConflict =
-      values.date !== null && date !== todayKey() && date !== values.date;
+      scannedDate !== null && date !== todayKey() && date !== scannedDate;
 
     if (amountConflict || dateConflict) {
       setPendingScanResult(values);
@@ -282,6 +292,7 @@ function TransactionRegisterScreen() {
     setScreenLoadState('loading');
     try {
       const group = getActiveGroup();
+      let defaultManagerUserId = '';
       if (group) {
         const memberships = await groupMembershipService.getMemberships(group.id);
         const options = memberships.map(m => ({ key: m.userId, label: m.name }));
@@ -293,12 +304,25 @@ function TransactionRegisterScreen() {
           if (myOption) {
             setManagerUserId(myOption.key);
             setManagerName(myOption.label);
+            defaultManagerUserId = myOption.key;
           }
         }
       }
       if (mode === 'createReal' || viewerIsOwner) {
         const ledgers = group ? await ledgerService.getAllLedgersInGroup(group.id) : [];
         setLedgerOptions(ledgers.map(l => ({ id: l.id, name: l.name })));
+      }
+      if (mode === 'createReal') {
+        // 아무것도 안 바꾼 채 이전으로 나갈 때 이탈 확인 모달을 안 띄우기 위한 기준값.
+        setInitialSnapshot({
+          title: '',
+          amount: 0,
+          occurredOn: toIsoDate(todayKey()),
+          memo: '',
+          managerUserId: defaultManagerUserId,
+          receiptFileIds: [],
+          ledgerId: '',
+        });
       }
       if (mode === 'editReal') {
         const detail = await entryService.getEntryDetail(transactionId!);
@@ -394,7 +418,30 @@ function TransactionRegisterScreen() {
     setAmount(next);
   };
 
+  /** 초기값(진입 시점) 대비 아무것도 안 바뀌었으면 이탈 확인 모달 없이 바로 나간다. */
+  const hasChanges = (): boolean => {
+    if (!initialSnapshot) {
+      return true;
+    }
+    const uploadedReceiptFileIds = attachments.items
+      .filter((item): item is typeof item & { fileId: number } => item.fileId !== undefined)
+      .map(item => item.fileId);
+    return (
+      itemName.trim() !== initialSnapshot.title ||
+      amount !== initialSnapshot.amount ||
+      toIsoDate(date) !== initialSnapshot.occurredOn ||
+      memo.trim() !== initialSnapshot.memo ||
+      (managerUserId ?? '') !== initialSnapshot.managerUserId ||
+      ledgerId !== initialSnapshot.ledgerId ||
+      !sameNumberSet(uploadedReceiptFileIds, initialSnapshot.receiptFileIds)
+    );
+  };
+
   const handleBack = () => {
+    if (!hasChanges()) {
+      navigation.goBack();
+      return;
+    }
     setActiveDialog('leave');
   };
 
@@ -571,6 +618,7 @@ function TransactionRegisterScreen() {
                 suffix="원"
                 inputStyle={layoutStyles.amountText}
                 error={amountError}
+                plain
               />
             </View>
             <Pressable onPress={() => amountInputRef.current?.focus()} hitSlop={8}>
@@ -644,6 +692,14 @@ function TransactionRegisterScreen() {
                 />
               ))}
             </View>
+            {scannedReceiptItems.length > 0 && (
+              <View style={layoutStyles.section}>
+                <Text style={layoutStyles.receiptSectionLabel}>
+                  {TRANSACTION_RECEIPT_DETAIL_LABEL}
+                </Text>
+                <Receipt items={scannedReceiptItems} total={amount} />
+              </View>
+            )}
           </View>
         </ScrollView>
       ) : (
@@ -669,6 +725,7 @@ function TransactionRegisterScreen() {
             suffix="원"
             inputStyle={styles.amountValue}
             error={amountError}
+            plain
           />
 
           <SelectionListItem
@@ -713,6 +770,9 @@ function TransactionRegisterScreen() {
             value={truncateWithEllipsis(memo) || TRANSACTION_MEMO_PLACEHOLDER}
             onPress={() => setActiveSheet('memo')}
           />
+          <View style={layoutStyles.dividerWrapper}>
+            <Divider variant="inset" />
+          </View>
 
           <View style={styles.section}>
             <View style={layoutStyles.sectionLabelRow}>
@@ -742,6 +802,14 @@ function TransactionRegisterScreen() {
                 />
               ))}
             </View>
+            {scannedReceiptItems.length > 0 && (
+              <View style={styles.section}>
+                <Text style={layoutStyles.receiptSectionLabel}>
+                  {TRANSACTION_RECEIPT_DETAIL_LABEL}
+                </Text>
+                <Receipt items={scannedReceiptItems} total={amount} />
+              </View>
+            )}
           </View>
         </ScrollView>
       )}
@@ -793,6 +861,7 @@ function TransactionRegisterScreen() {
         selectedKey={managerUserId || undefined}
         onClose={() => setActiveSheet('none')}
         onSelect={handleSelectManager}
+        confirmLabel={mode === 'editReal' ? TEXT_INPUT_SHEET_EDIT_LABEL : undefined}
       />
       <TransactionSingleSelectSheet
         visible={activeSheet === 'ledger' && canChangeLedger}

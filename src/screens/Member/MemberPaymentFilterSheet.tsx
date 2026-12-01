@@ -332,6 +332,7 @@ const styles = StyleSheet.create({
   },
   chipFlex: {
     flex: 1,
+    paddingHorizontal: 8,
   },
   dateRangeFieldWrapper: {
     marginTop: 8,

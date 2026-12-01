@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { Animated, Image, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Image, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as fileService from '../../services/fileService';
 import * as ocrService from '../../services/ocrService';
 import { ApiError } from '../../services/apiClient';
@@ -10,14 +11,14 @@ import {
   SNACKBAR_SCAN_ERROR_ATTACHED,
   SNACKBAR_SCAN_NETWORK_ERROR_ATTACHED,
 } from '../../constants/transactionScreenText';
-import {
-  BORDER_NEUTRAL_NORMAL,
-  FILL_NEUTRAL_NORMAL,
-  FOREGROUND_SECONDARY,
-  GREY_800,
-} from '../../constants/colors';
+import { BASIC_0, FOREGROUND_SECONDARY, GREY_800 } from '../../constants/colors';
 
-const PREVIEW_SIZE = 240;
+const CHEVRON_LEFT_ICON = require('../../assets/icons/nav/Chevron Left.png');
+const CLOSE_ICON = require('../../assets/icons/action/Close.png');
+
+const SWEEP_BAND_HEIGHT = 120;
+/** 진짜 그라데이션 라이브러리 없이, 불투명도 다른 띠를 겹쳐 그라데이션처럼 보이게 한다. */
+const SWEEP_BAND_OPACITIES = [0.04, 0.12, 0.28, 0.5, 0.28, 0.12, 0.04];
 
 /**
  * 스캔 결과. 인식에 성공하면 `result`가 오고, 실패해도 **업로드된 `fileId`는 남는다** —
@@ -44,6 +45,7 @@ export type ScanOutcome =
 type ReceiptScanningViewProps = {
   image: PickedImage;
   onComplete: (outcome: ScanOutcome) => void;
+  onCancel: () => void;
 };
 
 /**
@@ -56,10 +58,12 @@ type ReceiptScanningViewProps = {
  * 장치). 서버가 2026-09-21에 배포되면서 실제 호출로 바꿨고, 이제 애니메이션은 고정
  * 시간이 아니라 **실제 응답이 올 때까지** 돈다.
  */
-function ReceiptScanningView({ image, onComplete }: ReceiptScanningViewProps) {
+function ReceiptScanningView({ image, onComplete, onCancel }: ReceiptScanningViewProps) {
   const sweep = useRef(new Animated.Value(0)).current;
   /** 언마운트 뒤 늦게 도착한 응답으로 화면을 전환하지 않기 위한 표식. */
   const alive = useRef(true);
+  const [containerHeight, setContainerHeight] = useState(0);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -91,18 +95,32 @@ function ReceiptScanningView({ image, onComplete }: ReceiptScanningViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const sweepRange = Math.max(containerHeight - SWEEP_BAND_HEIGHT, 0);
   const translateY = sweep.interpolate({
     inputRange: [0, 1],
-    outputRange: [0, PREVIEW_SIZE],
+    outputRange: [0, sweepRange],
   });
 
   return (
-    <View style={styles.container}>
-      <View style={styles.previewBox}>
-        <Image source={{ uri: image.uri }} style={styles.previewImage} resizeMode="cover" />
-        <Animated.View
-          style={[styles.sweepLine, { transform: [{ translateY }] }]}
-        />
+    <View
+      style={styles.container}
+      onLayout={event => setContainerHeight(event.nativeEvent.layout.height)}
+    >
+      <Image source={{ uri: image.uri }} style={styles.previewImage} resizeMode="cover" />
+      {containerHeight > 0 && (
+        <Animated.View style={[styles.sweepBand, { transform: [{ translateY }] }]}>
+          {SWEEP_BAND_OPACITIES.map((opacity, index) => (
+            <View key={index} style={[styles.sweepBandSlice, { opacity }]} />
+          ))}
+        </Animated.View>
+      )}
+      <View style={[styles.headerRow, { paddingTop: insets.top + 8 }]}>
+        <Pressable onPress={onCancel} hitSlop={8}>
+          <Image source={CHEVRON_LEFT_ICON} style={styles.headerIcon} />
+        </Pressable>
+        <Pressable onPress={onCancel} hitSlop={8}>
+          <Image source={CLOSE_ICON} style={styles.headerIcon} />
+        </Pressable>
       </View>
     </View>
   );
@@ -168,27 +186,37 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: GREY_800,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  previewBox: {
-    width: PREVIEW_SIZE,
-    height: PREVIEW_SIZE,
-    borderRadius: 12,
-    backgroundColor: FILL_NEUTRAL_NORMAL,
-    borderWidth: 1,
-    borderColor: BORDER_NEUTRAL_NORMAL,
     overflow: 'hidden',
   },
   previewImage: {
     width: '100%',
     height: '100%',
-    position: 'absolute',
   },
-  sweepLine: {
+  sweepBand: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    height: SWEEP_BAND_HEIGHT,
+  },
+  sweepBandSlice: {
+    flex: 1,
     width: '100%',
-    height: 2,
     backgroundColor: FOREGROUND_SECONDARY,
+  },
+  headerRow: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+  },
+  headerIcon: {
+    width: 24,
+    height: 24,
+    tintColor: BASIC_0,
   },
 });
 

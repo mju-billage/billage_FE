@@ -16,6 +16,7 @@ import ReceiptScanFailedView from '../screens/Transactions/ReceiptScanFailedView
 import ReceiptGalleryPickerScreen from '../screens/Transactions/ReceiptGalleryPickerScreen';
 import { captureWithFeedback, type PickedImage } from '../utils/imagePicker';
 import * as fileService from '../services/fileService';
+import type { OcrItem } from '../services/ocrService';
 import { toUserErrorMessage } from '../constants/apiErrorMessages';
 import {
   RECEIPT_DELETE_CANCEL_LABEL,
@@ -67,6 +68,7 @@ export type ScanApplyValues = {
   amount: number;
   date: string | null;
   merchantName: string | null;
+  items: OcrItem[];
 };
 
 type AttachStage =
@@ -125,10 +127,23 @@ export function useReceiptAttachments({
     setItems(current => current.filter(item => item.key !== key));
   };
 
-  /** X 버튼이 호출하는 진입점. 바로 지우지 않고 확인 모달부터 띄운다(QA-044). */
+  /**
+   * X 버튼이 호출하는 진입점. 스캔(OCR)으로 붙은 증빙만 확인 모달을 띄우고(QA-044),
+   * 촬영·갤러리로 붙은 증빙은 바로 지운다.
+   */
   const requestRemove = (key: string) => {
-    setPendingRemoveKey(key);
-    setDialog('removeConfirm');
+    const item = itemsRef.current.find(current => current.key === key);
+    if (item?.fromScan) {
+      setPendingRemoveKey(key);
+      setDialog('removeConfirm');
+      return;
+    }
+    const remainingFileIds = itemsRef.current
+      .filter(current => current.key !== key)
+      .filter((current): current is ReceiptItem & { fileId: number } => current.fileId !== undefined)
+      .map(current => current.fileId);
+    removeItem(key);
+    onConfirmRemove?.(remainingFileIds, key);
   };
 
   const confirmRemove = () => {
@@ -324,6 +339,7 @@ export function useReceiptAttachments({
             amount: outcome.result.totalAmount,
             date: outcome.result.purchasedOn,
             merchantName: outcome.result.merchantName,
+            items: outcome.result.items,
           },
           { attached: false },
         );
@@ -346,6 +362,7 @@ export function useReceiptAttachments({
         amount: outcome.result.totalAmount,
         date: outcome.result.purchasedOn,
         merchantName: outcome.result.merchantName,
+        items: outcome.result.items,
       },
       { attached: true },
     );
@@ -353,7 +370,13 @@ export function useReceiptAttachments({
 
   let stageView = null;
   if (stage.kind === 'scanning') {
-    stageView = <ReceiptScanningView image={stage.image} onComplete={handleScanComplete} />;
+    stageView = (
+      <ReceiptScanningView
+        image={stage.image}
+        onComplete={handleScanComplete}
+        onCancel={returnToForm}
+      />
+    );
   } else if (stage.kind === 'scanFailed') {
     stageView = (
       <ReceiptScanFailedView onRetry={() => handleTakePhoto('scan')} />

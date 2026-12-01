@@ -49,7 +49,7 @@ function MemberListItem({
         </Text>
       </View>
       {showAmount && amount != null && (
-        <Text style={styles.amount}>{formatWon(amount)}</Text>
+        <Text style={styles.amount}>{formatWon(amount)}원</Text>
       )}
     </Pressable>
   );
@@ -72,16 +72,16 @@ const styles = StyleSheet.create({
   leftGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
   },
   name: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle4,
   },
   nameDisabled: {
     color: FOREGROUND_DISABLED,
   },
   amount: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle4,
   },
 });
 

@@ -210,6 +210,7 @@ function GroupProfileEditScreen() {
 
         <TextField
           label={GROUP_PROFILE_EDIT_NAME_LABEL}
+          required
           value={name}
           onChangeText={text => {
             setName(text);
@@ -296,7 +297,7 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
   avatarRow: {
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     marginBottom: 32,
   },
   cameraBadge: {

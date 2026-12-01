@@ -104,7 +104,7 @@ function DuesStatusCard({
                 <Image source={MONEY_ICON} style={styles.icon} />
                 <Text style={styles.summaryDenominator}>
                   <Text style={styles.summaryHighlight}>
-                    {formatWon(paidAmount)}원
+                    {formatWon(paidAmount)}
                   </Text>{' '}
                   / {formatWon(totalAmount)}원
                 </Text>
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle4,
     color: FOREGROUND_PRIMARY,
   },
   statusSection: {
@@ -179,16 +179,16 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   icon: {
-    width: 16,
-    height: 16,
+    width: 24,
+    height: 24,
     tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   summaryDenominator: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle2,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   summaryHighlight: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle2,
     color: FOREGROUND_SECONDARY,
   },
   periodColumn: {

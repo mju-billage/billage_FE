@@ -58,7 +58,7 @@ const SQUARE_RADIUS = 2;
 
 const styles = StyleSheet.create({
   label: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.overline,
     alignSelf: 'flex-end',
     color: FOREGROUND_NEUTRAL_SUBTLE,
     marginBottom: 4,

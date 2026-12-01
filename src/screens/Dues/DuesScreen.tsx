@@ -51,14 +51,17 @@ type DuesNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type DuesRouteProp = RouteProp<MainTabParamList, 'Dues'>;
 
 function toCardProps(dues: DuesSummary) {
-  const isClosed = dues.status === 'CLOSED';
+  const daysLeft = daysUntil(dues.dueDate);
+  // 마감일이 지났는데 아직 수동 마감 전인 회비. 백엔드가 자동 마감(내역 생성 포함)을
+  // 처리해주기 전까지는 프론트에서 '마감'처럼 보여주기만 한다 — 실제 status 는 여전히 OPEN.
+  const isOverdue = dues.status === 'OPEN' && daysLeft < 0;
+  const isClosed = dues.status === 'CLOSED' || isOverdue;
   const isScheduled = dues.status === 'SCHEDULED';
   const state: 'active' | 'upcoming' | 'ended' = isClosed
     ? 'ended'
     : isScheduled
     ? 'upcoming'
     : 'active';
-  const daysLeft = daysUntil(dues.dueDate);
   const dateBadgeLabel = isClosed
     ? DUES_BADGE_CLOSED
     : isScheduled
@@ -113,13 +116,29 @@ function DuesScreen() {
         setLoadState('error');
         return;
       }
-      const result = await duesService.getDuesList(group.id, {
+      let result = await duesService.getDuesList(group.id, {
         status: filter === 'inProgress' ? 'OPEN' : undefined,
       });
+      // 마감일이 지났는데 아직 OPEN 인 회비를 여기서 자동 마감한다 — 수동 '마감하기'와
+      // 동일한 API를 더 일찍 부르는 것뿐이라 내역 생성 등 마감 처리는 기존과 완전히 같다.
+      if (group.myRole === 'OWNER') {
+        const overdueIds = result
+          .filter(item => item.status === 'OPEN' && daysUntil(item.dueDate) < 0)
+          .map(item => item.id);
+        if (overdueIds.length > 0) {
+          await Promise.allSettled(overdueIds.map(id => duesService.closeDues(id)));
+          result = await duesService.getDuesList(group.id, {
+            status: filter === 'inProgress' ? 'OPEN' : undefined,
+          });
+        }
+      }
       const sorted = [...result].sort((a, b) => {
         const aScheduled = a.status === 'SCHEDULED' ? 1 : 0;
         const bScheduled = b.status === 'SCHEDULED' ? 1 : 0;
-        return aScheduled - bScheduled;
+        if (aScheduled !== bScheduled) {
+          return aScheduled - bScheduled;
+        }
+        return daysUntil(a.dueDate) - daysUntil(b.dueDate);
       });
       setDues(sorted);
       setLoadState('ready');

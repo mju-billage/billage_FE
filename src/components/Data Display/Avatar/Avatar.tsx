@@ -4,7 +4,7 @@ import {
   BORDER_NEUTRAL_NORMAL,
   BORDER_SECONDARY_SUBTLE,
   FILL_NEUTRAL_NORMAL,
-  FILL_SECONDARY_SUBTLER,
+  FILL_SECONDARY_SUBTLE,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 
@@ -28,7 +28,7 @@ type AvatarProps =
       style?: AvatarStyleVariant;
     };
 
-const SIZE_BY_KEY: Record<AvatarSize, number> = { sm: 28, md: 36, lg: 48, xl: 88 };
+const SIZE_BY_KEY: Record<AvatarSize, number> = { sm: 24, md: 36, lg: 48, xl: 88 };
 
 export function getSquircleRadius(dimension: number): number {
   return dimension * (7 / 24);
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   default: {
-    backgroundColor: FILL_SECONDARY_SUBTLER,
+    backgroundColor: FILL_SECONDARY_SUBTLE,
     borderWidth: 1,
     borderColor: BORDER_SECONDARY_SUBTLE,
   },

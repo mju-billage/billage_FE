@@ -150,14 +150,13 @@ function PaymentManagementCard({
   totalAmount,
   progressRatio,
   state,
-  fullWidth = false,
 }: PaymentManagementCardProps) {
   const ended = state === 'ended';
   return (
-    <View style={[styles.card, fullWidth && styles.cardFullWidth, ended && styles.cardEnded]}>
+    <View style={[styles.card, styles.cardPaymentManagement, ended && styles.cardEnded]}>
       <View style={styles.badgeRow}>
         <Text
-          style={[styles.groupName, ended && styles.textEnded]}
+          style={[styles.groupNamePaymentManagement, ended && styles.textEnded]}
           numberOfLines={1}
           accessibilityLabel={title}
         >
@@ -172,7 +171,7 @@ function PaymentManagementCard({
           </Text>
         </View>
         <Text style={[styles.paymentSummaryAmount, ended && styles.textEnded]}>
-          {formatWon(paidAmount)}원 / {formatWon(totalAmount)}원
+          {formatWon(paidAmount)} / {formatWon(totalAmount)}원
         </Text>
       </View>
       <ProgressBar
@@ -197,6 +196,11 @@ const styles = StyleSheet.create({
   },
   cardFullWidth: {
     width: '100%',
+  },
+  cardPaymentManagement: {
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
   },
   cardEnded: {
     backgroundColor: FILL_NEUTRAL_NORMAL,
@@ -223,6 +227,10 @@ const styles = StyleSheet.create({
   },
   groupName: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+  },
+  groupNamePaymentManagement: {
+    ...TYPOGRAPHY.subtitle4,
     color: FOREGROUND_NEUTRAL_NORMAL,
   },
   description: {
@@ -273,7 +281,7 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.h3,
   },
   paymentSummaryAmount: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.body3,
   },
 });
 

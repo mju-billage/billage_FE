@@ -101,7 +101,7 @@ function PasswordChangeScreen() {
     run(async () => {
       try {
         await authService.changePassword({ currentPassword, newPassword });
-        navigation.navigate('MyProfile', {
+        navigation.popTo('MyProfile', {
           snackbarMessage: SNACKBAR_PASSWORD_CHANGED,
         });
         return true;
@@ -147,9 +147,6 @@ function PasswordChangeScreen() {
           onChangeText={text => {
             setNewPassword(text);
             setNewPasswordError(undefined);
-            if (confirmPassword.length > 0) {
-              setConfirmError(text === confirmPassword ? undefined : PASSWORD_CHANGE_MISMATCH_ERROR);
-            }
           }}
           placeholder={PASSWORD_CHANGE_NEW_PLACEHOLDER}
           secureToggle
@@ -161,11 +158,7 @@ function PasswordChangeScreen() {
           value={confirmPassword}
           onChangeText={text => {
             setConfirmPassword(text);
-            setConfirmError(
-              text.length > 0 && text !== newPassword
-                ? PASSWORD_CHANGE_MISMATCH_ERROR
-                : undefined,
-            );
+            setConfirmError(undefined);
           }}
           placeholder={PASSWORD_CHANGE_NEW_PLACEHOLDER}
           secureToggle

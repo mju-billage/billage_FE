@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   emptyTitle: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   retryButton: {

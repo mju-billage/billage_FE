@@ -49,7 +49,7 @@ export type EntryListFilterValue = {
 };
 
 export const DEFAULT_ENTRY_LIST_FILTER: EntryListFilterValue = {
-  period: '1month',
+  period: 'all',
   ledgerIds: [],
   type: 'all',
   sort: 'latest',

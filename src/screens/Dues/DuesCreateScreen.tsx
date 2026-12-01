@@ -43,6 +43,7 @@ import {
 } from '../../constants/apiErrorMessages';
 import {
   DUES_CREATE_AMOUNT_LABEL,
+  DUES_CREATE_AMOUNT_HELPER,
   DUES_CREATE_AMOUNT_PLACEHOLDER,
   DUES_CREATE_LEAVE_CANCEL_LABEL,
   DUES_CREATE_LEAVE_CONFIRM_LABEL,
@@ -495,6 +496,7 @@ function DuesCreateScreen() {
           onChangeText={handleAmountChange}
           onBlur={() => setAmountError(undefined)}
           placeholder={DUES_CREATE_AMOUNT_PLACEHOLDER}
+          helperText={DUES_CREATE_AMOUNT_HELPER}
           keyboardType="number-pad"
           suffix="원"
           error={amountError}

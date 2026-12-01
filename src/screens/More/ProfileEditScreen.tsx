@@ -240,7 +240,7 @@ function ProfileEditScreen() {
             imageUri={
               previewUri ?? (imageAction === 'none' ? user?.profileImageUrl ?? '' : '')
             }
-            size="lg"
+            size="xl"
           />
           {isUploadingImage ? (
             <View style={styles.avatarUploadingOverlay}>
@@ -255,6 +255,7 @@ function ProfileEditScreen() {
 
         <TextField
           label={PROFILE_EDIT_NAME_LABEL}
+          required
           value={name}
           onChangeText={text => {
             setName(text);
@@ -375,9 +376,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: -4,
     bottom: -4,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: NAVY_800,
     alignItems: 'center',
     justifyContent: 'center',
@@ -385,8 +386,8 @@ const styles = StyleSheet.create({
     borderColor: FOREGROUND_INVERSE,
   },
   cameraBadgeIcon: {
-    width: 14,
-    height: 14,
+    width: 20,
+    height: 20,
     tintColor: FOREGROUND_INVERSE,
   },
   avatarUploadingOverlay: {

@@ -6,7 +6,7 @@ import {
   FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
-import { TYPOGRAPHY } from '../../../constants/typography';
+import { FONT_WEIGHT, TYPOGRAPHY } from '../../../constants/typography';
 
 const CHEVRON_RIGHT_ICON = require('../../../assets/icons/nav/Chevron Right.png');
 
@@ -96,14 +96,14 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   fieldLabel: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   required: {
     color: FOREGROUND_SECONDARY,
   },
   fieldValue: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle4,
   },
   fieldValueEmpty: {
     ...TYPOGRAPHY.body2,
@@ -128,9 +128,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addTagText: {
-    ...TYPOGRAPHY.body3,
-    color: FOREGROUND_SECONDARY,
-    fontWeight: 'bold',
+    fontFamily: TYPOGRAPHY.body3.fontFamily,
+    fontSize: 12,
+    fontWeight: FONT_WEIGHT.medium,
+    lineHeight: 16,
+    letterSpacing: 0,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   chevron: {
     width: 14,

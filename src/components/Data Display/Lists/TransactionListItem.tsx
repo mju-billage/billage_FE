@@ -70,9 +70,9 @@ const styles = StyleSheet.create({
   container: {
     gap: 4,
     borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    marginHorizontal: -12,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    marginHorizontal: -20,
   },
   containerActive: {
     backgroundColor: FILL_NEUTRAL_NORMAL,

@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import {
   Image,
+  LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -78,9 +79,9 @@ import {
   LEDGER_MENU_BUDGET,
   LEDGER_MENU_DELETE,
   LEDGER_MENU_RENAME,
+  LEDGER_NAME_HELPER,
   LEDGER_NAME_MAX_LENGTH,
   LEDGER_RENAME_CONFIRM_LABEL,
-  LEDGER_RENAME_DIALOG_DESCRIPTION,
   LEDGER_RENAME_DIALOG_TITLE,
   LEDGER_RENAME_PLACEHOLDER,
   SNACKBAR_LEDGER_DELETED_SUFFIX,
@@ -150,6 +151,8 @@ function LedgerDetailScreen() {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorMessage, setLoadErrorMessage] = useState('');
   const [cardIndex, setCardIndex] = useState(0);
+  const [cardSlideHeights, setCardSlideHeights] = useState<[number, number]>([0, 0]);
+  const cardSlideMinHeight = Math.max(cardSlideHeights[0], cardSlideHeights[1]);
   const [moreMenuVisible, setMoreMenuVisible] = useState(false);
   const [activeDialog, setActiveDialog] = useState<ActiveDialog>(null);
   const [dialogInputValue, setDialogInputValue] = useState('');
@@ -349,7 +352,11 @@ function LedgerDetailScreen() {
     });
   };
 
-  const dialogConfig = getDialogConfig(activeDialog);
+  const dialogConfig = getDialogConfig(activeDialog, ledger?.name ?? '');
+  const renameHelperText =
+    activeDialog === 'rename' && dialogInputValue.trim() === ''
+      ? LEDGER_NAME_HELPER
+      : undefined;
   const isFilterActive =
     filter.period !== DEFAULT_LEDGER_FILTER.period ||
     filter.type !== DEFAULT_LEDGER_FILTER.type ||
@@ -364,6 +371,17 @@ function LedgerDetailScreen() {
   const handleScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const index = Math.round(e.nativeEvent.contentOffset.x / windowWidth);
     setCardIndex(index);
+  };
+
+  const handleCardSlideLayout = (index: 0 | 1) => (event: LayoutChangeEvent) => {
+    const height = event.nativeEvent.layout.height;
+    setCardSlideHeights(current =>
+      current[index] === height
+        ? current
+        : index === 0
+        ? [height, current[1]]
+        : [current[0], height],
+    );
   };
 
   if (loadState === 'loading' || loadState === 'error') {
@@ -422,22 +440,30 @@ function LedgerDetailScreen() {
                 style={styles.carousel}
                 decelerationRate="fast"
               >
-                <View style={[styles.cardSlide, { width: windowWidth }]}>
+                <View
+                  style={[styles.cardSlide, { width: windowWidth }]}
+                  onLayout={handleCardSlideLayout(0)}
+                >
                   <AmountCard
                     type="incomeExpense"
                     income={ledger.totalIncome}
                     expense={ledger.totalExpense}
+                    style={{ minHeight: cardSlideMinHeight || undefined }}
                   />
                 </View>
-                <View style={[styles.cardSlide, { width: windowWidth }]}>
+                <View
+                  style={[styles.cardSlide, { width: windowWidth }]}
+                  onLayout={handleCardSlideLayout(1)}
+                >
                   {ledger.budget != null ? (
                     <BudgetCard
                       remainingBudget={ledger.remainingBudget ?? ledger.budget - ledger.totalExpense}
                       expense={ledger.totalExpense}
                       budget={ledger.budget}
+                      style={{ minHeight: cardSlideMinHeight || undefined }}
                     />
                   ) : (
-                    <BudgetCard state="empty" />
+                    <BudgetCard state="empty" style={{ minHeight: cardSlideMinHeight || undefined }} />
                   )}
                 </View>
               </ScrollView>
@@ -541,6 +567,7 @@ function LedgerDetailScreen() {
         textFieldPlaceholder={dialogConfig.placeholder}
         textFieldMaxLength={activeDialog === 'rename' ? LEDGER_NAME_MAX_LENGTH : undefined}
         textFieldError={dialogError}
+        textFieldHelperText={renameHelperText}
         confirmLabel={dialogConfig.confirmLabel}
         destructive={activeDialog === 'delete'}
         confirmDisabled={isSubmittingDialog}
@@ -565,19 +592,19 @@ function LedgerDetailScreen() {
   );
 }
 
-function getDialogConfig(activeDialog: ActiveDialog) {
+function getDialogConfig(activeDialog: ActiveDialog, ledgerName: string) {
   switch (activeDialog) {
     case 'rename':
       return {
         title: LEDGER_RENAME_DIALOG_TITLE,
-        description: LEDGER_RENAME_DIALOG_DESCRIPTION,
+        description: undefined,
         showTextField: true,
         placeholder: LEDGER_RENAME_PLACEHOLDER,
         confirmLabel: LEDGER_RENAME_CONFIRM_LABEL,
       };
     case 'delete':
       return {
-        title: LEDGER_DELETE_DIALOG_TITLE,
+        title: LEDGER_DELETE_DIALOG_TITLE(ledgerName),
         description: LEDGER_DELETE_DIALOG_DESCRIPTION,
         showTextField: false,
         placeholder: undefined,
@@ -611,7 +638,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 0,
   },
   filterGroup: {
     flexDirection: 'row',
@@ -623,13 +650,14 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_NORMAL,
   },
   toolIcon: {
-    width: 24,
-    height: 24,
+    width: 20,
+    height: 20,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
   countText: {
     ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginBottom: 8,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+    marginBottom: 0,
   },
   listContent: {
     flexGrow: 1,
@@ -642,8 +670,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
   },
+  // listHeader 의 좌우 패딩(20)을 상쇄해서 Divider 가 화면 끝까지 꽉 차게(Full-Width) 한다.
   listDividerWrapper: {
-    marginHorizontal: 20,
+    marginHorizontal: -20,
   },
   itemWrapper: {
     paddingHorizontal: 20,

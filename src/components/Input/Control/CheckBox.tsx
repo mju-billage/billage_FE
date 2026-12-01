@@ -40,7 +40,7 @@ function CheckBox({
   );
 }
 
-const SIZE = 20;
+const SIZE = 24;
 
 const styles = StyleSheet.create({
   box: {

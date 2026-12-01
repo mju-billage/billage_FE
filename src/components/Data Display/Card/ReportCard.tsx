@@ -66,10 +66,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   title: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle1,
   },
   dateRange: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     marginTop: 4,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
@@ -87,16 +87,16 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   label: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   income: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle1,
     fontWeight: 'bold',
     color: FEEDBACK_POSITIVE_BOLD,
   },
   expense: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle1,
     fontWeight: 'bold',
   },
 });

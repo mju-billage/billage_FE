@@ -29,7 +29,7 @@ function DuesRequestScreen() {
   };
 
   return (
-    <ScreenContainer background="primary" avoidKeyboard={false}>
+    <ScreenContainer background="primary">
       <AppBar type="sub" title={DUES_REQUEST_TITLE} onBackPress={() => navigation.goBack()} />
 
       <View style={styles.body}>

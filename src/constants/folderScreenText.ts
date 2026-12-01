@@ -32,9 +32,9 @@ export const RENAME_FOLDER_DIALOG_TITLE = '폴더 이름 변경하기';
 export const RENAME_NAME_PLACEHOLDER = '변경할 이름을 입력해주세요.';
 export const RENAME_CONFIRM_LABEL = '변경';
 
-export const UNLINK_FOLDER_DIALOG_TITLE = '폴더를 해제하시겠습니까?';
+export const UNLINK_FOLDER_DIALOG_TITLE = '폴더를 해제할까요?';
 export const UNLINK_FOLDER_DIALOG_DESCRIPTION =
-  '폴더 내 항목은 삭제되지 않습니다.';
+  '폴더 내 항목은 삭제되지 않아요.';
 export const UNLINK_CONFIRM_LABEL = '해제';
 
 export const BACKUP_DIALOG_TITLE = '현재까지 장부를 모두 보관할까요?';
@@ -43,14 +43,14 @@ export const BACKUP_TITLE_PLACEHOLDER = '보관 제목을 입력해주세요.';
 export const BACKUP_CONFIRM_LABEL = '보관';
 
 export const SNACKBAR_FOLDER_CREATED_SUFFIX = ' 폴더가 생성되었어요.';
-export const SNACKBAR_FOLDER_RENAMED = '폴더 이름이 변경되었어요.';
+export const SNACKBAR_FOLDER_RENAMED = '변경 사항이 저장되었어요.';
 export const SNACKBAR_FOLDER_UNLINKED_SUFFIX = ' 폴더가 해제되었어요.';
 export const SNACKBAR_FOLDER_MOVED_PREFIX = "'";
 export const SNACKBAR_FOLDER_MOVED_SUFFIX = "' 폴더로 이동되었어요.";
 export const SNACKBAR_LEDGER_CREATED_SUFFIX = ' 장부가 생성되었어요.';
 export const SNACKBAR_BACKUP_DONE_TITLE = '모든 장부가 보관되었어요.';
 export const SNACKBAR_BACKUP_DONE_DESCRIPTION =
-  '보관된 내역은 자동 숨기기 되었습니다.';
+  "보관된 장부는 '보관함'에서 확인할 수 있어요.";
 
 export const SELECT_MOVE_TITLE = '선택 이동';
 export const SELECT_MOVE_CONFIRM_LABEL = '선택하기';

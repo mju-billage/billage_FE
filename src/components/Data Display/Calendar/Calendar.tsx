@@ -1,6 +1,6 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import DateField from '../../Input/Date Field/DateField';
-import { formatWon, truncateDigits } from '../../../utils/currency';
+import { formatCompactWon, formatWon, truncateDigits } from '../../../utils/currency';
 import {
   formatDateKey,
   getMonthGridWeeks,
@@ -112,12 +112,12 @@ function Calendar({
         <View style={styles.ledgerAmountWrap}>
           {!isDisabled && income > 0 && (
             <Text style={styles.ledgerAmountIncome} numberOfLines={1}>
-              +{formatWon(income)}
+              +{formatCompactWon(income)}
             </Text>
           )}
           {!isDisabled && expense > 0 && (
             <Text style={styles.ledgerAmountExpense} numberOfLines={1}>
-              -{formatWon(expense)}
+              -{formatCompactWon(expense)}
             </Text>
           )}
         </View>
@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   weekdayLabel: {
-    ...TYPOGRAPHY.subtitle1,
+    ...TYPOGRAPHY.subtitle3,
     width: 36,
     textAlign: 'center',
     color: FOREGROUND_NEUTRAL_SUBTLE,
@@ -588,16 +588,16 @@ const styles = StyleSheet.create({
   ledgerAmountIncome: {
     fontFamily: FONT_FAMILY,
     fontWeight: FONT_WEIGHT.medium,
-    fontSize: 7,
-    lineHeight: 9,
+    fontSize: 8,
+    lineHeight: 10,
     letterSpacing: 0.4,
     color: FOREGROUND_PRIMARY,
   },
   ledgerAmountExpense: {
     fontFamily: FONT_FAMILY,
     fontWeight: FONT_WEIGHT.medium,
-    fontSize: 7,
-    lineHeight: 9,
+    fontSize: 8,
+    lineHeight: 10,
     letterSpacing: 0.4,
     color: FOREGROUND_SECONDARY,
   },
@@ -683,19 +683,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   amountTextIncome: {
-    fontFamily: FONT_FAMILY,
-    fontWeight: FONT_WEIGHT.medium,
-    fontSize: 7,
-    lineHeight: 9,
-    letterSpacing: 0.4,
+    ...TYPOGRAPHY.data,
     color: FOREGROUND_SECONDARY,
   },
   amountTextExpense: {
-    fontFamily: FONT_FAMILY,
-    fontWeight: FONT_WEIGHT.medium,
-    fontSize: 7,
-    lineHeight: 9,
-    letterSpacing: 0.4,
+    ...TYPOGRAPHY.data,
     color: FOREGROUND_PRIMARY,
   },
   dateFieldWrapper: {

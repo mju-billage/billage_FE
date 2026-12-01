@@ -136,7 +136,20 @@ function DuesDetailScreen() {
   const load = useCallback(async () => {
     setLoadState('loading');
     try {
-      const result = await duesService.getDuesDetail(duesId);
+      let result = await duesService.getDuesDetail(duesId);
+      // 마감일이 지났는데 아직 OPEN 이면 여기서 자동 마감한다 — 수동 '마감하기'와 동일한
+      // API를 그냥 더 일찍 부르는 것뿐이라 내역 생성 등 마감 처리는 기존과 완전히 같다.
+      if (result.status === 'OPEN' && daysUntil(result.dueDate) < 0) {
+        const viewerIsOwner = getActiveGroup()?.myRole === 'OWNER';
+        if (viewerIsOwner) {
+          try {
+            await duesService.closeDues(result.id);
+            result = await duesService.getDuesDetail(duesId);
+          } catch {
+            // 자동 마감 실패는 조용히 넘긴다 — 사용자는 여전히 '마감하기'로 수동 마감 가능.
+          }
+        }
+      }
       setDetail(result);
       const initialTab: MemberTab = result.status === 'CLOSED' ? 'paid' : 'unpaid';
       setTab(initialTab);
@@ -335,10 +348,13 @@ function DuesDetailScreen() {
     return null;
   }
 
-  const isClosed = detail.status === 'CLOSED';
+  const daysLeft = daysUntil(detail.dueDate);
+  // 마감일이 지났는데 아직 수동 마감 전인 회비. 백엔드가 자동 마감(내역 생성 포함)을
+  // 처리해주기 전까지는 프론트에서 '마감'처럼 보여주기만 한다 — 실제 status 는 여전히 OPEN.
+  const isOverdue = detail.status === 'OPEN' && daysLeft < 0;
+  const isClosed = detail.status === 'CLOSED' || isOverdue;
   const isScheduled = detail.status === 'SCHEDULED';
   const canChangeStatus = viewerIsOwner && detail.status === 'OPEN';
-  const daysLeft = daysUntil(detail.dueDate);
   const dDayLabel = isClosed
     ? DUES_BADGE_CLOSED
     : isScheduled

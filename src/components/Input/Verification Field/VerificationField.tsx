@@ -1,11 +1,9 @@
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
-  BACKGROUND_PRIMARY,
   FEEDBACK_NEGATIVE_BOLD,
   FILL_DISABLED,
   FILL_NEUTRAL_NORMAL,
-  FILL_NEUTRAL_SUBTLE,
   FOREGROUND_DISABLED,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
@@ -38,13 +36,11 @@ function VerificationField({
       >
         {digits.map((digit, index) => {
           const isActive = isFocused && index === value.length;
-          const isFilled = digit !== '';
           return (
             <View
               key={index}
               style={[
                 styles.box,
-                isFilled && !isActive && styles.boxFilled,
                 isActive && !disabled && styles.boxActive,
                 disabled && styles.boxDisabled,
               ]}
@@ -88,13 +84,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxFilled: {
-    backgroundColor: BACKGROUND_PRIMARY,
-  },
   boxActive: {
     borderWidth: 2,
     borderColor: FOREGROUND_SECONDARY,
-    backgroundColor: FILL_NEUTRAL_SUBTLE,
   },
   boxDisabled: {
     backgroundColor: FILL_DISABLED,

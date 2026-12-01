@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -31,6 +31,7 @@ import { TYPOGRAPHY } from '../../constants/typography';
 const SEARCH_DEBOUNCE_MS = 300;
 
 type ReceiptSearchNavigationProp = NativeStackNavigationProp<RootStackParamList>;
+type SearchState = 'loading' | 'error' | 'ready';
 
 function ReceiptSearchScreen() {
   const navigation = useNavigation<ReceiptSearchNavigationProp>();
@@ -38,8 +39,12 @@ function ReceiptSearchScreen() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
-  const [searchError, setSearchError] = useState<string | undefined>();
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [searchState, setSearchState] = useState<SearchState>('loading');
+  const [errorMessage, setErrorMessage] = useState('');
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestIdRef = useRef(0);
+  const loadMoreFailedRef = useRef(false);
 
   const toErrorMessage = (error: unknown): string => {
     if (isNetworkError(error)) {
@@ -51,46 +56,46 @@ function ReceiptSearchScreen() {
     return API_ERROR_DEFAULT_MESSAGE;
   };
 
-  const search = async (searchKeyword: string, pageToLoad: number) => {
+  const search = useCallback(async (searchKeyword: string) => {
     const trimmed = searchKeyword.trim();
-    if (!trimmed) {
-      setReceipts([]);
-      setHasMore(false);
-      setSearchError(undefined);
-      return;
-    }
+    const requestId = ++requestIdRef.current;
+    setSearchState('loading');
     const group = getActiveGroup();
     if (!group) {
       return;
     }
     try {
       const result = await receiptService.getReceipts(group.id, {
-        keyword: trimmed,
-        page: pageToLoad,
+        keyword: trimmed || undefined,
+        page: 0,
       });
-      if (pageToLoad === 0) {
-        setReceipts(result.items);
-      } else {
-        setReceipts(current => [...current, ...result.items]);
+      if (requestId !== requestIdRef.current) {
+        return;
       }
+      setReceipts(result.items);
       setPage(result.page);
       setHasMore(!result.last);
-      setSearchError(undefined);
+      loadMoreFailedRef.current = false;
+      setSearchState('ready');
     } catch (error) {
-      if (pageToLoad === 0) {
-        setReceipts([]);
-        setHasMore(false);
-        setSearchError(toErrorMessage(error));
+      if (requestId !== requestIdRef.current) {
+        return;
       }
+      setErrorMessage(toErrorMessage(error));
+      setSearchState('error');
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
     }
+    if (!keyword.trim()) {
+      search(keyword);
+      return;
+    }
     debounceRef.current = setTimeout(() => {
-      search(keyword, 0);
+      search(keyword);
     }, SEARCH_DEBOUNCE_MS);
     return () => {
       if (debounceRef.current) {
@@ -100,9 +105,27 @@ function ReceiptSearchScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyword]);
 
-  const loadMore = () => {
-    if (hasMore) {
-      search(keyword, page + 1);
+  const loadMore = async () => {
+    if (loadMoreFailedRef.current || isLoadingMore || !hasMore) {
+      return;
+    }
+    const group = getActiveGroup();
+    if (!group) {
+      return;
+    }
+    setIsLoadingMore(true);
+    try {
+      const nextPage = await receiptService.getReceipts(group.id, {
+        keyword: keyword.trim() || undefined,
+        page: page + 1,
+      });
+      setReceipts(current => [...current, ...nextPage.items]);
+      setPage(nextPage.page);
+      setHasMore(!nextPage.last);
+    } catch {
+      loadMoreFailedRef.current = true;
+    } finally {
+      setIsLoadingMore(false);
     }
   };
 
@@ -129,31 +152,33 @@ function ReceiptSearchScreen() {
           variant="outline"
         />
 
-        {keyword.trim().length > 0 && (
-          searchError ? (
-            <View style={styles.errorState}>
-              <Text style={styles.errorText}>{searchError}</Text>
-              <Button
-                label={RECEIPT_ALBUM_RETRY_LABEL}
-                onPress={() => search(keyword, 0)}
-                hierarchy="secondary"
-                style={styles.retryButton}
-              />
-            </View>
-          ) : (
-            <>
-              <Text style={styles.countText}>
-                {receipts.length}
-                {RECEIPT_ALBUM_COUNT_SUFFIX}
-              </Text>
-              <ReceiptGrid
-                items={receipts}
-                emptyText={RECEIPT_SEARCH_EMPTY}
-                onEndReached={loadMore}
-                onPressItem={handlePressReceipt}
-              />
-            </>
-          )
+        {searchState === 'loading' ? (
+          <View style={styles.stateContainer}>
+            <ActivityIndicator size="small" />
+          </View>
+        ) : searchState === 'error' ? (
+          <View style={styles.errorState}>
+            <Text style={styles.errorText}>{errorMessage}</Text>
+            <Button
+              label={RECEIPT_ALBUM_RETRY_LABEL}
+              onPress={() => search(keyword)}
+              hierarchy="secondary"
+              style={styles.retryButton}
+            />
+          </View>
+        ) : (
+          <>
+            <Text style={styles.countText}>
+              {receipts.length}
+              {RECEIPT_ALBUM_COUNT_SUFFIX}
+            </Text>
+            <ReceiptGrid
+              items={receipts}
+              emptyText={RECEIPT_SEARCH_EMPTY}
+              onEndReached={loadMore}
+              onPressItem={handlePressReceipt}
+            />
+          </>
         )}
       </View>
     </ScreenContainer>
@@ -170,6 +195,11 @@ const styles = StyleSheet.create({
   countText: {
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_NEUTRAL_SUBTLE,
+  },
+  stateContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   errorState: {
     flex: 1,

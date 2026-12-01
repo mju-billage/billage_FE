@@ -129,7 +129,7 @@ export type GalleryResult =
   | { kind: 'denied'; permanent: boolean }
   | { kind: 'error'; code?: string; message?: string };
 
-async function ensureGalleryPermission(): Promise<
+export async function ensureGalleryPermission(): Promise<
   { granted: true } | { granted: false; permanent: boolean }
 > {
   if (Platform.OS !== 'android') {

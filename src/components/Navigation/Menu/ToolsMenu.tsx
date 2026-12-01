@@ -29,6 +29,8 @@ export type ToolsMenuItem = {
   avatarUri?: string | null;
   label: string;
   tag?: string;
+  /** 뎁스 없는 항목(예: 앱 버전 정보)은 false 로 꺾쇠(`>`)를 뺀다. 기본 true. */
+  showChevron?: boolean;
   onPress: () => void;
 };
 
@@ -94,7 +96,9 @@ function ToolsMenu({
                   {item.tag && <Chip label={item.tag} removable={false} />}
                 </View>
                 <View style={styles.rightIcons}>
-                  <Image source={CHEVRON_RIGHT_ICON} style={styles.chevron} />
+                  {item.showChevron !== false && (
+                    <Image source={CHEVRON_RIGHT_ICON} style={styles.chevron} />
+                  )}
                   {selected && (
                     <Image source={CHECK_ICON} style={styles.check} />
                   )}

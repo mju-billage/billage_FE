@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   containerSm: {
-    height: 36,
+    height: 40,
   },
   containerLg: {
     height: 48,

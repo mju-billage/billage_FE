@@ -58,3 +58,62 @@ Swagger 의 요청 형식과 같다(`src/services/authService.ts` socialLogin).
 파라미터 추가되면 `memberService.ts`의 `MemberPaymentParams`에 `ledgerId`/`sort`
 추가하고, `MemberPaymentHistoryScreen.tsx`의 클라이언트 측 필터링·정렬 로직을
 제거하고 서버 호출로 옮긴다.
+
+---
+
+## 3. 보관함 — 용량(byte) 필드 없음
+
+**현상/생긴 경위**
+
+디자인 QA 기대값: 보관함(`ArchiveListScreen`/`ArchiveDetailScreen`)에 각 보관 기록의
+데이터 용량을 표기해야 한다. 근데 `GET /api/v1/groups/{groupId}/archives`,
+`GET /api/v1/archives/{archiveId}` 응답(`ArchiveSummary`/`ArchiveDetail`,
+`src/types/archive.ts`, `src/services/archiveService.ts`)엔 `ledgerCount`/
+`entryCount`(개수)만 있고 용량 필드 자체가 없다. 참고로 현재 두 화면 다 이 개수
+필드를 실제로 화면에 렌더링하지도 않는 상태(죽은 데이터) — 용량 필드가 추가되면
+그 자리에 새로 표기하면 된다.
+
+**물어볼 것**
+
+`ArchiveSummary`/`ArchiveDetail` 응답에 보관 기록의 데이터 용량(byte 등 단위)
+필드를 추가해줄 수 있는지.
+
+**답이 오면 할 일**
+
+필드 추가되면 `types/archive.ts`에 용량 필드 추가하고, `ArchiveListScreen.tsx`
+카드와 `ArchiveDetailScreen.tsx`에 용량 표기(적절한 단위로 포맷, 예: KB/MB)
+추가한다.
+
+---
+
+## 4. 로그인 실패 — 코드 미분기 + 영문 메시지 추정
+
+**현상/생긴 경위**
+
+디자인 QA(2026-11-14): 로그인 화면에서 아이디(이메일) 틀림/비밀번호 틀림
+구분 없이 같은 실패 메시지가 뜨고, 그 메시지가 영어로 보인다는 제보.
+
+`POST /api/v1/auth/login` 실패 시 프론트(`LoginScreen.tsx` performLogin)는
+이미 `USER_NOT_FOUND`/`INVALID_PASSWORD`/`INVALID_CREDENTIALS` 세 코드를
+각각 다른 한국어 메시지로 분기하도록 구현돼 있다(`loginScreenText.ts`,
+`apiErrorMessages.ts`). 세 코드 매칭 시엔 백엔드 `message` 값을 쓰지 않고
+프론트 상수를 쓰므로, 매칭되면 영어가 나올 수 없다.
+
+같은 메시지만 뜬다 → 백엔드가 이메일 미가입/비밀번호 불일치를 구분하지 않고
+같은 코드(아마 `INVALID_CREDENTIALS`) 하나만 내려주는 것으로 보인다.
+영어가 보인다 → 유일하게 백엔드 원문을 그대로 노출하는 경로는
+`toUserErrorMessage`의 `fieldErrors[0].reason`(`apiErrorMessages.ts`)이다.
+백엔드가 이 필드에 영문 텍스트를 채워 보내고 있을 가능성이 있다.
+
+**물어볼 것**
+
+- 로그인 실패 시 이메일 미가입(`USER_NOT_FOUND`)과 비밀번호 불일치
+  (`INVALID_PASSWORD`)를 구분해서 코드를 내려줄 수 있는지.
+- `fieldErrors[].reason`(또는 `message`)에 영문 텍스트가 들어가는 케이스가
+  있는지, 있다면 한국어로 고쳐줄 수 있는지.
+
+**답이 오면 할 일**
+
+코드가 분기되면 프론트는 추가 수정 없이 바로 기대 메시지가 뜬다(이미 분기
+구현돼 있음). 영어 원문이 더 나오면 `toUserErrorMessage`의 fieldErrors
+우선순위를 재검토한다.

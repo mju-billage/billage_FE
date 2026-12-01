@@ -10,6 +10,7 @@ import Button from '../../components/Input/Button/Button';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import SearchField from '../../components/Input/Search/SearchField';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
+import CountRow from '../../components/Data Display/Lists/CountRow';
 import FolderItem, {
   FOLDER_GRID_COLUMNS,
   FOLDER_GRID_COLUMN_GAP,
@@ -38,6 +39,7 @@ import {
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
+  FOLDER_COUNT_SUFFIX,
   FOLDER_EMPTY_SUBTITLE,
   FOLDER_NAME_MAX_LENGTH,
   FOLDER_SEARCH_PLACEHOLDER,
@@ -54,7 +56,11 @@ import {
   VIEW_TOGGLE_GRID_LABEL,
   VIEW_TOGGLE_LIST_LABEL,
 } from '../../constants/folderScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const FOLDER_ADD_ICON = require('../../assets/icons/content/Folder Add.png');
@@ -242,8 +248,13 @@ function FolderSelectMoveScreen() {
             onChangeText={setSearchQuery}
             onClear={() => setSearchQuery('')}
             placeholder={FOLDER_SEARCH_PLACEHOLDER}
+            variant="outline"
           />
         </View>
+
+        {loadState === 'ready' && filteredItems.length > 0 && (
+          <CountRow text={`${filteredItems.length}${FOLDER_COUNT_SUFFIX}`} />
+        )}
 
         {loadState === 'loading' && (
           <View style={styles.stateContainer}>
@@ -272,7 +283,9 @@ function FolderSelectMoveScreen() {
                 keyExtractor={item => `${item.kind}-${item.id}`}
                 numColumns={viewMode === 'grid' ? FOLDER_GRID_COLUMNS : 1}
                 columnWrapperStyle={viewMode === 'grid' ? styles.gridRow : undefined}
-                contentContainerStyle={styles.listContent}
+                contentContainerStyle={
+                  viewMode === 'grid' ? styles.listContentGrid : styles.listContentList
+                }
                 renderItem={({ item }) => (
                   <FolderItem
                     kind={item.kind}
@@ -332,12 +345,18 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingTop: 16,
-    paddingHorizontal: 20,
   },
   searchWrapper: {
     marginBottom: 16,
+    paddingHorizontal: 20,
   },
-  listContent: {
+  // 그리드는 화면 좌우 20 안쪽에 들어가지만, 리스트는 선택 시 배경이 화면 끝까지
+  // 꽉 차야 해서(마진 없음) FolderItem 자체의 좌우 패딩(24)만으로 여백을 준다.
+  listContentGrid: {
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+  },
+  listContentList: {
     paddingBottom: 24,
   },
   gridRow: {
@@ -349,6 +368,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 16,
+    paddingHorizontal: 20,
   },
   stateText: {
     ...TYPOGRAPHY.body2,
@@ -358,17 +378,20 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingTop: 80,
+    paddingHorizontal: 20,
   },
   emptyTitle: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   emptySubtitle: {
     marginTop: 6,
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   footer: {
     paddingVertical: 16,
+    paddingHorizontal: 20,
   },
 });
 

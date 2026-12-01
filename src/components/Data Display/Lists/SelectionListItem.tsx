@@ -4,6 +4,7 @@ import {
   FILL_NEUTRAL_NORMAL,
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderRadius: 8,
   },
   rowPressed: {
@@ -90,8 +91,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_PRIMARY,
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   subtitle: {
     ...TYPOGRAPHY.body3,
@@ -108,15 +109,14 @@ const styles = StyleSheet.create({
   },
   value: {
     ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_NORMAL,
+    color: FOREGROUND_PRIMARY,
   },
   valueRequired: {
     color: FOREGROUND_SECONDARY,
-    fontWeight: 'bold',
   },
   chevron: {
-    width: 14,
-    height: 14,
+    width: 16,
+    height: 16,
     tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
 });

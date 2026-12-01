@@ -35,9 +35,6 @@ const styles = StyleSheet.create({
     backgroundColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   dotSelected: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
     backgroundColor: FOREGROUND_SECONDARY,
   },
 });

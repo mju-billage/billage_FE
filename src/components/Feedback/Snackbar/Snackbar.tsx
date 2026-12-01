@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
-  FOREGROUND_INACTIVE,
   FOREGROUND_INVERSE,
   GREY_700,
 } from '../../../constants/colors';
@@ -125,7 +124,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    gap: 12,
+    gap: 8,
     width: '100%',
     maxWidth: 320,
     alignSelf: 'center',
@@ -140,7 +139,7 @@ const styles = StyleSheet.create({
   },
   description: {
     ...TYPOGRAPHY.body3,
-    color: FOREGROUND_INACTIVE,
+    color: FOREGROUND_INVERSE,
   },
   actions: {
     flexDirection: 'row',
@@ -160,8 +159,8 @@ const styles = StyleSheet.create({
     color: FOREGROUND_INVERSE,
   },
   closeIcon: {
-    width: 16,
-    height: 16,
+    width: 20,
+    height: 20,
     tintColor: FOREGROUND_INVERSE,
   },
 });

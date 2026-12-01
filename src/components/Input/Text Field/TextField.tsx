@@ -52,6 +52,8 @@ type TextFieldProps = {
   secureToggleOnFocusOnly?: boolean;
   /** 글자 크기 등 입력칸 타이포만 바꿀 때 쓴다(예: 내역 금액의 큰 숫자, FT-22). 입력칸·숨은 측정 글자·'원' 모두에 같이 적용돼야 위치가 안 어긋난다. */
   inputStyle?: StyleProp<TextStyle>;
+  /** true면 밑줄과 좌측 패딩을 없앤다 — 일반 텍스트처럼 보여야 하는 큰 금액 수정 필드용(옵트인, 기본 false). */
+  plain?: boolean;
 };
 
 const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
@@ -77,6 +79,7 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
     onBlur,
     secureToggleOnFocusOnly = false,
     inputStyle,
+    plain = false,
   },
   ref,
 ) {
@@ -88,7 +91,7 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
   const showSecureToggleIcon = secureToggleOnFocusOnly ? isFocused : showIcon;
   const showSuffix = Boolean(suffix) && value.length > 0;
   const effectiveOnClear =
-    onClear ?? (secureTextEntry || secureToggle ? undefined : () => onChangeText(''));
+    onClear ?? (secureTextEntry && !secureToggle ? undefined : () => onChangeText(''));
   const overflowError =
     overflow && maxLength != null ? TEXT_FIELD_MAX_LENGTH_ERROR(maxLength) : undefined;
   const effectiveError = overflowError ?? error;
@@ -136,9 +139,16 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
           {required && <Text style={styles.requiredMark}>*</Text>}
         </View>
       )}
-      <View style={[styles.inputRow, { borderBottomColor: underlineColor }]}>
+      <View
+        style={[
+          styles.inputRow,
+          { borderBottomColor: underlineColor },
+          plain && styles.inputRowPlain,
+        ]}
+      >
         <TextInput
           ref={ref}
+          underlineColorAndroid="transparent"
           style={[
             styles.input,
             inputStyle,
@@ -250,12 +260,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1.5,
-    paddingVertical: 8,
-    paddingLeft: 20,
+    paddingVertical: 12,
+    paddingLeft: 16,
     paddingRight: 10,
   },
+  inputRowPlain: {
+    borderBottomWidth: 0,
+    paddingLeft: 0,
+  },
   input: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.body2,
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: 0,
@@ -273,14 +287,14 @@ const styles = StyleSheet.create({
     flexBasis: 'auto',
   },
   hiddenMeasure: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.body2,
     position: 'absolute',
     left: 0,
     top: 0,
     opacity: 0,
   },
   suffix: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.body2,
     color: FOREGROUND_PRIMARY,
     marginLeft: 0,
   },
@@ -313,17 +327,17 @@ const styles = StyleSheet.create({
     tintColor: FOREGROUND_INVERSE,
   },
   helperText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     marginTop: 6,
     color: FOREGROUND_NEUTRAL_NORMAL,
   },
   errorText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     marginTop: 6,
     color: FEEDBACK_NEGATIVE_BOLD,
   },
   successText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     marginTop: 6,
     color: FOREGROUND_SECONDARY,
   },

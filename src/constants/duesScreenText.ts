@@ -31,6 +31,7 @@ export const DUES_TITLE_MAX_LENGTH = 20;
 
 export const DUES_CREATE_AMOUNT_LABEL = '금액';
 export const DUES_CREATE_AMOUNT_PLACEHOLDER = '금액을 입력해주세요.';
+export const DUES_CREATE_AMOUNT_HELPER = '모임원 1명이 내야 하는 금액을 입력해 주세요.';
 export const DUES_AMOUNT_MAX = 999_999_999;
 
 export const DUES_CREATE_LEDGER_LABEL = '장부 선택';
@@ -90,7 +91,7 @@ export const SNACKBAR_DUES_PAYMENT_CONFIRMED_SUFFIX = '명의 납부가 확인�
 export const SNACKBAR_DUES_PAYMENT_CANCELLED_SUFFIX = '명의 납부가 취소되었어요.';
 
 export const DUES_REQUEST_TITLE = '회비 요청';
-export const DUES_REQUEST_PLACEHOLDER = '회비 납부 요청 글을 작성해 주세요';
+export const DUES_REQUEST_PLACEHOLDER = '회비 납부 요청 글을 작성해 주세요.';
 export const DUES_REQUEST_SUBMIT_LABEL = '회비 요청하기';
 export const DUES_REQUEST_ENTRY_LABEL = '회비 요청하기';
 

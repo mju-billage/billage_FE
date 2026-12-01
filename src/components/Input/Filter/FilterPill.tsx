@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 import {
   BORDER_NEUTRAL_NORMAL,
-  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
   pillLabel: {
     ...TYPOGRAPHY.button,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   pillLabelActive: {
     color: FOREGROUND_SECONDARY,

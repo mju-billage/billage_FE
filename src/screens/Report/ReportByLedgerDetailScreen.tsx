@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FlatList, Image, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -13,6 +13,7 @@ import Divider from '../../components/Data Display/Divider/Divider';
 import FolderTabShape from '../../components/Data Display/Card/FolderTabShape';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import type { ReportDetail } from '../../types/report';
+import { shareReportAsHtml } from '../../utils/reportHtml';
 import * as reportService from '../../services/reportService';
 import { ApiError } from '../../services/apiClient';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
@@ -36,8 +37,6 @@ import {
   REPORT_DETAIL_INCOME_LABEL,
   REPORT_DETAIL_LOADING,
   REPORT_MAIN_RETRY_LABEL,
-  REPORT_SHARE_EXPENSE_LABEL,
-  REPORT_SHARE_INCOME_LABEL,
   SNACKBAR_REPORT_DELETED,
 } from '../../constants/reportScreenText';
 import {
@@ -109,10 +108,8 @@ function ReportByLedgerDetailScreen() {
     if (!report) {
       return;
     }
-    Share.share({
-      message: `${report.title}\n${REPORT_SHARE_INCOME_LABEL} ${formatWon(
-        report.summary.totalIncome,
-      )}원 · ${REPORT_SHARE_EXPENSE_LABEL} ${formatWon(report.summary.totalExpense)}원`,
+    shareReportAsHtml(report).catch(error => {
+      setSnackbarMessage(toErrorMessage(error));
     });
   };
 

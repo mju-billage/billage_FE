@@ -32,6 +32,8 @@ import {
   GROUP_MANAGER_LOADING,
   GROUP_MANAGER_RETRY_LABEL,
   GROUP_MANAGER_TITLE,
+  SNACKBAR_GROUP_LEFT_PREFIX,
+  SNACKBAR_GROUP_LEFT_SUFFIX,
   SNACKBAR_INVITE_CODE_COPIED,
 } from '../../constants/groupManagerScreenText';
 import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_NORMAL } from '../../constants/colors';
@@ -251,11 +253,23 @@ function GroupManagerScreen() {
         onChanged={handleMemberChanged}
         onError={showSnackbar}
         onLeftGroup={() => {
+          const leftGroupName = group?.name ?? '';
           if (getCachedGroups().length === 0) {
             navigation.reset({ index: 0, routes: [{ name: 'PostLogin' }] });
             return;
           }
-          navigation.pop(2);
+          navigation.reset({
+            index: 1,
+            routes: [
+              { name: 'Main', params: { screen: 'More' } },
+              {
+                name: 'AllGroups',
+                params: {
+                  snackbarMessage: `${SNACKBAR_GROUP_LEFT_PREFIX}${leftGroupName}${SNACKBAR_GROUP_LEFT_SUFFIX}`,
+                },
+              },
+            ],
+          });
         }}
       />
     </ScreenContainer>

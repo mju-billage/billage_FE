@@ -49,7 +49,6 @@ import {
   DASHBOARD_LOADING,
   DASHBOARD_NOTIFICATION_ACCESSIBILITY_LABEL,
   DASHBOARD_QUICK_SERVICE_SUBTITLE_SUFFIX,
-  DASHBOARD_QUICK_SERVICE_TITLE,
   DASHBOARD_RETRY_LABEL,
 } from '../../constants/dashboardScreenText';
 import {
@@ -255,7 +254,9 @@ function DashboardScreen() {
               decelerationRate="fast"
               disableIntervalMomentum
             >
-              {overview.upcomingDues.map(dues => (
+              {[...overview.upcomingDues]
+                .sort((a, b) => a.daysLeft - b.daysLeft)
+                .map(dues => (
                 <DuesProgressCard
                   key={dues.duesId}
                   type="dashboard"
@@ -282,7 +283,6 @@ function DashboardScreen() {
         <Text style={styles.quickServiceSubtitle}>
           {nickname} {DASHBOARD_QUICK_SERVICE_SUBTITLE_SUFFIX}
         </Text>
-        <Text style={styles.quickServiceTitle}>{DASHBOARD_QUICK_SERVICE_TITLE}</Text>
         <View style={styles.quickServiceRow}>
           {MOCK_DASHBOARD_SUMMARY.quickServices.map(item => (
             <QuickServiceCard
@@ -371,11 +371,7 @@ const styles = StyleSheet.create({
   quickServiceSubtitle: {
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_NEUTRAL_NORMAL,
-    marginTop: 32,
-  },
-  quickServiceTitle: {
-    ...TYPOGRAPHY.subtitle1,
-    marginBottom: 10
+    marginTop: 20,
   },
   quickServiceRow: {
     flexDirection: 'row',

@@ -12,7 +12,7 @@ import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
 import * as ledgerService from '../../services/ledgerService';
 import { setPendingSnackbar } from '../../utils/pendingSnackbar';
-import { capDigits } from '../../utils/currency';
+import { capDigits, formatWon } from '../../utils/currency';
 import { TEXT_FIELD_MAX_LENGTH_ERROR } from '../../constants/commonText';
 import { getActiveGroup } from '../../types/group';
 import { ApiError } from '../../services/apiClient';
@@ -39,7 +39,7 @@ import {
   LEDGER_NAME_PLACEHOLDER,
 } from '../../constants/ledgerScreenText';
 import { SNACKBAR_LEDGER_CREATED_SUFFIX } from '../../constants/folderScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_NEUTRAL_NORMAL, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type LedgerCreateNavigationProp = NativeStackNavigationProp<
@@ -164,7 +164,7 @@ function LedgerCreateScreen() {
           />
           <TextField
             label={LEDGER_BUDGET_LABEL}
-            value={budget}
+            value={budget ? formatWon(Number(budget)) : ''}
             onChangeText={text => {
               const { value, overflow } = capDigits(
                 text.replace(/[^0-9]/g, ''),
@@ -179,6 +179,7 @@ function LedgerCreateScreen() {
             placeholder={LEDGER_BUDGET_PLACEHOLDER}
             keyboardType="number-pad"
             suffix="원"
+            inputStyle={styles.budgetValue}
             error={budgetError}
           />
         </View>
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerRow: {
-    marginBottom: 8,
+    marginBottom: 32,
   },
   title: {
     ...TYPOGRAPHY.h1,
@@ -232,6 +233,9 @@ const styles = StyleSheet.create({
   },
   form: {
     marginTop: 32,
+  },
+  budgetValue: {
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   footer: {
     marginTop: 'auto',

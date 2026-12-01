@@ -1,6 +1,6 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Menu from '../../components/Navigation/Menu/Menu';
-import { getCachedGroups } from '../../types/group';
+import { getActiveGroup, getCachedGroups } from '../../types/group';
 import { GROUP_SWITCHER_ADD_ALL } from '../../constants/groupManagerScreenText';
 import { BORDER_NEUTRAL_NORMAL, FILL_NEUTRAL_SUBTLE, OVERLAY_MENU_BACKDROP } from '../../constants/colors';
 
@@ -24,13 +24,15 @@ function GroupSwitcherMenu({
     return null;
   }
 
-  const groups = getCachedGroups();
+  const groups = [...getCachedGroups()].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  const activeGroupId = getActiveGroup()?.id;
 
   return (
     <Modal visible={visible} transparent animationType="fade">
       <Pressable style={styles.backdrop} onPress={onClose}>
         <View style={styles.menuWrapper}>
           <Menu
+            selectedKey={activeGroupId}
             sections={[
               groups.map(group => ({ key: group.id, label: group.name })),
               [{ key: ALL_GROUPS_KEY, label: GROUP_SWITCHER_ADD_ALL, icon: PLUS_ICON }],
@@ -56,7 +58,7 @@ const styles = StyleSheet.create({
   },
   menuWrapper: {
     position: 'absolute',
-    top: 56,
+    top: 48,
     left: 24,
     width: 200,
     backgroundColor: FILL_NEUTRAL_SUBTLE,

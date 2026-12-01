@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   },
   meta: {
     marginTop: 6,
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   footer: {

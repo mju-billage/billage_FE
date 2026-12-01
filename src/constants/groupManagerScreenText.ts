@@ -66,6 +66,9 @@ export const SNACKBAR_GROUP_DELETED_SUFFIX = "' 모임을 삭제했어요.";
 export const SNACKBAR_GROUP_SWITCHED_PREFIX = "'";
 export const SNACKBAR_GROUP_SWITCHED_SUFFIX = "' 모임으로 전환했어요.";
 
+export const SNACKBAR_GROUP_LEFT_PREFIX = "'";
+export const SNACKBAR_GROUP_LEFT_SUFFIX = "' 모임에서 나갔어요.";
+
 export const GROUP_MANAGER_TITLE = '모임 관리자';
 export const GROUP_MANAGER_MEMBER_MANAGE_LABEL = '모임원 관리';
 export const GROUP_MANAGER_INVITE_CODE_PREFIX = '초대코드 : ';

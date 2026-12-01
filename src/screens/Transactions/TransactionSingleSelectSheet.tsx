@@ -23,6 +23,8 @@ type TransactionSingleSelectSheetProps = {
   onSelect: (key: string) => void;
   emptyStateCreateLabel?: string;
   onPressEmptyStateCreate?: () => void;
+  cancelLabel?: string;
+  confirmLabel?: string;
 };
 
 function TransactionSingleSelectSheet({
@@ -34,6 +36,8 @@ function TransactionSingleSelectSheet({
   onSelect,
   emptyStateCreateLabel,
   onPressEmptyStateCreate,
+  cancelLabel = LEDGER_SELECT_CANCEL_LABEL,
+  confirmLabel = LEDGER_SELECT_CONFIRM_LABEL,
 }: TransactionSingleSelectSheetProps) {
   const [draftKey, setDraftKey] = useState(selectedKey);
 
@@ -79,7 +83,7 @@ function TransactionSingleSelectSheet({
       <View style={styles.footerRow}>
         <View style={styles.cancelButton}>
           <Button
-            label={LEDGER_SELECT_CANCEL_LABEL}
+            label={cancelLabel}
             hierarchy="tertiary"
             onPress={onClose}
             fullWidth
@@ -87,7 +91,7 @@ function TransactionSingleSelectSheet({
         </View>
         <View style={styles.footerButton}>
           <Button
-            label={LEDGER_SELECT_CONFIRM_LABEL}
+            label={confirmLabel}
             onPress={handleConfirm}
             disabled={options.length > 0 && !draftKey}
             fullWidth

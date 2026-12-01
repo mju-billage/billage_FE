@@ -72,7 +72,7 @@ function EntityCard(props: EntityCardProps) {
   }
 
   return (
-    <CardBase variant="bordered">
+    <CardBase>
       <View style={styles.profileRow}>
         {props.avatarUri ? (
           <Avatar type="image" imageUri={props.avatarUri} />
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
   },
   profileTextColumn: {
     gap: 4,

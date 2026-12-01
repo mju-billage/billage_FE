@@ -163,6 +163,7 @@ function SettingsScreen() {
                       icon: VERSION_ICON,
                       label: SETTINGS_APP_VERSION_LABEL,
                       tag: `v${APP_VERSION}`,
+                      showChevron: false,
                       onPress: () => {},
                     },
                   ],

@@ -104,8 +104,9 @@ const styles = StyleSheet.create({
   },
   buttonAuto: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    height: 48,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
   },
   buttonFullWidth: {
     width: '100%',
@@ -135,8 +136,8 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   icon: {
-    width: 16,
-    height: 16,
+    width: 24,
+    height: 24,
   },
   label: {
     ...TYPOGRAPHY.button,

@@ -13,7 +13,7 @@ import {
   FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
-import { FONT_FAMILY, FONT_WEIGHT, TYPOGRAPHY } from '../../../constants/typography';
+import { TYPOGRAPHY } from '../../../constants/typography';
 
 const CHEVRON_RIGHT_ICON = require('../../../assets/icons/nav/Chevron Right.png');
 
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   weekdayLabel: {
-    ...TYPOGRAPHY.subtitle1,
+    ...TYPOGRAPHY.subtitle3,
     width: 36,
     textAlign: 'center',
     color: FOREGROUND_NEUTRAL_SUBTLE,
@@ -134,19 +134,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   amountTextIncome: {
-    fontFamily: FONT_FAMILY,
-    fontWeight: FONT_WEIGHT.medium,
-    fontSize: 7,
-    lineHeight: 9,
-    letterSpacing: 0.4,
+    ...TYPOGRAPHY.data,
     color: FOREGROUND_SECONDARY,
   },
   amountTextExpense: {
-    fontFamily: FONT_FAMILY,
-    fontWeight: FONT_WEIGHT.medium,
-    fontSize: 7,
-    lineHeight: 9,
-    letterSpacing: 0.4,
+    ...TYPOGRAPHY.data,
     color: FOREGROUND_PRIMARY,
   },
 });

@@ -42,10 +42,14 @@ type FolderItemProps = {
   iconVariant?: FolderItemIconVariant;
 };
 
-const TabShape = ({ fill }: { fill: string }) => (
+/** list 레이아웃에서 쓰는 축소 아이콘 비율(Figma Folder 컴포넌트 .Item Size=Sm 기준: 폴더 40×32, 장부 38×32). */
+const FOLDER_LIST_SCALE = 40 / 65;
+const LEDGER_LIST_SCALE = 38 / 60;
+
+const TabShape = ({ fill, scale }: { fill: string; scale: number }) => (
   <Svg
-    width="65"
-    height="51"
+    width={65 * scale}
+    height={51 * scale}
     viewBox="0 0 65 51"
     style={graphicStyles.tabSvg}
   >
@@ -56,19 +60,48 @@ const TabShape = ({ fill }: { fill: string }) => (
   </Svg>
 );
 
-function FolderGraphic({ hasItems }: { hasItems: boolean }) {
+function FolderGraphic({ hasItems, scale = 1 }: { hasItems: boolean; scale?: number }) {
   return (
-    <View style={graphicStyles.folder}>
-      <TabShape fill={FOLDER_BACKGROUND} />
-      {hasItems && <View style={graphicStyles.ledgerPeek} />}
-      <View style={graphicStyles.folderBody} />
+    <View style={{ width: 65 * scale, height: 51 * scale, position: 'relative' }}>
+      <TabShape fill={FOLDER_BACKGROUND} scale={scale} />
+      {hasItems && (
+        <View
+          style={[
+            graphicStyles.ledgerPeek,
+            {
+              top: 8 * scale,
+              width: 62 * scale,
+              left: 1.5 * scale,
+              height: 5 * scale,
+              borderRadius: 1 * scale,
+            },
+          ]}
+        />
+      )}
+      <View
+        style={[
+          graphicStyles.folderBody,
+          { top: 10 * scale, height: 41 * scale, width: 65 * scale, borderRadius: 3 * scale },
+        ]}
+      />
     </View>
   );
 }
 
-function LedgerGraphic() {
+function LedgerGraphic({ scale = 1 }: { scale?: number }) {
   return (
-    <View style={graphicStyles.ledger}>
+    <View
+      style={[
+        graphicStyles.ledger,
+        {
+          width: 60 * scale,
+          height: 50 * scale,
+          gap: 12 * scale,
+          borderRadius: 4 * scale,
+          paddingHorizontal: 6 * scale,
+        },
+      ]}
+    >
       <View style={graphicStyles.ledgerLine} />
       <View style={graphicStyles.ledgerLine} />
       <View style={graphicStyles.ledgerLine} />
@@ -106,9 +139,9 @@ function FolderItem({
       {layout === 'list' ? (
         <View style={styles.iconSlot}>
           {showFolderGraphic ? (
-            <FolderGraphic hasItems={hasItems} />
+            <FolderGraphic hasItems={hasItems} scale={FOLDER_LIST_SCALE} />
           ) : (
-            <LedgerGraphic />
+            <LedgerGraphic scale={LEDGER_LIST_SCALE} />
           )}
         </View>
       ) : showFolderGraphic ? (
@@ -131,12 +164,6 @@ function FolderItem({
 }
 
 const graphicStyles = StyleSheet.create({
-  folder: {
-    width: 65,
-    height: 51,
-    position: 'relative',
-  },
-  
   tabSvg: {
     position: 'absolute',
     top: 0,
@@ -154,36 +181,18 @@ const graphicStyles = StyleSheet.create({
   },
   ledgerPeek: {
     position: 'absolute',
-    top: 8,
-    width: 62,
-    left: 1.5,
-    right: 0,
-    height: 5,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
-    borderRadius: 1,
   },
   folderBody: {
     position: 'absolute',
-    top: 10,
-    height: 41,
-    width: 65,  
     left: 0,
-    right: 0,
-    bottom: 0,
     backgroundColor: FOLDER_FRONT,
-    borderRadius: 3,
   },
-  
   ledger: {
-    width: 60,
-    height: 50,
     justifyContent: 'center',
-    gap: 12,
     backgroundColor: BASIC_0,
     borderWidth: 1,
     borderColor: BORDER_NEUTRAL_NORMAL,
-    borderRadius: 4,
-    paddingHorizontal: 6,
   },
   ledgerLine: {
     height: 1,
@@ -197,8 +206,9 @@ const graphicStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 16,
   },
   gridLayout: {
     alignItems: 'center',
@@ -208,9 +218,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     width: '100%',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
   },
   iconSlot: {
-    width: 65,
+    width: 40,
     alignItems: 'center',
   },
   selected: {

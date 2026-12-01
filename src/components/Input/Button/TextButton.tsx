@@ -28,6 +28,8 @@ type TextButtonProps = {
   underline?: boolean;
   /** 'caption'이면 Other/Caption(10px/regular) 사용 — 로그인 화면 하단 링크 등 보조 텍스트용(옵트인, 기본 'default') */
   size?: 'default' | 'caption';
+  /** hierarchy 기본 색상을 덮어쓴다. 화면마다 같은 hierarchy/size 조합이라도 기대 색상이 다른 경우(옵트인) */
+  color?: string;
 };
 
 const PRESSED_BG_BY_HIERARCHY: Record<TextButtonHierarchy, object> = {
@@ -45,6 +47,7 @@ function TextButton({
   disabled = false,
   underline = false,
   size = 'default',
+  color,
 }: TextButtonProps) {
   const labelStyle = disabled
     ? styles.disabledLabel
@@ -75,6 +78,7 @@ function TextButton({
         style={[
           size === 'caption' ? styles.labelCaption : styles.label,
           labelStyle,
+          !disabled && color != null && { color },
           underline && styles.underline,
         ]}
       >

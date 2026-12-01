@@ -9,9 +9,9 @@ export const LEDGER_BUDGET_PLACEHOLDER = '예산 금액을 입력해주세요.';
 export const LEDGER_BUDGET_MAX = 999_999_999;
 export const LEDGER_CREATE_SUBMIT_LABEL = '생성하기';
 
-export const LEDGER_LEAVE_CONFIRM_TITLE = '장부 생성을 그만두시겠습니까?';
+export const LEDGER_LEAVE_CONFIRM_TITLE = '장부 생성을 그만둘까요?';
 export const LEDGER_LEAVE_CONFIRM_DESCRIPTION =
-  '작성한 내용은 저장되지 않습니다.';
+  '작성 중인 내용은 저장되지 않아요.';
 export const LEDGER_LEAVE_CONFIRM_LABEL = '그만두기';
 export const LEDGER_LEAVE_CANCEL_LABEL = '취소';
 
@@ -20,16 +20,15 @@ export const LEDGER_MENU_RENAME = '장부 이름 변경';
 export const LEDGER_MENU_DELETE = '장부 삭제';
 
 export const LEDGER_RENAME_DIALOG_TITLE = '장부 이름 변경하기';
-export const LEDGER_RENAME_DIALOG_DESCRIPTION = '최대 20자까지 입력할 수 있어요.';
 export const LEDGER_RENAME_PLACEHOLDER = '변경할 이름을 입력해주세요.';
 export const LEDGER_RENAME_CONFIRM_LABEL = '변경';
 
 export const LEDGER_BUDGET_DIALOG_TITLE = '예산 설정하기';
 export const LEDGER_BUDGET_SAVE_LABEL = '저장';
 
-export const LEDGER_DELETE_DIALOG_TITLE = '장부를 삭제하시겠습니까?';
+export const LEDGER_DELETE_DIALOG_TITLE = (name: string) => `'${name}' 장부를 삭제할까요?`;
 export const LEDGER_DELETE_DIALOG_DESCRIPTION =
-  '삭제 이후에는 데이터 복구가 어렵습니다.';
+  '삭제한 장부는 다시 복구할 수 없어요.';
 export const LEDGER_DELETE_CONFIRM_LABEL = '삭제';
 
 export const SNACKBAR_LEDGER_RENAMED = '변경 사항이 저장되었어요.';
@@ -44,7 +43,7 @@ export const LEDGER_DETAIL_RETRY_LABEL = '다시 시도';
 export const LEDGER_ENTRIES_LOADING_MORE = '불러오는 중...';
 
 export const LEDGER_SEARCH_PLACEHOLDER = '내역명, 장부명을 입력해주세요.';
-export const LEDGER_SEARCH_EMPTY = '해당되는 내역이 없어요.';
+export const LEDGER_SEARCH_EMPTY = '해당되는 내역이 없어요';
 export const LEDGER_ENTRY_SEARCH_EMPTY = '해당되는 내역이 없어요';
 
 export const FILTER_SHEET_TITLE = '필터 선택';
@@ -87,9 +86,9 @@ export const TRANSACTION_RECEIPT_TOTAL_LABEL = '합계';
 export const TRANSACTION_RECEIPT_ITEMS_EMPTY_LABEL = '품목을 읽지 못했어요';
 export const TRANSACTION_PAYER_COUNT_SUFFIX = '명';
 export const TRANSACTION_DUES_DETAIL_CTA_LABEL = '회비 상세보기';
-export const TRANSACTION_DELETE_CONFIRM_TITLE = '내역을 삭제할까요?';
+export const TRANSACTION_DELETE_CONFIRM_TITLE = '내역을 삭제 하시겠습니까?';
 export const TRANSACTION_DELETE_CONFIRM_DESCRIPTION =
-  '삭제한 내역은 복구할 수 없어요.';
+  '삭제 이후에는 데이터 복구가 어렵습니다.';
 export const TRANSACTION_DELETE_CONFIRM_LABEL = '삭제하기';
 
 export const TRANSACTION_DETAIL_LOADING = '내역을 불러오는 중이에요.';
