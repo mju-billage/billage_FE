@@ -21,6 +21,7 @@ import Menu from '../../components/Navigation/Menu/Menu';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import GroupImagePickerScreen from '../GroupManager/GroupImagePickerScreen';
+import PhotoEditScreen from './PhotoEditScreen';
 import { captureWithFeedback, type PickedImage } from '../../utils/imagePicker';
 import * as fileService from '../../services/fileService';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
@@ -58,7 +59,7 @@ import {
   SNACKBAR_IMAGE_TOO_LARGE,
   SNACKBAR_IMAGE_UPLOAD_FAILED,
 } from '../../constants/commonText';
-import { FOREGROUND_INVERSE, NAVY_800, OVERLAY_SCRIM } from '../../constants/colors';
+import { FILL_PRIMARY, FOREGROUND_INVERSE, OVERLAY_SCRIM } from '../../constants/colors';
 
 const CAMERA_ICON = require('../../assets/icons/content/Camera.png');
 const GALLERY_ICON = require('../../assets/icons/content/Image.png');
@@ -69,7 +70,7 @@ type ProfileEditNavigationProp = NativeStackNavigationProp<
   'ProfileEdit'
 >;
 
-type Stage = 'form' | 'imagePicker';
+type Stage = 'form' | 'imagePicker' | 'photoEdit';
 
 type ImageAction = 'none' | 'reset' | 'uploaded';
 type PermissionDialogKind = 'camera' | 'gallery' | null;
@@ -81,6 +82,7 @@ function ProfileEditScreen() {
   const [nameError, setNameError] = useState<string | undefined>();
   const { isLocked: isSubmitting, run: runSubmit } = useSubmitLock();
   const [stage, setStage] = useState<Stage>('form');
+  const [pendingCropUri, setPendingCropUri] = useState<string | null>(null);
   const [imageMenuVisible, setImageMenuVisible] = useState(false);
   const [imageAction, setImageAction] = useState<ImageAction>('none');
   const [previewUri, setPreviewUri] = useState<string | null>(null);
@@ -96,8 +98,8 @@ function ProfileEditScreen() {
   };
 
   const trimmedName = name.trim();
-  const canSubmit = trimmedName.length > 0 && !isSubmitting && !isUploadingImage;
   const hasChanges = trimmedName !== (user?.name ?? '') || imageAction !== 'none';
+  const canSubmit = hasChanges && trimmedName.length > 0 && !isSubmitting && !isUploadingImage;
   const hasCustomImage =
     imageAction === 'uploaded' ||
     (imageAction === 'none' && !!user?.profileImageUrl);
@@ -198,7 +200,8 @@ function ProfileEditScreen() {
       setPermissionDialogKind('camera'),
     );
     if (image) {
-      await handleImagePicked(image);
+      setPendingCropUri(image.uri);
+      setStage('photoEdit');
     }
   };
 
@@ -209,6 +212,23 @@ function ProfileEditScreen() {
         onMessage={showSnackbar}
         onPermanentlyDenied={() => setPermissionDialogKind('gallery')}
         onPicked={image => {
+          setPendingCropUri(image.uri);
+          setStage('photoEdit');
+        }}
+      />
+    );
+  }
+
+  if (stage === 'photoEdit' && pendingCropUri) {
+    return (
+      <PhotoEditScreen
+        imageUri={pendingCropUri}
+        onCancel={() => {
+          setPendingCropUri(null);
+          setStage('form');
+        }}
+        onConfirm={image => {
+          setPendingCropUri(null);
           setStage('form');
           handleImagePicked(image);
         }}
@@ -235,13 +255,15 @@ function ProfileEditScreen() {
           onPress={() => setImageMenuVisible(true)}
           disabled={isUploadingImage}
         >
-          <Avatar
-            type={hasCustomImage ? 'image' : 'icon'}
-            imageUri={
-              previewUri ?? (imageAction === 'none' ? user?.profileImageUrl ?? '' : '')
-            }
-            size="xl"
-          />
+          {hasCustomImage ? (
+            <Avatar
+              type="image"
+              imageUri={previewUri ?? (imageAction === 'none' ? user?.profileImageUrl ?? '' : '')}
+              size="xl"
+            />
+          ) : (
+            <Avatar type="icon" size="xl" style="neutral" iconSize={64} />
+          )}
           {isUploadingImage ? (
             <View style={styles.avatarUploadingOverlay}>
               <ActivityIndicator color={FOREGROUND_INVERSE} />
@@ -379,7 +401,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: NAVY_800,
+    backgroundColor: FILL_PRIMARY,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,

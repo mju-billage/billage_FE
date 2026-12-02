@@ -167,7 +167,10 @@ function PaymentManagementCard({
       <View style={styles.paymentSummaryRow}>
         <View style={styles.paymentSummaryColumn}>
           <Text style={[styles.paymentSummaryText, ended && styles.textEnded]}>
-            {paidMemberCount}/{totalMemberCount}명
+            {paidMemberCount}
+            <Text style={!ended && styles.paymentSummarySubtle}>
+              /{totalMemberCount}명
+            </Text>
           </Text>
         </View>
         <Text style={[styles.paymentSummaryAmount, ended && styles.textEnded]}>
@@ -279,6 +282,9 @@ const styles = StyleSheet.create({
   },
   paymentSummaryText: {
     ...TYPOGRAPHY.h3,
+  },
+  paymentSummarySubtle: {
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   paymentSummaryAmount: {
     ...TYPOGRAPHY.body3,

@@ -6,6 +6,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import AmountCard from '../../components/Data Display/Card/AmountCard';
+import Divider from '../../components/Data Display/Divider/Divider';
 import ReportEntryList from './ReportEntryList';
 import { formatDateDot } from '../../utils/dueDate';
 import { REPORT_DETAIL_PERIOD_LABEL } from '../../constants/reportScreenText';
@@ -34,6 +35,8 @@ function ReportLedgerEntriesScreen() {
 
         <AmountCard type="incomeExpense" income={totalIncome} expense={totalExpense} />
       </View>
+
+      <Divider />
 
       <ReportEntryList
         sheet

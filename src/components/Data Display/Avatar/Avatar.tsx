@@ -1,10 +1,10 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useAuthenticatedImage } from '../../../hooks/useAuthenticatedImage';
 import {
-  BORDER_NEUTRAL_NORMAL,
   BORDER_SECONDARY_SUBTLE,
   FILL_NEUTRAL_NORMAL,
   FILL_SECONDARY_SUBTLE,
+  FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 
@@ -14,7 +14,7 @@ type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 type AvatarStyleVariant = 'default' | 'neutral';
 
 type AvatarProps =
-  | { type: 'icon'; size?: AvatarSize; style?: AvatarStyleVariant }
+  | { type: 'icon'; size?: AvatarSize; style?: AvatarStyleVariant; iconSize?: number }
   | {
       type: 'initial';
       initial: string;
@@ -56,8 +56,11 @@ function Avatar(props: AvatarProps) {
         <Image
           source={MEMBER_ICON}
           style={[
-            styles.icon,
-            { width: dimension * 0.5, height: dimension * 0.5 },
+            variant === 'neutral' ? styles.iconNeutral : styles.icon,
+            {
+              width: props.type === 'icon' && props.iconSize ? props.iconSize : dimension * 0.5,
+              height: props.type === 'icon' && props.iconSize ? props.iconSize : dimension * 0.5,
+            },
           ]}
         />
       )}
@@ -86,11 +89,12 @@ const styles = StyleSheet.create({
   },
   neutral: {
     backgroundColor: FILL_NEUTRAL_NORMAL,
-    borderWidth: 1,
-    borderColor: BORDER_NEUTRAL_NORMAL,
   },
   icon: {
     tintColor: FOREGROUND_SECONDARY,
+  },
+  iconNeutral: {
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   initial: {
     fontWeight: 'bold',

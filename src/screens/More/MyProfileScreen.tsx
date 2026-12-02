@@ -192,7 +192,9 @@ function MyProfileScreen() {
               />
               <Text style={styles.profileName}>{profile.name}</Text>
             </View>
-            <Divider />
+            <View style={styles.dividerWrapper}>
+              <Divider />
+            </View>
             <MenuRow
               icon={PROFILE_EDIT_ICON}
               label={MY_PROFILE_EDIT_LABEL}
@@ -283,6 +285,9 @@ const styles = StyleSheet.create({
   },
   profileName: {
     ...TYPOGRAPHY.subtitle2,
+  },
+  dividerWrapper: {
+    marginHorizontal: 16,
   },
   menuRow: {
     flexDirection: 'row',

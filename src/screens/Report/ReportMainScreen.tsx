@@ -39,7 +39,11 @@ import {
   REPORT_TAB_BY_LEDGER,
   REPORT_TAB_BY_PERIOD,
 } from '../../constants/reportScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   SNACKBAR_LOAD_MORE_FAILED,
@@ -284,8 +288,8 @@ const styles = StyleSheet.create({
     color: FOREGROUND_DISABLED,
   },
   countText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     marginTop: 8,
   },
   emptyState: {

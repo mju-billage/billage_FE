@@ -7,6 +7,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
+import SearchField from '../../components/Input/Search/SearchField';
 import TransactionListItem from '../../components/Data Display/Lists/TransactionListItem';
 import MemberPaymentFilterSheet, {
   DEFAULT_MEMBER_PAYMENT_FILTER,
@@ -31,15 +32,26 @@ import {
   MEMBER_DETAIL_TOTAL_PAID_LABEL,
   MEMBER_DETAIL_TOTAL_PAID_SUFFIX,
   MEMBER_MANAGE_RETRY_LABEL,
+  MEMBER_MANAGE_SEARCH_EMPTY,
   MEMBER_PAYMENT_COUNT_SUFFIX,
   MEMBER_PAYMENT_EMPTY,
   MEMBER_PAYMENT_HISTORY_TITLE,
   MEMBER_PAYMENT_LOADING,
+  MEMBER_PAYMENT_SEARCH_PLACEHOLDER,
 } from '../../constants/memberScreenText';
+import {
+  FILTER_PERIOD_1MONTH,
+  FILTER_PERIOD_3MONTH,
+  FILTER_PERIOD_6MONTH,
+  FILTER_PERIOD_CUSTOM,
+  FILTER_SORT_LATEST,
+  FILTER_SORT_OLDEST,
+} from '../../constants/ledgerScreenText';
 import {
   FILL_NEUTRAL_NORMAL,
   FILL_NEUTRAL_SUBTLE,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
@@ -66,6 +78,34 @@ function groupPaymentsByDate(
   return groups;
 }
 
+const FILTER_PERIOD_LABEL_BY_VALUE: Partial<Record<MemberPaymentFilterValue['period'], string>> = {
+  '1month': FILTER_PERIOD_1MONTH,
+  '3month': FILTER_PERIOD_3MONTH,
+  '6month': FILTER_PERIOD_6MONTH,
+  custom: FILTER_PERIOD_CUSTOM,
+};
+
+function getFilterSummary(
+  filter: MemberPaymentFilterValue,
+  ledgerOptions: { id: string; name: string }[],
+): string {
+  const parts: string[] = [];
+  const periodLabel = FILTER_PERIOD_LABEL_BY_VALUE[filter.period];
+  if (periodLabel) {
+    parts.push(periodLabel);
+  }
+  if (filter.ledgerIds.length > 0) {
+    const names = filter.ledgerIds
+      .map(id => ledgerOptions.find(option => option.id === id)?.name)
+      .filter((name): name is string => !!name);
+    if (names.length > 0) {
+      parts.push(names.join(', '));
+    }
+  }
+  parts.push(filter.sort === 'oldest' ? FILTER_SORT_OLDEST : FILTER_SORT_LATEST);
+  return parts.join(' · ');
+}
+
 function MemberPaymentHistoryScreen() {
   const navigation = useNavigation<MemberPaymentHistoryNavigationProp>();
   const route = useRoute<MemberPaymentHistoryRouteProp>();
@@ -78,6 +118,7 @@ function MemberPaymentHistoryScreen() {
   const [filter, setFilter] = useState<MemberPaymentFilterValue>(DEFAULT_MEMBER_PAYMENT_FILTER);
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
   const [ledgerOptions, setLedgerOptions] = useState<{ id: string; name: string }[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const toErrorMessage = (error: unknown): string => {
     if (isNetworkError(error)) {
@@ -100,9 +141,10 @@ function MemberPaymentHistoryScreen() {
       }
       const { from, to } = getMemberPaymentFilterDateRange(filter);
       const result = await memberService.getMemberPayments(group.id, memberId, { from, to });
-      const filtered = filter.ledgerId
-        ? result.items.filter(item => item.ledgerId === filter.ledgerId)
-        : result.items;
+      const filtered =
+        filter.ledgerIds.length > 0
+          ? result.items.filter(item => filter.ledgerIds.includes(item.ledgerId))
+          : result.items;
       const sorted = [...filtered].sort((a, b) =>
         filter.sort === 'oldest'
           ? a.paidAt.localeCompare(b.paidAt)
@@ -167,7 +209,21 @@ function MemberPaymentHistoryScreen() {
     );
   }
 
-  const sections = groupPaymentsByDate(payments).map(group => ({
+  const trimmedQuery = searchQuery.trim().toLowerCase();
+  const filteredPayments = trimmedQuery
+    ? payments.filter(
+        item =>
+          item.duesTitle.toLowerCase().includes(trimmedQuery) ||
+          item.ledgerName.toLowerCase().includes(trimmedQuery),
+      )
+    : payments;
+  const isFilterActive =
+    filter.period !== DEFAULT_MEMBER_PAYMENT_FILTER.period ||
+    filter.ledgerIds.length > 0 ||
+    filter.sort !== DEFAULT_MEMBER_PAYMENT_FILTER.sort;
+  const filterSummary = getFilterSummary(filter, ledgerOptions);
+
+  const sections = groupPaymentsByDate(filteredPayments).map(group => ({
     title: formatDateHeader(group.date),
     data: group.items,
   }));
@@ -188,7 +244,24 @@ function MemberPaymentHistoryScreen() {
             {MEMBER_DETAIL_TOTAL_PAID_SUFFIX}
           </Text>
         </View>
+        <View style={styles.searchWrapper}>
+          <SearchField
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onClear={() => setSearchQuery('')}
+            placeholder={MEMBER_PAYMENT_SEARCH_PLACEHOLDER}
+            variant="outline"
+            size="sm"
+          />
+        </View>
         <View style={styles.toolRow}>
+          {isFilterActive && (
+            <Pressable onPress={() => setFilterSheetVisible(true)}>
+              <Text style={styles.filterSummaryText} numberOfLines={1}>
+                {filterSummary}
+              </Text>
+            </Pressable>
+          )}
           <Pressable
             onPress={() => setFilterSheetVisible(true)}
             hitSlop={8}
@@ -201,13 +274,15 @@ function MemberPaymentHistoryScreen() {
 
       <View style={styles.listSection}>
         <Text style={styles.countText}>
-          {payments.length}
+          {filteredPayments.length}
           {MEMBER_PAYMENT_COUNT_SUFFIX}
         </Text>
 
-        {payments.length === 0 ? (
+        {filteredPayments.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>{MEMBER_PAYMENT_EMPTY}</Text>
+            <Text style={styles.emptyText}>
+              {trimmedQuery ? MEMBER_MANAGE_SEARCH_EMPTY : MEMBER_PAYMENT_EMPTY}
+            </Text>
           </View>
         ) : (
           <SectionList
@@ -274,17 +349,27 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.subtitle1,
     marginTop: 4,
   },
+  searchWrapper: {
+    marginTop: 12,
+  },
   toolRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'flex-end',
+    gap: 8,
     marginTop: 12,
+  },
+  filterSummaryText: {
+    ...TYPOGRAPHY.caption,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+    flexShrink: 1,
   },
   toolIcon: {
     width: 24,
     height: 24,
   },
   countText: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   emptyState: {

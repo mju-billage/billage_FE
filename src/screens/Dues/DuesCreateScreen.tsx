@@ -85,6 +85,7 @@ import {
 
 const CLOSE_ICON = require('../../assets/icons/action/Close.png');
 const CALENDAR_ICON = require('../../assets/icons/system/Calendar.png');
+const PLUS_ICON = require('../../assets/icons/action/Plus.png');
 
 const DUES_AMOUNT_MAX_DIGITS = 9;
 
@@ -368,9 +369,6 @@ function DuesCreateScreen() {
             variant="outline"
             onClear={() => setSearchQuery('')}
           />
-          <View style={styles.dividerWrapper}>
-            <Divider />
-          </View>
 
           {memberLoadState === 'loading' && (
             <View style={styles.stateContainer}>
@@ -391,57 +389,53 @@ function DuesCreateScreen() {
           )}
 
           {memberLoadState === 'ready' && (
-            <>
+            <ScrollView contentContainerStyle={styles.memberListContent}>
+              <View style={styles.selectAllRow}>
+                <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
+                <Text style={styles.selectAllLabel}>{DUES_MEMBER_SELECT_ALL_LABEL}</Text>
+                <Text style={styles.selectAllCount}>
+                  {selectedMemberIds.length}{DUES_MEMBER_SELECT_COUNT_SUFFIX}
+                </Text>
+              </View>
+              <View style={styles.dividerWrapper}>
+                <Divider />
+              </View>
               {members.length === 0 ? (
-                <View style={styles.stateContainer}>
+                <View style={styles.memberEmptyState}>
                   <Text style={styles.emptyText}>{DUES_MEMBER_SELECT_EMPTY}</Text>
                 </View>
               ) : (
-                <ScrollView contentContainerStyle={styles.memberListContent}>
-                  <View style={styles.selectAllRow}>
-                    <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
-                    <Text style={styles.selectAllLabel}>{DUES_MEMBER_SELECT_ALL_LABEL}</Text>
-                    <Text style={styles.selectAllCount}>
-                      {selectedMemberIds.length}{DUES_MEMBER_SELECT_COUNT_SUFFIX}
-                    </Text>
-                  </View>
-                  <View style={styles.dividerWrapper}>
-                    <Divider />
-                  </View>
+                <>
                   {filteredMembers.length === 0 && (
                     <View style={styles.searchEmpty}>
                       <Text style={styles.searchEmptyText}>{DUES_MEMBER_SEARCH_EMPTY}</Text>
                     </View>
                   )}
-                  {filteredMembers.map((member, index) => (
-                    <View key={member.memberId}>
-                      {index > 0 && (
-                        <View style={styles.dividerWrapper}>
-                          <Divider />
-                        </View>
-                      )}
-                      <MemberListItem
-                        name={member.name}
-                        showAmount={false}
-                        selected={selectedMemberIds.includes(member.memberId)}
-                        onPress={() => toggleMember(member.memberId)}
-                      />
-                    </View>
+                  {filteredMembers.map(member => (
+                    <MemberListItem
+                      key={member.memberId}
+                      name={member.name}
+                      showAmount={false}
+                      selected={selectedMemberIds.includes(member.memberId)}
+                      onPress={() => toggleMember(member.memberId)}
+                    />
                   ))}
-                </ScrollView>
+                </>
               )}
-
-              <View style={styles.footer}>
-                <Button
-                  label={DUES_MEMBER_SELECT_SUBMIT_LABEL}
-                  onPress={handleSubmit}
-                  disabled={selectedMemberIds.length === 0 || isSubmitting}
-                  fullWidth
-                />
-              </View>
-            </>
+            </ScrollView>
           )}
         </View>
+
+        {memberLoadState === 'ready' && (
+          <View style={styles.footer}>
+            <Button
+              label={DUES_MEMBER_SELECT_SUBMIT_LABEL}
+              onPress={handleSubmit}
+              disabled={selectedMemberIds.length === 0 || isSubmitting}
+              fullWidth
+            />
+          </View>
+        )}
 
         <Dialog
           visible={leaveDialogVisible}
@@ -504,6 +498,7 @@ function DuesCreateScreen() {
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{DUES_CREATE_LEDGER_LABEL}</Text>
           <Pressable style={styles.ledgerBox} onPress={handlePressLedgerField}>
+            {!ledgerName && <Image source={PLUS_ICON} style={styles.ledgerPlaceholderIcon} />}
             <Text style={ledgerName ? styles.ledgerValue : styles.ledgerPlaceholder}>
               {ledgerName || DUES_CREATE_LEDGER_PLACEHOLDER}
             </Text>
@@ -587,12 +582,19 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.subtitle3,
   },
   ledgerBox: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 4,
     borderWidth: 1,
     borderColor: BORDER_NEUTRAL_NORMAL,
     borderRadius: 8,
     paddingVertical: 12,
+  },
+  ledgerPlaceholderIcon: {
+    width: 20,
+    height: 20,
+    tintColor: FOREGROUND_DISABLED,
   },
   ledgerPlaceholder: {
     ...TYPOGRAPHY.button,
@@ -648,6 +650,11 @@ const styles = StyleSheet.create({
   emptyText: {
     ...TYPOGRAPHY.subtitle3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
+  },
+  memberEmptyState: {
+    height: 117,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   searchEmpty: {
     height: 96,

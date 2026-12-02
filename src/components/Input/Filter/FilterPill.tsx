@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 import {
   BORDER_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_NORMAL,
@@ -10,12 +10,13 @@ type FilterPillProps = {
   label: string;
   active: boolean;
   onPress: () => void;
+  style?: StyleProp<ViewStyle>;
 };
 
-function FilterPill({ label, active, onPress }: FilterPillProps) {
+function FilterPill({ label, active, onPress, style }: FilterPillProps) {
   return (
     <Pressable
-      style={[styles.pill, active && styles.pillActive]}
+      style={[styles.pill, active && styles.pillActive, style]}
       onPress={onPress}
     >
       <Text style={[styles.pillLabel, active && styles.pillLabelActive]}>

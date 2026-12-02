@@ -41,7 +41,7 @@ function Tabs<T extends string>({
             ]}
             onPress={() => onChange(item.value)}
           >
-            <View style={styles.tabContent}>
+            <View style={[styles.tabContent, selected && styles.tabContentSelected]}>
               {showIcon && item.icon && (
                 <Image
                   source={item.icon}
@@ -52,7 +52,6 @@ function Tabs<T extends string>({
                 {item.label}
               </Text>
             </View>
-            {selected && <View style={styles.underline} />}
           </Pressable>
         );
       })}
@@ -69,7 +68,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     height: 48,
-    paddingHorizontal: 16,
   },
   tabFullWidth: {
     paddingHorizontal: 0,
@@ -81,6 +79,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+  },
+  tabContentSelected: {
+    borderBottomWidth: 2,
+    borderBottomColor: FOREGROUND_SECONDARY,
   },
   icon: {
     width: 16,
@@ -97,14 +101,6 @@ const styles = StyleSheet.create({
   labelSelected: {
     color: FOREGROUND_SECONDARY,
     fontWeight: 'bold',
-  },
-  underline: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 2,
-    backgroundColor: FOREGROUND_SECONDARY,
   },
 });
 

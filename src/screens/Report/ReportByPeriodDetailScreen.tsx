@@ -8,6 +8,7 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import CardBase from '../../components/Data Display/Card/CardBase';
+import Divider from '../../components/Data Display/Divider/Divider';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import FolderTabShape from '../../components/Data Display/Card/FolderTabShape';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
@@ -216,6 +217,10 @@ function ReportByPeriodDetailScreen() {
           </CardBase>
         </Pressable>
 
+        <View style={styles.dividerWrapper}>
+          <Divider />
+        </View>
+
         {report.ledgers.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyText}>{REPORT_DETAIL_EMPTY}</Text>
@@ -283,12 +288,16 @@ const styles = StyleSheet.create({
     color: FOREGROUND_DISABLED,
   },
   metaText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
+    textAlign: 'right',
   },
   headerCard: {
     marginTop: 24,
     gap: 4,
+  },
+  dividerWrapper: {
+    marginTop: 8,
   },
   headerTopRow: {
     flexDirection: 'row',

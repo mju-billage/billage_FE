@@ -16,6 +16,7 @@ import CarouselIndicator from '../../Navigation/Carousel Indicator/CarouselIndic
 import CardBase from './CardBase';
 import { formatWon } from '../../../utils/currency';
 import {
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPOGRAPHY.subtitle4,
-    color: FOREGROUND_PRIMARY,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   statusSection: {
     gap: 8,

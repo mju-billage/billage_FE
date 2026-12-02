@@ -24,14 +24,12 @@ import {
   FILTER_SORT_LABEL,
   FILTER_SORT_LATEST,
   FILTER_SORT_OLDEST,
-  FILTER_TYPE_ALL,
-  FILTER_TYPE_EXPENSE,
-  FILTER_TYPE_INCOME,
-  FILTER_TYPE_LABEL,
 } from '../../constants/ledgerScreenText';
 import {
   FILTER_LEDGER_ADD_LABEL,
   FILTER_LEDGER_LABEL,
+  LEDGER_SELECT_CONFIRM_LABEL,
+  LEDGER_SELECT_PREVIOUS_LABEL,
 } from '../../constants/transactionScreenText';
 import { FOREGROUND_NEUTRAL_NORMAL } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
@@ -151,25 +149,6 @@ function ReceiptFilterSheet({
         </View>
       )}
 
-      <Text style={styles.sectionLabel}>{FILTER_TYPE_LABEL}</Text>
-      <View style={styles.chipRow}>
-        <FilterPill
-          label={FILTER_TYPE_ALL}
-          active={draft.type === 'all'}
-          onPress={() => setDraft({ ...draft, type: 'all' })}
-        />
-        <FilterPill
-          label={FILTER_TYPE_INCOME}
-          active={draft.type === 'income'}
-          onPress={() => setDraft({ ...draft, type: 'income' })}
-        />
-        <FilterPill
-          label={FILTER_TYPE_EXPENSE}
-          active={draft.type === 'expense'}
-          onPress={() => setDraft({ ...draft, type: 'expense' })}
-        />
-      </View>
-
       <Text style={styles.sectionLabel}>{FILTER_SORT_LABEL}</Text>
       <View style={styles.chipRow}>
         <FilterPill
@@ -211,16 +190,27 @@ function ReceiptFilterSheet({
           month={calendarMonth}
           selectedStartDate={draft.customStart}
           selectedEndDate={draft.customEnd}
+          showDateFields={!!draft.customStart}
           onSelectDate={handleSelectDate}
           onChangeMonth={handleChangeMonth}
         />
         <View style={styles.footer}>
-          <Button
-            label={FILTER_APPLY_LABEL}
-            onPress={() => setCalendarSheetVisible(false)}
-            disabled={!draft.customStart || !draft.customEnd}
-            fullWidth
-          />
+          <View style={styles.resetButton}>
+            <Button
+              label={LEDGER_SELECT_PREVIOUS_LABEL}
+              hierarchy="tertiary"
+              onPress={() => setCalendarSheetVisible(false)}
+              fullWidth
+            />
+          </View>
+          <View style={styles.applyButton}>
+            <Button
+              label={LEDGER_SELECT_CONFIRM_LABEL}
+              onPress={() => setCalendarSheetVisible(false)}
+              disabled={!draft.customStart || !draft.customEnd}
+              fullWidth
+            />
+          </View>
         </View>
       </BottomSheet>
     </BottomSheet>

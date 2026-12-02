@@ -5,8 +5,9 @@ import Button from '../../components/Input/Button/Button';
 import FilterChip from '../../components/Input/Filter/FilterChip';
 import FilterPill from '../../components/Input/Filter/FilterPill';
 import DateRangeField from '../../components/Input/Date Field/DateRangeField';
+import Chip from '../../components/Data Display/Chips/Chip';
 import Calendar from '../../components/Data Display/Calendar/Calendar';
-import TransactionSingleSelectSheet from '../Transactions/TransactionSingleSelectSheet';
+import LedgerMultiSelectContent from '../Transactions/LedgerMultiSelectContent';
 import {
   DEFAULT_LEDGER_FILTER,
   getLedgerFilterDateRange,
@@ -32,7 +33,6 @@ import {
   FILTER_PERIOD_SHEET_TITLE,
   LEDGER_SELECT_CONFIRM_LABEL,
   LEDGER_SELECT_PREVIOUS_LABEL,
-  LEDGER_SELECT_SHEET_TITLE,
 } from '../../constants/transactionScreenText';
 import { MEMBER_PAYMENT_FILTER_LEDGER_ADD_LABEL } from '../../constants/memberScreenText';
 import { FOREGROUND_PRIMARY } from '../../constants/colors';
@@ -42,13 +42,13 @@ export type MemberPaymentFilterValue = {
   period: LedgerFilterPeriod;
   customStart?: string;
   customEnd?: string;
-  ledgerId?: string;
-  ledgerName?: string;
+  ledgerIds: string[];
   sort: LedgerFilterSort;
 };
 
 export const DEFAULT_MEMBER_PAYMENT_FILTER: MemberPaymentFilterValue = {
   period: 'all',
+  ledgerIds: [],
   sort: 'latest',
 };
 
@@ -73,7 +73,7 @@ type MemberPaymentFilterSheetProps = {
   onApply: (value: MemberPaymentFilterValue) => void;
 };
 
-type SheetStep = 'filter' | 'period';
+type SheetStep = 'filter' | 'period' | 'ledger';
 type PeriodDraft = { start?: string; end?: string };
 
 function toShortDate(dateKey?: string): string | undefined {
@@ -92,7 +92,6 @@ function MemberPaymentFilterSheet({
   const [periodDraft, setPeriodDraft] = useState<PeriodDraft>({});
   const [calendarYear, setCalendarYear] = useState(() => new Date().getFullYear());
   const [calendarMonth, setCalendarMonth] = useState(() => new Date().getMonth() + 1);
-  const [ledgerSheetVisible, setLedgerSheetVisible] = useState(false);
 
   useEffect(() => {
     if (visible) {
@@ -126,17 +125,8 @@ function MemberPaymentFilterSheet({
     }
   };
 
-  const toggleLedgerField = () => {
-    if (draft.ledgerId) {
-      setDraft({ ...draft, ledgerId: undefined, ledgerName: undefined });
-    } else {
-      setLedgerSheetVisible(true);
-    }
-  };
-
-  const handleSelectLedger = (key: string) => {
-    const option = ledgerOptions.find(item => item.id === key);
-    setDraft({ ...draft, ledgerId: key, ledgerName: option?.name });
+  const removeLedger = (id: string) => {
+    setDraft({ ...draft, ledgerIds: draft.ledgerIds.filter(existing => existing !== id) });
   };
 
   const openPeriodStep = () => {
@@ -187,28 +177,24 @@ function MemberPaymentFilterSheet({
             <FilterChip
               label={FILTER_PERIOD_1MONTH}
               showIcon={false}
-              style={styles.chipFlex}
               active={draft.period === '1month'}
               onPress={() => togglePeriod('1month')}
             />
             <FilterChip
               label={FILTER_PERIOD_3MONTH}
               showIcon={false}
-              style={styles.chipFlex}
               active={draft.period === '3month'}
               onPress={() => togglePeriod('3month')}
             />
             <FilterChip
               label={FILTER_PERIOD_6MONTH}
               showIcon={false}
-              style={styles.chipFlex}
               active={draft.period === '6month'}
               onPress={() => togglePeriod('6month')}
             />
             <FilterChip
               label={FILTER_PERIOD_CUSTOM}
               showIcon={false}
-              style={styles.chipFlex}
               active={draft.period === 'custom'}
               onPress={() => togglePeriod('custom')}
             />
@@ -224,22 +210,34 @@ function MemberPaymentFilterSheet({
           )}
 
           <Text style={[styles.sectionLabel, styles.sectionLabelSpaced]}>{FILTER_LEDGER_LABEL}</Text>
+          {draft.ledgerIds.length > 0 && (
+            <View style={styles.ledgerChipRow}>
+              {draft.ledgerIds.map(id => {
+                const option = ledgerOptions.find(item => item.id === id);
+                return option ? (
+                  <Chip key={id} label={option.name} onRemove={() => removeLedger(id)} />
+                ) : null;
+              })}
+            </View>
+          )}
           <FilterChip
-            label={draft.ledgerName || MEMBER_PAYMENT_FILTER_LEDGER_ADD_LABEL}
-            showIcon={!draft.ledgerId}
-            active={!!draft.ledgerId}
-            onPress={toggleLedgerField}
+            label={MEMBER_PAYMENT_FILTER_LEDGER_ADD_LABEL}
+            active={false}
+            style={styles.ledgerAddChip}
+            onPress={() => setStep('ledger')}
           />
 
           <Text style={[styles.sectionLabel, styles.sectionLabelSpaced]}>{FILTER_SORT_LABEL}</Text>
           <View style={styles.chipRow}>
             <FilterPill
               label={FILTER_SORT_LATEST}
+              style={styles.pillFill}
               active={draft.sort === 'latest'}
               onPress={() => setDraft({ ...draft, sort: 'latest' })}
             />
             <FilterPill
               label={FILTER_SORT_OLDEST}
+              style={styles.pillFill}
               active={draft.sort === 'oldest'}
               onPress={() => setDraft({ ...draft, sort: 'oldest' })}
             />
@@ -258,16 +256,20 @@ function MemberPaymentFilterSheet({
               <Button label={FILTER_APPLY_LABEL} onPress={handleApply} fullWidth />
             </View>
           </View>
-
-          <TransactionSingleSelectSheet
-            visible={ledgerSheetVisible}
-            title={LEDGER_SELECT_SHEET_TITLE}
-            options={ledgerOptions.map(option => ({ key: option.id, label: option.name }))}
-            selectedKey={draft.ledgerId}
-            onClose={() => setLedgerSheetVisible(false)}
-            onSelect={handleSelectLedger}
-          />
         </>
+      )}
+
+      {step === 'ledger' && (
+        <LedgerMultiSelectContent
+          options={ledgerOptions}
+          initialSelectedIds={draft.ledgerIds}
+          onPrevious={() => setStep('filter')}
+          onConfirm={ledgerIds => {
+            setDraft({ ...draft, ledgerIds });
+            setStep('filter');
+          }}
+          onPressCreateNewLedger={() => setStep('filter')}
+        />
       )}
 
       {step === 'period' && (
@@ -330,9 +332,17 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  chipFlex: {
+  ledgerChipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 8,
+  },
+  ledgerAddChip: {
+    alignSelf: 'stretch',
+  },
+  pillFill: {
     flex: 1,
-    paddingHorizontal: 8,
   },
   dateRangeFieldWrapper: {
     marginTop: 8,

@@ -34,6 +34,8 @@ export const PROFILE_IMAGE_SHEET_CAMERA_LABEL = '사진 촬영하기';
 export const PROFILE_IMAGE_SHEET_GALLERY_LABEL = '사진 선택하기';
 export const PROFILE_IMAGE_SHEET_RESET_LABEL = '기본 프로필로 변경하기';
 
+export const PHOTO_EDIT_TITLE = '사진 편집';
+
 export const PASSWORD_CHANGE_TITLE = '비밀번호 변경';
 export const PASSWORD_CHANGE_CURRENT_LABEL = '현재 비밀번호';
 export const PASSWORD_CHANGE_CURRENT_PLACEHOLDER = '현재 비밀번호를 입력해주세요';

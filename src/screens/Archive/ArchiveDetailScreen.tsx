@@ -9,6 +9,7 @@ import ScreenContainer from '../../components/Layout/ScreenContainer';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import CardBase from '../../components/Data Display/Card/CardBase';
+import FolderTabShape from '../../components/Data Display/Card/FolderTabShape';
 import type { ArchiveDetail } from '../../types/archive';
 import * as archiveService from '../../services/archiveService';
 import { ApiError } from '../../services/apiClient';
@@ -30,6 +31,7 @@ import {
 } from '../../constants/archiveScreenText';
 import {
   FEEDBACK_POSITIVE_BOLD,
+  FILL_NEUTRAL_SUBTLE,
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_SUBTLE,
 } from '../../constants/colors';
@@ -127,6 +129,24 @@ function ArchiveDetailScreen() {
           {ARCHIVE_DETAIL_CREATED_AT_LABEL} {formatDateDot(archive.createdAt)}
         </Text>
 
+        <CardBase style={styles.summaryCard}>
+          <FolderTabShape fill={FILL_NEUTRAL_SUBTLE} />
+          <Text style={styles.summaryTitle} numberOfLines={1}>
+            {archive.title}
+          </Text>
+          <Text style={styles.periodText}>
+            {formatDateDot(archive.startDate)} - {formatDateDot(archive.endDate)}
+          </Text>
+          <View style={styles.amountRow}>
+            <Text style={styles.amountLabel}>{ARCHIVE_DETAIL_INCOME_LABEL}</Text>
+            <Text style={styles.ledgerIncome}>{formatWon(archive.totalIncome)}원</Text>
+          </View>
+          <View style={styles.amountRow}>
+            <Text style={styles.amountLabel}>{ARCHIVE_DETAIL_EXPENSE_LABEL}</Text>
+            <Text style={styles.ledgerExpense}>{formatExpense(archive.totalExpense)}</Text>
+          </View>
+        </CardBase>
+
         {archive.ledgers.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyText}>{ARCHIVE_DETAIL_EMPTY}</Text>
@@ -136,47 +156,27 @@ function ArchiveDetailScreen() {
             data={archive.ledgers}
             keyExtractor={(item, index) => `${item.name}-${index}`}
             contentContainerStyle={styles.listContent}
-            renderItem={({ item }) => {
-              const hasEntries = item.entries.length > 0;
-              return (
-                <Pressable
-                  onPress={() =>
-                    navigation.navigate('ArchiveLedgerEntries', {
-                      ledgerName: item.name,
-                      startDate: archive.startDate,
-                      endDate: archive.endDate,
-                      totalIncome: item.totalIncome,
-                      totalExpense: item.totalExpense,
-                      entries: item.entries,
-                    })
-                  }
-                >
-                  <CardBase style={styles.ledgerCard}>
-                    <View style={styles.ledgerNameRow}>
-                      <Text style={styles.ledgerName} numberOfLines={1}>
-                        {item.name}
-                      </Text>
-                      <Image source={CHEVRON_RIGHT_ICON} style={styles.chevronIcon} />
-                    </View>
-                    {hasEntries && (
-                      <>
-                        <Text style={styles.periodText}>
-                          {formatDateDot(archive.startDate)} - {formatDateDot(archive.endDate)}
-                        </Text>
-                        <View style={styles.amountRow}>
-                          <Text style={styles.amountLabel}>{ARCHIVE_DETAIL_INCOME_LABEL}</Text>
-                          <Text style={styles.ledgerIncome}>{formatWon(item.totalIncome)}원</Text>
-                        </View>
-                        <View style={styles.amountRow}>
-                          <Text style={styles.amountLabel}>{ARCHIVE_DETAIL_EXPENSE_LABEL}</Text>
-                          <Text style={styles.ledgerExpense}>{formatExpense(item.totalExpense)}</Text>
-                        </View>
-                      </>
-                    )}
-                  </CardBase>
-                </Pressable>
-              );
-            }}
+            renderItem={({ item }) => (
+              <Pressable
+                onPress={() =>
+                  navigation.navigate('ArchiveLedgerEntries', {
+                    ledgerName: item.name,
+                    startDate: archive.startDate,
+                    endDate: archive.endDate,
+                    totalIncome: item.totalIncome,
+                    totalExpense: item.totalExpense,
+                    entries: item.entries,
+                  })
+                }
+              >
+                <CardBase style={styles.ledgerCard}>
+                  <Text style={styles.ledgerName} numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Image source={CHEVRON_RIGHT_ICON} style={styles.chevronIcon} />
+                </CardBase>
+              </Pressable>
+            )}
           />
         )}
       </View>
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     color: FOREGROUND_DISABLED,
   },
   metaText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
     textAlign: 'right',
   },
@@ -220,10 +220,14 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     gap: 12,
   },
-  ledgerCard: {
+  summaryCard: {
+    marginTop: 8,
     gap: 4,
   },
-  ledgerNameRow: {
+  summaryTitle: {
+    ...TYPOGRAPHY.subtitle1,
+  },
+  ledgerCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

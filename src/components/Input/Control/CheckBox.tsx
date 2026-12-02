@@ -40,7 +40,7 @@ function CheckBox({
   );
 }
 
-const SIZE = 24;
+const SIZE = 20;
 
 const styles = StyleSheet.create({
   box: {
@@ -67,8 +67,8 @@ const styles = StyleSheet.create({
     borderColor: FOREGROUND_DISABLED,
   },
   checkmark: {
-    width: 17,
-    height: 17,
+    width: 14,
+    height: 14,
     tintColor: FOREGROUND_INVERSE,
   },
 });

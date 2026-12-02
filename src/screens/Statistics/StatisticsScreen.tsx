@@ -50,9 +50,9 @@ import {
 import {
   BLUE_300,
   BLUE_500,
-  FEEDBACK_POSITIVE_BOLD,
-  FEEDBACK_NEGATIVE_BOLD,
+  FILL_SECONDARY_SUBTLE,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
@@ -225,7 +225,7 @@ function StatisticsScreen() {
 
         {mostActiveLedger && budgetUsage.length > 0 && (
           <View style={styles.dividerWrapper}>
-            <Divider />
+            <Divider variant="thick" color={FILL_SECONDARY_SUBTLE} />
           </View>
         )}
 
@@ -250,6 +250,12 @@ function StatisticsScreen() {
           </View>
         )}
 
+        {budgetUsage.length > 0 && expenseShare.items.length > 0 && topExpenseLedgerName && (
+          <View style={styles.dividerWrapper}>
+            <Divider color={FILL_SECONDARY_SUBTLE} />
+          </View>
+        )}
+
         {expenseShare.items.length > 0 && topExpenseLedgerName && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>
@@ -268,15 +274,17 @@ function StatisticsScreen() {
             </View>
             {expenseShare.items.map((item, index) => (
               <View key={item.ledgerId ?? STATISTICS_EXPENSE_SHARE_OTHERS_NAME} style={styles.expenseShareRow}>
-                <View
-                  style={[
-                    styles.expenseShareDot,
-                    { backgroundColor: expenseShareColor(item, index) },
-                  ]}
-                />
-                <View style={styles.expenseShareNameColumn}>
-                  <Text style={styles.expenseShareName}>{item.name}</Text>
-                  <Text style={styles.expenseSharePercent}>{item.share}%</Text>
+                <View style={styles.expenseShareNameGroup}>
+                  <View
+                    style={[
+                      styles.expenseShareDot,
+                      { backgroundColor: expenseShareColor(item, index) },
+                    ]}
+                  />
+                  <View style={styles.expenseShareNameColumn}>
+                    <Text style={styles.expenseShareName}>{item.name}</Text>
+                    <Text style={styles.expenseSharePercent}>{item.share}%</Text>
+                  </View>
                 </View>
                 <Text style={styles.expenseShareAmount}>
                   {formatExpense(item.totalExpense)}
@@ -330,7 +338,6 @@ function BudgetUsageRow({ item }: { item: StatisticsBudgetUsageItem }) {
           style="square"
         />
       </View>
-      <Text style={styles.budgetUsagePercent}>{Math.round(item.budgetUsageRate)}%</Text>
     </View>
   );
 }
@@ -359,18 +366,20 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   emptySubtitle: {
     marginTop: 6,
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
     textAlign: 'center',
   },
   card: {
     gap: 8,
+    padding: 20,
   },
   cardTitle: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.h3,
     color: FOREGROUND_PRIMARY,
   },
   cardSubtitle: {
@@ -402,10 +411,10 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.subtitle1,
   },
   incomeValue: {
-    color: FEEDBACK_POSITIVE_BOLD,
+    color: FOREGROUND_SECONDARY,
   },
   expenseValue: {
-    color: FEEDBACK_NEGATIVE_BOLD,
+    color: FOREGROUND_PRIMARY,
   },
   activeBudgetBar: {
     marginTop: 8,
@@ -423,7 +432,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   sectionTitle: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.h3,
   },
   expandButton: {
     alignSelf: 'center',
@@ -435,16 +444,11 @@ const styles = StyleSheet.create({
   },
   budgetUsageName: {
     ...TYPOGRAPHY.body2,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     width: 64,
   },
   budgetUsageBar: {
     flex: 1,
-  },
-  budgetUsagePercent: {
-    ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    width: 36,
-    textAlign: 'right',
   },
   stackedBar: {
     flexDirection: 'row',
@@ -457,16 +461,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  expenseShareNameGroup: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   expenseShareDot: {
     width: 4,
-    height: 32,
+    height: 42,
     borderRadius: 2,
   },
   expenseShareNameColumn: {
     flex: 1,
   },
   expenseShareName: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle3,
   },
   expenseSharePercent: {
     ...TYPOGRAPHY.caption,
@@ -474,7 +484,7 @@ const styles = StyleSheet.create({
   },
   expenseShareAmount: {
     ...TYPOGRAPHY.subtitle3,
-    color: FOREGROUND_SECONDARY,
+    color: FOREGROUND_PRIMARY,
   },
 });
 

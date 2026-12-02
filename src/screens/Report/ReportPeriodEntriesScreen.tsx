@@ -16,6 +16,7 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import AmountCard from '../../components/Data Display/Card/AmountCard';
 import CarouselIndicator from '../../components/Navigation/Carousel Indicator/CarouselIndicator';
+import Divider from '../../components/Data Display/Divider/Divider';
 import ReportEntryList from './ReportEntryList';
 import { formatDateDot } from '../../utils/dueDate';
 import { REPORT_DETAIL_PERIOD_LABEL } from '../../constants/reportScreenText';
@@ -78,6 +79,10 @@ function ReportPeriodEntriesScreen() {
           <CarouselIndicator count={2} selectedIndex={cardIndex} />
         </View>
 
+        <View style={styles.dividerWrapper}>
+          <Divider />
+        </View>
+
         <ReportEntryList
           sheet
           entries={entries}
@@ -112,6 +117,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
     marginBottom: 8,
+  },
+  dividerWrapper: {
+    marginHorizontal: -20,
   },
 });
 

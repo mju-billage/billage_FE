@@ -36,6 +36,7 @@ import {
 import {
   SNACKBAR_ENTRY_APPROVED,
   TRANSACTION_APPROVE_LABEL,
+  TRANSACTION_DATE_LABEL_DUES,
   TRANSACTION_DATE_LABEL_EXPENSE,
   TRANSACTION_DATE_LABEL_INCOME,
   TRANSACTION_DELETE_CONFIRM_DESCRIPTION,
@@ -513,7 +514,13 @@ function TransactionDetailScreen() {
         </Text>
 
         <DetailFieldRow
-          label={isIncome ? TRANSACTION_DATE_LABEL_INCOME : TRANSACTION_DATE_LABEL_EXPENSE}
+          label={
+            isDuesLinked
+              ? TRANSACTION_DATE_LABEL_DUES
+              : isIncome
+              ? TRANSACTION_DATE_LABEL_INCOME
+              : TRANSACTION_DATE_LABEL_EXPENSE
+          }
           value={formatFullDate(dateValue)}
           onPress={editable ? () => setActiveSheet('date') : undefined}
         />
@@ -532,12 +539,14 @@ function TransactionDetailScreen() {
           value={ledgerNameValue}
           onPress={editable ? handlePressLedger : undefined}
         />
-        <DetailFieldRow
-          label={TRANSACTION_MEMO_LABEL}
-          value={memoValue}
-          valuePlaceholder={TRANSACTION_MEMO_EMPTY_PLACEHOLDER}
-          onPress={editable ? () => setActiveSheet('memo') : undefined}
-        />
+        {(memoValue || editable) && (
+          <DetailFieldRow
+            label={TRANSACTION_MEMO_LABEL}
+            value={memoValue}
+            valuePlaceholder={TRANSACTION_MEMO_EMPTY_PLACEHOLDER}
+            onPress={editable ? () => setActiveSheet('memo') : undefined}
+          />
+        )}
         <View style={layoutStyles.dividerWrapper}>
           <Divider />
         </View>
@@ -744,7 +753,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   sectionLabel: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle4,
     marginBottom: 12,
   },
   payerRow: {
@@ -753,10 +762,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   payerName: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.body3,
   },
   payerAmount: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.body3,
   },
   footer: {
     paddingHorizontal: 20,

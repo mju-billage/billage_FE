@@ -35,7 +35,7 @@ export const DUES_CREATE_AMOUNT_HELPER = '모임원 1명이 내야 하는 금액
 export const DUES_AMOUNT_MAX = 999_999_999;
 
 export const DUES_CREATE_LEDGER_LABEL = '장부 선택';
-export const DUES_CREATE_LEDGER_PLACEHOLDER = '+ 선택하기';
+export const DUES_CREATE_LEDGER_PLACEHOLDER = '선택하기';
 
 export const DUES_CREATE_PERIOD_LABEL = '기간';
 export const DUES_CREATE_PERIOD_PLACEHOLDER = 'YY.MM.DD ~ YY.MM.DD';

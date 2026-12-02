@@ -40,7 +40,7 @@ import {
   WITHDRAW_OWNER_TRANSFER_REQUIRED_ERROR,
   WITHDRAW_SUCCESSOR_NOT_FOUND_ERROR,
 } from '../../constants/settingsScreenText';
-import { FEEDBACK_NEGATIVE_BOLD } from '../../constants/colors';
+import { FEEDBACK_NEGATIVE_BOLD, FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const CLOSE_ICON = require('../../assets/icons/action/Close.png');
@@ -196,7 +196,8 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   heading: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.body2,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 16,
   },
   reasonRow: {

@@ -260,7 +260,9 @@ function GroupManageScreen() {
             </View>
             {viewerIsOwner && (
               <>
-                <Divider />
+                <View style={styles.dividerWrapper}>
+                  <Divider />
+                </View>
                 <MenuRowContent
                   icon={PROFILE_EDIT_ICON}
                   label={GROUP_MANAGE_PROFILE_EDIT_LABEL}
@@ -382,6 +384,9 @@ const styles = StyleSheet.create({
   },
   profileName: {
     ...TYPOGRAPHY.subtitle2,
+  },
+  dividerWrapper: {
+    marginHorizontal: 16,
   },
   profileEditRow: {
     padding: 16,

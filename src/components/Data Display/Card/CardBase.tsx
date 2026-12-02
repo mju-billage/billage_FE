@@ -4,7 +4,7 @@ import {
   FILL_NEUTRAL_SUBTLE,
 } from '../../../constants/colors';
 
-type CardVariant = 'filled' | 'dashed' | 'bordered';
+type CardVariant = 'filled' | 'dashed';
 
 type CardBaseProps = {
   variant?: CardVariant;
@@ -38,11 +38,6 @@ const styles = StyleSheet.create({
   dashed: {
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: BORDER_NEUTRAL_NORMAL,
-  },
-  bordered: {
-    backgroundColor: FILL_NEUTRAL_SUBTLE,
-    borderWidth: 1,
     borderColor: BORDER_NEUTRAL_NORMAL,
   },
 });

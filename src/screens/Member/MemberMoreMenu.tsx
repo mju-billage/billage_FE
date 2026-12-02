@@ -34,7 +34,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 56,
     right: 24,
-    width: 200,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
     borderRadius: 12,
     overflow: 'hidden',

@@ -70,6 +70,7 @@ export const FILTER_APPLY_LABEL = '적용하기';
 export const TRANSACTION_DETAIL_TITLE = '상세 내역';
 export const TRANSACTION_DATE_LABEL_INCOME = '수입일';
 export const TRANSACTION_DATE_LABEL_EXPENSE = '지출일';
+export const TRANSACTION_DATE_LABEL_DUES = '납부 마감일';
 export const TRANSACTION_ITEM_NAME_LABEL = '내역명';
 export const TRANSACTION_MANAGER_LABEL = '담당자';
 export const TRANSACTION_LEDGER_LABEL = '장부';

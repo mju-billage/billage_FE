@@ -8,6 +8,7 @@ import Menu from '../../components/Navigation/Menu/Menu';
 import { getGroupMemberships } from '../../types/groupMembership';
 import type { GroupMembership } from '../../types/groupMembership';
 import { getActiveGroup } from '../../types/group';
+import { getCurrentUser } from '../../types/session';
 import * as groupMembershipService from '../../services/groupMembershipService';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
 import { ApiError } from '../../services/apiClient';
@@ -48,7 +49,7 @@ import {
   SNACKBAR_ROLE_CHANGED_PREFIX,
   SNACKBAR_ROLE_CHANGED_SUFFIX,
 } from '../../constants/groupManagerScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_NEUTRAL_NORMAL, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type ConfirmKind = 'none' | 'promote' | 'demote' | 'leave' | 'leave-blocked' | 'kick';
@@ -187,6 +188,9 @@ function MemberProfileSheet({
                 <Chip label={ALL_GROUPS_ROLE_TREASURER} removable={false} />
               )}
             </View>
+            {member.isMe && getCurrentUser()?.email && (
+              <Text style={styles.email}>{getCurrentUser()?.email}</Text>
+            )}
           </View>
         </View>
 
@@ -197,6 +201,7 @@ function MemberProfileSheet({
             </Text>
             <Menu
               showIcon={false}
+              itemStyle={styles.menuItem}
               sections={[
                 [
                   member.role === 'OWNER'
@@ -224,6 +229,7 @@ function MemberProfileSheet({
           <View style={styles.section}>
             <Menu
               showIcon={false}
+              itemStyle={styles.menuItem}
               sections={[
                 [
                   {
@@ -290,7 +296,8 @@ function MemberProfileSheet({
 
 const styles = StyleSheet.create({
   sheetTitle: {
-    ...TYPOGRAPHY.subtitle1,
+    ...TYPOGRAPHY.h3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     marginBottom: 16,
   },
   profileRow: {
@@ -309,6 +316,10 @@ const styles = StyleSheet.create({
   name: {
     ...TYPOGRAPHY.subtitle3,
   },
+  email: {
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
+  },
   section: {
     marginTop: 20,
   },
@@ -317,6 +328,12 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: FOREGROUND_NEUTRAL_SUBTLE,
     marginBottom: 4,
+  },
+  // BottomSheet 가 이미 좌우 20 패딩을 주므로, Menu 항목 자체의 20 패딩과 겹치지
+  // 않게 마진으로 상쇄한다 — 실제 여백은 BottomSheet 쪽 20만 남는다.
+  menuItem: {
+    marginHorizontal: -20,
+    paddingVertical: 12,
   },
 });
 

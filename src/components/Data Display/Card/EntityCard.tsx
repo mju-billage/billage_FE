@@ -1,5 +1,5 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
-import Avatar, { getSquircleRadius } from '../Avatar/Avatar';
+import Avatar from '../Avatar/Avatar';
 import Badge from '../Badge/Badge';
 import Chip from '../Chips/Chip';
 import CardBase from './CardBase';
@@ -39,7 +39,7 @@ function EntityCard(props: EntityCardProps) {
   if (props.type === 'newGroup') {
     return (
       <CardBase
-        variant="bordered"
+        variant="dashed"
         onPress={props.onPress}
         style={styles.newGroupCard}
       >
@@ -54,7 +54,6 @@ function EntityCard(props: EntityCardProps) {
   if (props.type === 'group') {
     return (
       <CardBase
-        variant="bordered"
         onPress={props.onPress}
         style={styles.groupCard}
       >
@@ -100,12 +99,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderStyle: 'dashed',
   },
   plusAvatar: {
     width: 36,
     height: 36,
-    borderRadius: getSquircleRadius(36),
+    borderRadius: 8,
     backgroundColor: FILL_NEUTRAL_NORMAL,
     alignItems: 'center',
     justifyContent: 'center',

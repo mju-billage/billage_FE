@@ -24,7 +24,11 @@ import {
   WITHDRAW_GUIDE_RETRY_LABEL,
   WITHDRAW_GUIDE_TITLE,
 } from '../../constants/settingsScreenText';
-import { FOREGROUND_DISABLED } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_PRIMARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const CLOSE_ICON = require('../../assets/icons/action/Close.png');
@@ -162,7 +166,8 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   heading: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 16,
   },
   bulletRow: {
@@ -171,12 +176,12 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   bulletDot: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_DISABLED,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   bulletText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_DISABLED,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     flex: 1,
   },
   footer: {
