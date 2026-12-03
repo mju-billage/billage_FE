@@ -1,7 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { MainTabParamList } from '../../navigation/MainTabNavigator';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import IconButton from '../../components/Input/Button/IconButton';
 import CardBase from '../../components/Data Display/Card/CardBase';
@@ -40,11 +42,16 @@ import {
   MORE_ADMINS_LOAD_FAILED,
 } from '../../constants/groupManagerScreenText';
 import { SETTINGS_TITLE } from '../../constants/settingsScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_SECONDARY } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_PRIMARY,
+  FOREGROUND_SECONDARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { BOTTOM_NAVIGATION_HEIGHT } from '../../components/Navigation/Bottom Navigation/BottomNavigation';
 
 type LoadState = 'loading' | 'error' | 'ready';
+type MoreRouteProp = RouteProp<MainTabParamList, 'More'>;
 
 const CHEVRON_DOWN_ICON = require('../../assets/icons/nav/Chevron Down.png');
 const GROUP_ICON = require('../../assets/icons/user/Group.png');
@@ -58,6 +65,7 @@ type MoreScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 function MoreScreen() {
   const navigation = useNavigation<MoreScreenNavigationProp>();
+  const route = useRoute<MoreRouteProp>();
   const [group, setGroup] = useState(getActiveGroup());
   const [admins, setAdmins] = useState<GroupMembership[]>([]);
   const [switcherVisible, setSwitcherVisible] = useState(false);
@@ -101,6 +109,13 @@ function MoreScreen() {
       loadGroups();
     }, [loadGroups]),
   );
+
+  useEffect(() => {
+    if (route.params?.snackbarMessage) {
+      setSwitchSnackbarMessage(route.params.snackbarMessage);
+      navigation.setParams({ snackbarMessage: undefined });
+    }
+  }, [route.params?.snackbarMessage, navigation]);
 
   if (loadState === 'loading') {
     return (
@@ -170,7 +185,10 @@ function MoreScreen() {
             onPress={() => setSwitcherVisible(true)}
           >
             <Text style={styles.groupName}>{group.name}</Text>
-            <Image source={CHEVRON_DOWN_ICON} style={styles.chevronIcon} />
+            <Image
+              source={CHEVRON_DOWN_ICON}
+              style={[styles.chevronIcon, switcherVisible && styles.chevronIconFlipped]}
+            />
           </Pressable>
           <IconButton
             icon={SETTING_ICON}
@@ -252,16 +270,19 @@ function MoreScreen() {
       <GroupSwitcherMenu
         visible={switcherVisible}
         onClose={() => setSwitcherVisible(false)}
-        onSelectGroup={groupId => {
+        onSelectGroup={async groupId => {
           setActiveGroup(groupId);
           const nextGroup = getActiveGroup();
-          setGroup(nextGroup);
           setSwitcherVisible(false);
+          // 관리자 정보가 다 받아진 뒤에 이동한다 — 먼저 이동하고 백그라운드에서 갱신하면
+          // 화면 전환 중 포커스가 빠지면서 갱신이 적용 안 된 채로 남는 경우가 있었다.
+          await loadGroups();
           if (nextGroup) {
             setSwitchSnackbarMessage(
               `${SNACKBAR_GROUP_SWITCHED_PREFIX}${nextGroup.name}${SNACKBAR_GROUP_SWITCHED_SUFFIX}`,
             );
           }
+          navigation.navigate('Main', { screen: 'Home' });
         }}
         onPressAllGroups={() => {
           setSwitcherVisible(false);
@@ -294,10 +315,15 @@ const styles = StyleSheet.create({
   },
   groupName: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
   },
   chevronIcon: {
-    width: 20,
-    height: 20,
+    width: 24,
+    height: 24,
+    tintColor: FOREGROUND_PRIMARY,
+  },
+  chevronIconFlipped: {
+    transform: [{ rotate: '180deg' }],
   },
   memberCard: {
     gap: 12,
@@ -309,6 +335,7 @@ const styles = StyleSheet.create({
   },
   memberCardTitle: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   viewAllRow: {
     flexDirection: 'row',

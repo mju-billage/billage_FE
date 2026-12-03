@@ -21,14 +21,15 @@ import {
   FILTER_PERIOD_LABEL,
   FILTER_RESET_LABEL,
   FILTER_SHEET_TITLE,
-  FILTER_TYPE_ALL,
-  FILTER_TYPE_EXPENSE,
-  FILTER_TYPE_INCOME,
-  FILTER_TYPE_LABEL,
+  FILTER_SORT_LABEL,
+  FILTER_SORT_LATEST,
+  FILTER_SORT_OLDEST,
 } from '../../constants/ledgerScreenText';
 import {
   FILTER_LEDGER_ADD_LABEL,
   FILTER_LEDGER_LABEL,
+  LEDGER_SELECT_CONFIRM_LABEL,
+  LEDGER_SELECT_PREVIOUS_LABEL,
 } from '../../constants/transactionScreenText';
 import { FOREGROUND_NEUTRAL_NORMAL } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
@@ -76,7 +77,7 @@ function ReceiptFilterSheet({
   };
 
   const handleReset = () => {
-    setDraft(DEFAULT_ENTRY_LIST_FILTER);
+    setDraft({ ...DEFAULT_ENTRY_LIST_FILTER, period: 'all' });
   };
 
   const handleApply = () => {
@@ -148,27 +149,24 @@ function ReceiptFilterSheet({
         </View>
       )}
 
-      <Text style={styles.sectionLabel}>{FILTER_TYPE_LABEL}</Text>
+      <Text style={styles.sectionLabel}>{FILTER_SORT_LABEL}</Text>
       <View style={styles.chipRow}>
         <FilterPill
-          label={FILTER_TYPE_ALL}
-          active={draft.type === 'all'}
-          onPress={() => setDraft({ ...draft, type: 'all' })}
+          label={FILTER_SORT_LATEST}
+          active={draft.sort === 'latest'}
+          onPress={() => setDraft({ ...draft, sort: 'latest' })}
         />
         <FilterPill
-          label={FILTER_TYPE_INCOME}
-          active={draft.type === 'income'}
-          onPress={() => setDraft({ ...draft, type: 'income' })}
-        />
-        <FilterPill
-          label={FILTER_TYPE_EXPENSE}
-          active={draft.type === 'expense'}
-          onPress={() => setDraft({ ...draft, type: 'expense' })}
+          label={FILTER_SORT_OLDEST}
+          active={draft.sort === 'oldest'}
+          onPress={() => setDraft({ ...draft, sort: 'oldest' })}
         />
       </View>
 
       <View style={styles.footer}>
-        <TextButton label={FILTER_RESET_LABEL} hierarchy="tertiary" onPress={handleReset} />
+        <View style={styles.resetButton}>
+          <Button label={FILTER_RESET_LABEL} hierarchy="tertiary" onPress={handleReset} fullWidth />
+        </View>
         <View style={styles.applyButton}>
           <Button label={FILTER_APPLY_LABEL} onPress={handleApply} fullWidth />
         </View>
@@ -192,16 +190,27 @@ function ReceiptFilterSheet({
           month={calendarMonth}
           selectedStartDate={draft.customStart}
           selectedEndDate={draft.customEnd}
+          showDateFields={!!draft.customStart}
           onSelectDate={handleSelectDate}
           onChangeMonth={handleChangeMonth}
         />
         <View style={styles.footer}>
-          <Button
-            label={FILTER_APPLY_LABEL}
-            onPress={() => setCalendarSheetVisible(false)}
-            disabled={!draft.customStart || !draft.customEnd}
-            fullWidth
-          />
+          <View style={styles.resetButton}>
+            <Button
+              label={LEDGER_SELECT_PREVIOUS_LABEL}
+              hierarchy="tertiary"
+              onPress={() => setCalendarSheetVisible(false)}
+              fullWidth
+            />
+          </View>
+          <View style={styles.applyButton}>
+            <Button
+              label={LEDGER_SELECT_CONFIRM_LABEL}
+              onPress={() => setCalendarSheetVisible(false)}
+              disabled={!draft.customStart || !draft.customEnd}
+              fullWidth
+            />
+          </View>
         </View>
       </BottomSheet>
     </BottomSheet>
@@ -210,7 +219,7 @@ function ReceiptFilterSheet({
 
 const styles = StyleSheet.create({
   title: {
-    ...TYPOGRAPHY.subtitle1,
+    ...TYPOGRAPHY.h3,
     marginBottom: 16,
   },
   sectionLabel: {
@@ -229,8 +238,11 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     marginTop: 24,
+  },
+  resetButton: {
+    width: 75,
   },
   applyButton: {
     flex: 1,

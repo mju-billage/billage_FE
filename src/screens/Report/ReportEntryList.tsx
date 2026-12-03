@@ -3,6 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 import Tabs from '../../components/Navigation/Tabs/Tabs';
 import TransactionListItem from '../../components/Data Display/Lists/TransactionListItem';
+import Divider from '../../components/Data Display/Divider/Divider';
+import type { ReportEntrySnapshot } from '../../types/report';
 import { formatDateHeader } from '../../utils/dateHeader';
 import {
   REPORT_ENTRY_LIST_COUNT_SUFFIX,
@@ -11,17 +13,16 @@ import {
   REPORT_LEDGER_ENTRIES_TAB_EXPENSE,
   REPORT_LEDGER_ENTRIES_TAB_INCOME,
 } from '../../constants/reportScreenText';
-import { BACKGROUND_SECONDARY, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  BACKGROUND_SECONDARY,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
-export type TaggedReportEntry = {
+export type TaggedReportEntry = ReportEntrySnapshot & {
   ledgerName: string;
-  type: 'INCOME' | 'EXPENSE';
-  title: string;
-  amount: number;
-  occurredOn: string;
   approvalStatus?: 'PENDING' | 'APPROVED';
-  receiptFiles?: { fileId: string }[];
 };
 
 type Tab = 'all' | 'income' | 'expense';
@@ -51,9 +52,15 @@ type ReportEntryListProps = {
   entries: TaggedReportEntry[];
   onPressEntry: (entry: TaggedReportEntry) => void;
   sheet?: boolean;
+  showLedgerName?: boolean;
 };
 
-function ReportEntryList({ entries, onPressEntry, sheet = false }: ReportEntryListProps) {
+function ReportEntryList({
+  entries,
+  onPressEntry,
+  sheet = false,
+  showLedgerName = true,
+}: ReportEntryListProps) {
   const [tab, setTab] = useState<Tab>('all');
   const insets = useSafeAreaInsets();
   const inset = sheet ? styles.sheetInset : undefined;
@@ -78,6 +85,7 @@ function ReportEntryList({ entries, onPressEntry, sheet = false }: ReportEntryLi
   return (
     <View style={[styles.container, sheet && styles.containerSheet]}>
       <Tabs items={TABS} value={tab} onChange={setTab} showIcon={false} fullWidth={sheet} />
+      <Divider />
 
       <Text style={[styles.countText, inset]}>
         {filtered.length}
@@ -102,7 +110,7 @@ function ReportEntryList({ entries, onPressEntry, sheet = false }: ReportEntryLi
           renderItem={({ item }) => (
             <View style={inset}>
               <TransactionListItem
-                label={item.ledgerName}
+                label={showLedgerName ? item.ledgerName : undefined}
                 itemName={item.title}
                 amount={item.type === 'INCOME' ? item.amount : -item.amount}
                 hasReceipt={(item.receiptFiles?.length ?? 0) > 0}
@@ -146,7 +154,7 @@ const styles = StyleSheet.create({
   },
   sectionHeader: {
     ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     marginTop: 12,
     marginBottom: 4,
   },

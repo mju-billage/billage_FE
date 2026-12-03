@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import {
   Image,
+  LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -25,6 +26,7 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import AmountCard from '../../components/Data Display/Card/AmountCard';
 import BudgetCard from '../../components/Data Display/Card/BudgetCard';
+import Divider from '../../components/Data Display/Divider/Divider';
 import TransactionListItem from '../../components/Data Display/Lists/TransactionListItem';
 import CarouselIndicator from '../../components/Navigation/Carousel Indicator/CarouselIndicator';
 import Button from '../../components/Input/Button/Button';
@@ -42,12 +44,10 @@ import LedgerFilterSheet, {
 import type { MenuItem } from '../../components/Navigation/Menu/Menu';
 import type { LedgerDetail } from '../../types/ledger';
 import { groupEntriesByDate, type EntrySummary } from '../../types/entry';
-import { getActiveGroup } from '../../types/group';
 import { formatDateHeader } from '../../utils/dateHeader';
 import * as ledgerService from '../../services/ledgerService';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
 import * as entryService from '../../services/entryService';
-import * as groupService from '../../services/groupService';
 import { ApiError } from '../../services/apiClient';
 import {
   API_ERROR_DEFAULT_MESSAGE,
@@ -79,9 +79,9 @@ import {
   LEDGER_MENU_BUDGET,
   LEDGER_MENU_DELETE,
   LEDGER_MENU_RENAME,
+  LEDGER_NAME_HELPER,
   LEDGER_NAME_MAX_LENGTH,
   LEDGER_RENAME_CONFIRM_LABEL,
-  LEDGER_RENAME_DIALOG_DESCRIPTION,
   LEDGER_RENAME_DIALOG_TITLE,
   LEDGER_RENAME_PLACEHOLDER,
   SNACKBAR_LEDGER_DELETED_SUFFIX,
@@ -92,6 +92,7 @@ import {
   BACKGROUND_PRIMARY,
   BACKGROUND_SECONDARY,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
@@ -101,7 +102,7 @@ import {
 
 const SEARCH_ICON = require('../../assets/icons/system/Search.png');
 const FILTER_ICON = require('../../assets/icons/system/Filter.png');
-const MENU_ICON = require('../../assets/icons/action/MenuHorizontal.png');
+const MENU_ICON = require('../../assets/icons/action/Menu Vertical.png');
 
 type LedgerDetailNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -150,6 +151,8 @@ function LedgerDetailScreen() {
   const [loadState, setLoadState] = useState<LoadState>('loading');
   const [loadErrorMessage, setLoadErrorMessage] = useState('');
   const [cardIndex, setCardIndex] = useState(0);
+  const [cardSlideHeights, setCardSlideHeights] = useState<[number, number]>([0, 0]);
+  const cardSlideMinHeight = Math.max(cardSlideHeights[0], cardSlideHeights[1]);
   const [moreMenuVisible, setMoreMenuVisible] = useState(false);
   const [activeDialog, setActiveDialog] = useState<ActiveDialog>(null);
   const [dialogInputValue, setDialogInputValue] = useState('');
@@ -159,8 +162,6 @@ function LedgerDetailScreen() {
   const [filter, setFilter] = useState<LedgerFilterValue>(DEFAULT_LEDGER_FILTER);
   const filterRef = useRef<LedgerFilterValue>(DEFAULT_LEDGER_FILTER);
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
-  /** 기간 필터용 모임 id 캐시(7-6) — `getActiveGroup()` 으로 한 번 구하면 화면에 머무는 동안 재사용한다. */
-  const groupIdRef = useRef<string | null>(null);
 
   const toErrorMessage = (error: unknown): string => {
     if (isNetworkError(error)) {
@@ -175,49 +176,16 @@ function LedgerDetailScreen() {
     return API_ERROR_DEFAULT_MESSAGE;
   };
 
-  /**
-   * 장부별 내역 목록(`getEntries`)은 `from`/`to` 를 받지 않는다. 기간 필터가 걸리면
-   * 모임 전체 목록(`getGroupEntries`)을 `ledgerIds=[이 장부]` 로 불러 우회한다(기본안 B,
-   * 7-6). 서버가 장부별 목록에서 from/to 를 지원하면 이 분기만 걷어내면 된다 —
-   * docs/pending/backend.md 참조.
-   */
   const fetchEntriesPage = useCallback(
     async (
       filterValue: LedgerFilterValue,
       page: number,
     ): Promise<entryService.EntryListPage> => {
-      if (filterValue.period === 'all') {
-        return entryService.getEntries(ledgerId, {
-          ...toEntryFilterQuery(filterValue),
-          page,
-        });
-      }
-      if (!groupIdRef.current) {
-        let group = getActiveGroup();
-        if (!group) {
-          await groupService.getMyGroups();
-          group = getActiveGroup();
-        }
-        groupIdRef.current = group ? group.id : null;
-      }
-      if (!groupIdRef.current) {
-        throw new Error(NO_ACTIVE_GROUP_MESSAGE);
-      }
-      const range = getLedgerFilterDateRange(filterValue);
-      const groupPage = await entryService.getGroupEntries(groupIdRef.current, {
-        ledgerIds: [ledgerId],
-        from: range.from,
-        to: range.to,
+      return entryService.getEntries(ledgerId, {
         ...toEntryFilterQuery(filterValue),
+        ...getLedgerFilterDateRange(filterValue),
         page,
       });
-      return {
-        items: groupPage.items,
-        page: groupPage.page,
-        totalPages: groupPage.totalPages,
-        totalElements: groupPage.totalElements,
-        last: groupPage.last,
-      };
     },
     [ledgerId],
   );
@@ -384,7 +352,11 @@ function LedgerDetailScreen() {
     });
   };
 
-  const dialogConfig = getDialogConfig(activeDialog);
+  const dialogConfig = getDialogConfig(activeDialog, ledger?.name ?? '');
+  const renameHelperText =
+    activeDialog === 'rename' && dialogInputValue.trim() === ''
+      ? LEDGER_NAME_HELPER
+      : undefined;
   const isFilterActive =
     filter.period !== DEFAULT_LEDGER_FILTER.period ||
     filter.type !== DEFAULT_LEDGER_FILTER.type ||
@@ -399,6 +371,17 @@ function LedgerDetailScreen() {
   const handleScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const index = Math.round(e.nativeEvent.contentOffset.x / windowWidth);
     setCardIndex(index);
+  };
+
+  const handleCardSlideLayout = (index: 0 | 1) => (event: LayoutChangeEvent) => {
+    const height = event.nativeEvent.layout.height;
+    setCardSlideHeights(current =>
+      current[index] === height
+        ? current
+        : index === 0
+        ? [height, current[1]]
+        : [current[0], height],
+    );
   };
 
   if (loadState === 'loading' || loadState === 'error') {
@@ -457,22 +440,30 @@ function LedgerDetailScreen() {
                 style={styles.carousel}
                 decelerationRate="fast"
               >
-                <View style={[styles.cardSlide, { width: windowWidth }]}>
+                <View
+                  style={[styles.cardSlide, { width: windowWidth }]}
+                  onLayout={handleCardSlideLayout(0)}
+                >
                   <AmountCard
                     type="incomeExpense"
                     income={ledger.totalIncome}
                     expense={ledger.totalExpense}
+                    style={{ minHeight: cardSlideMinHeight || undefined }}
                   />
                 </View>
-                <View style={[styles.cardSlide, { width: windowWidth }]}>
+                <View
+                  style={[styles.cardSlide, { width: windowWidth }]}
+                  onLayout={handleCardSlideLayout(1)}
+                >
                   {ledger.budget != null ? (
                     <BudgetCard
                       remainingBudget={ledger.remainingBudget ?? ledger.budget - ledger.totalExpense}
                       expense={ledger.totalExpense}
                       budget={ledger.budget}
+                      style={{ minHeight: cardSlideMinHeight || undefined }}
                     />
                   ) : (
-                    <BudgetCard state="empty" />
+                    <BudgetCard state="empty" style={{ minHeight: cardSlideMinHeight || undefined }} />
                   )}
                 </View>
               </ScrollView>
@@ -512,6 +503,9 @@ function LedgerDetailScreen() {
                 {entryTotal}
                 {LEDGER_COUNT_SUFFIX}
               </Text>
+            </View>
+            <View style={styles.listDividerWrapper}>
+              <Divider />
             </View>
           </>
         }
@@ -572,8 +566,8 @@ function LedgerDetailScreen() {
         }}
         textFieldPlaceholder={dialogConfig.placeholder}
         textFieldMaxLength={activeDialog === 'rename' ? LEDGER_NAME_MAX_LENGTH : undefined}
-        autoFocusTextField={activeDialog === 'rename'}
         textFieldError={dialogError}
+        textFieldHelperText={renameHelperText}
         confirmLabel={dialogConfig.confirmLabel}
         destructive={activeDialog === 'delete'}
         confirmDisabled={isSubmittingDialog}
@@ -598,19 +592,19 @@ function LedgerDetailScreen() {
   );
 }
 
-function getDialogConfig(activeDialog: ActiveDialog) {
+function getDialogConfig(activeDialog: ActiveDialog, ledgerName: string) {
   switch (activeDialog) {
     case 'rename':
       return {
         title: LEDGER_RENAME_DIALOG_TITLE,
-        description: LEDGER_RENAME_DIALOG_DESCRIPTION,
+        description: undefined,
         showTextField: true,
         placeholder: LEDGER_RENAME_PLACEHOLDER,
         confirmLabel: LEDGER_RENAME_CONFIRM_LABEL,
       };
     case 'delete':
       return {
-        title: LEDGER_DELETE_DIALOG_TITLE,
+        title: LEDGER_DELETE_DIALOG_TITLE(ledgerName),
         description: LEDGER_DELETE_DIALOG_DESCRIPTION,
         showTextField: false,
         placeholder: undefined,
@@ -644,7 +638,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: 0,
   },
   filterGroup: {
     flexDirection: 'row',
@@ -652,17 +646,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   filterSummaryText: {
-    ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    ...TYPOGRAPHY.caption,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   toolIcon: {
-    width: 24,
-    height: 24,
+    width: 20,
+    height: 20,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
   countText: {
     ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginBottom: 8,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+    marginBottom: 0,
   },
   listContent: {
     flexGrow: 1,
@@ -674,6 +669,10 @@ const styles = StyleSheet.create({
   listHeader: {
     paddingHorizontal: 20,
     paddingTop: 12,
+  },
+  // listHeader 의 좌우 패딩(20)을 상쇄해서 Divider 가 화면 끝까지 꽉 차게(Full-Width) 한다.
+  listDividerWrapper: {
+    marginHorizontal: -20,
   },
   itemWrapper: {
     paddingHorizontal: 20,

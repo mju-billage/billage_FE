@@ -12,7 +12,6 @@ export const MY_PROFILE_TITLE = '내 프로필';
 export const MY_PROFILE_EDIT_LABEL = '프로필 변경';
 export const MY_PROFILE_PASSWORD_CHANGE_LABEL = '비밀번호 변경';
 export const MY_PROFILE_ACCOUNT_LABEL = '로그인 계정';
-export const MY_PROFILE_JOINED_AT_PREFIX = '가입일 ';
 export const MY_PROFILE_LOGOUT_LABEL = '로그아웃';
 export const MY_PROFILE_WITHDRAW_LABEL = '회원탈퇴';
 export const MY_PROFILE_LOGOUT_CONFIRM_TITLE = '로그아웃 할까요?';
@@ -34,6 +33,8 @@ export const PROFILE_EDIT_LEAVE_CONFIRM_LABEL = '나가기';
 export const PROFILE_IMAGE_SHEET_CAMERA_LABEL = '사진 촬영하기';
 export const PROFILE_IMAGE_SHEET_GALLERY_LABEL = '사진 선택하기';
 export const PROFILE_IMAGE_SHEET_RESET_LABEL = '기본 프로필로 변경하기';
+
+export const PHOTO_EDIT_TITLE = '사진 편집';
 
 export const PASSWORD_CHANGE_TITLE = '비밀번호 변경';
 export const PASSWORD_CHANGE_CURRENT_LABEL = '현재 비밀번호';

@@ -23,7 +23,7 @@ export type MainTabParamList = {
   Transactions: { snackbarMessage?: string } | undefined;
   Folder: undefined;
   Dues: { snackbarMessage?: string } | undefined;
-  More: undefined;
+  More: { snackbarMessage?: string } | undefined;
 };
 
 const Tab = createBottomTabNavigator<MainTabParamList>();

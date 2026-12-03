@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -36,6 +36,7 @@ import {
 import {
   SNACKBAR_ENTRY_APPROVED,
   TRANSACTION_APPROVE_LABEL,
+  TRANSACTION_DATE_LABEL_DUES,
   TRANSACTION_DATE_LABEL_EXPENSE,
   TRANSACTION_DATE_LABEL_INCOME,
   TRANSACTION_DELETE_CONFIRM_DESCRIPTION,
@@ -51,6 +52,8 @@ import {
   TRANSACTION_MEMO_EMPTY_PLACEHOLDER,
   TRANSACTION_MEMO_LABEL,
   TRANSACTION_PAYER_COUNT_SUFFIX,
+  TRANSACTION_RECEIPT_DETAIL_LABEL,
+  TRANSACTION_RECEIPT_ITEMS_EMPTY_LABEL,
   TRANSACTION_RECEIPT_LABEL,
 } from '../../constants/ledgerScreenText';
 import {
@@ -72,14 +75,17 @@ import {
   TEXT_INPUT_SHEET_EDIT_LABEL,
   TRANSACTION_REGISTER_RECEIPT_MAX,
 } from '../../constants/transactionScreenText';
-import { FOREGROUND_DISABLED } from '../../constants/colors';
+import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import Divider from '../../components/Data Display/Divider/Divider';
+import Receipt from '../../components/Data Display/Receipt/Receipt';
 import { formatFullDate } from '../../utils/dateHeader';
 import { transactionDetailLayoutStyles as layoutStyles } from '../Transactions/transactionDetailLayout';
 
 const EDIT_ICON = require('../../assets/icons/action/Edit.png');
 const DELETE_ICON = require('../../assets/icons/action/Delete.png');
+const CHEVRON_DOWN_ICON = require('../../assets/icons/nav/Chevron Down.png');
+const CHEVRON_UP_ICON = require('../../assets/icons/nav/Chevron Up.png');
 
 type TransactionDetailNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -121,6 +127,7 @@ function TransactionDetailScreen() {
   const [managerOptions, setManagerOptions] = useState<{ key: string; label: string }[]>([]);
   const [ledgerOptions, setLedgerOptions] = useState<{ key: string; label: string }[]>([]);
   const [pendingScanValues, setPendingScanValues] = useState<ScanApplyValues | null>(null);
+  const [receiptDetailExpanded, setReceiptDetailExpanded] = useState(true);
   const { isLocked: isApproving, run: runApprove } = useSubmitLock();
   const { isLocked: isDeleting, run: runDelete } = useSubmitLock();
   const { isLocked: isPatching, run: runPatch } = useSubmitLock();
@@ -507,7 +514,13 @@ function TransactionDetailScreen() {
         </Text>
 
         <DetailFieldRow
-          label={isIncome ? TRANSACTION_DATE_LABEL_INCOME : TRANSACTION_DATE_LABEL_EXPENSE}
+          label={
+            isDuesLinked
+              ? TRANSACTION_DATE_LABEL_DUES
+              : isIncome
+              ? TRANSACTION_DATE_LABEL_INCOME
+              : TRANSACTION_DATE_LABEL_EXPENSE
+          }
           value={formatFullDate(dateValue)}
           onPress={editable ? () => setActiveSheet('date') : undefined}
         />
@@ -526,12 +539,14 @@ function TransactionDetailScreen() {
           value={ledgerNameValue}
           onPress={editable ? handlePressLedger : undefined}
         />
-        <DetailFieldRow
-          label={TRANSACTION_MEMO_LABEL}
-          value={memoValue}
-          valuePlaceholder={TRANSACTION_MEMO_EMPTY_PLACEHOLDER}
-          onPress={editable ? () => setActiveSheet('memo') : undefined}
-        />
+        {(memoValue || editable) && (
+          <DetailFieldRow
+            label={TRANSACTION_MEMO_LABEL}
+            value={memoValue}
+            valuePlaceholder={TRANSACTION_MEMO_EMPTY_PLACEHOLDER}
+            onPress={editable ? () => setActiveSheet('memo') : undefined}
+          />
+        )}
         <View style={layoutStyles.dividerWrapper}>
           <Divider />
         </View>
@@ -588,6 +603,28 @@ function TransactionDetailScreen() {
             )
           )}
         </View>
+
+        {entry.receiptFiles.length > 0 && (
+          <View style={layoutStyles.section}>
+            <Pressable
+              style={layoutStyles.sectionLabelRow}
+              onPress={() => setReceiptDetailExpanded(expanded => !expanded)}
+            >
+              <Text style={layoutStyles.receiptSectionLabel}>{TRANSACTION_RECEIPT_DETAIL_LABEL}</Text>
+              <Image
+                source={receiptDetailExpanded ? CHEVRON_UP_ICON : CHEVRON_DOWN_ICON}
+                style={styles.receiptDetailChevron}
+              />
+            </Pressable>
+            {receiptDetailExpanded && (
+              entry.ocr && entry.ocr.items.length > 0 ? (
+                <Receipt items={entry.ocr.items} total={entry.amount} />
+              ) : (
+                <Text style={styles.ocrEmptyText}>{TRANSACTION_RECEIPT_ITEMS_EMPTY_LABEL}</Text>
+              )
+            )}
+          </View>
+        )}
 
         {isDuesLinked && (
           <View style={styles.section}>
@@ -716,7 +753,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   sectionLabel: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle4,
     marginBottom: 12,
   },
   payerRow: {
@@ -725,14 +762,23 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   payerName: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.body3,
   },
   payerAmount: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.body3,
   },
   footer: {
     paddingHorizontal: 20,
     paddingVertical: 16,
+  },
+  ocrEmptyText: {
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_DISABLED,
+  },
+  receiptDetailChevron: {
+    width: 20,
+    height: 20,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
 });
 

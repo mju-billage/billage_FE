@@ -16,6 +16,7 @@ import Button from '../components/Input/Button/Button';
 import TextButton from '../components/Input/Button/TextButton';
 import Snackbar from '../components/Feedback/Snackbar/Snackbar';
 import ScreenContainer from '../components/Layout/ScreenContainer';
+import { FOREGROUND_NEUTRAL_NORMAL } from '../constants/colors';
 import { SocialProfile, SocialType } from '../types/social';
 import { ApiError } from '../services/apiClient';
 import * as authService from '../services/authService';
@@ -289,12 +290,16 @@ function LoginScreen() {
             label={LOGIN_FIND_PASSWORD_LABEL}
             onPress={handleFindPassword}
             hierarchy="tertiary"
+            size="caption"
+            color={FOREGROUND_NEUTRAL_NORMAL}
             underline
           />
           <TextButton
             label={LOGIN_GO_TO_SIGNUP_LABEL}
             onPress={handleGoToSignup}
             hierarchy="tertiary"
+            size="caption"
+            color={FOREGROUND_NEUTRAL_NORMAL}
             underline
           />
         </View>

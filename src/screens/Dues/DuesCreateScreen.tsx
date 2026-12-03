@@ -18,6 +18,7 @@ import Button from '../../components/Input/Button/Button';
 import TextField from '../../components/Input/Text Field/TextField';
 import SearchField from '../../components/Input/Search/SearchField';
 import MemberListItem from '../../components/Data Display/Lists/MemberListItem';
+import Divider from '../../components/Data Display/Divider/Divider';
 import CheckBox from '../../components/Input/Control/CheckBox';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
@@ -42,6 +43,7 @@ import {
 } from '../../constants/apiErrorMessages';
 import {
   DUES_CREATE_AMOUNT_LABEL,
+  DUES_CREATE_AMOUNT_HELPER,
   DUES_CREATE_AMOUNT_PLACEHOLDER,
   DUES_CREATE_LEAVE_CANCEL_LABEL,
   DUES_CREATE_LEAVE_CONFIRM_LABEL,
@@ -83,6 +85,7 @@ import {
 
 const CLOSE_ICON = require('../../assets/icons/action/Close.png');
 const CALENDAR_ICON = require('../../assets/icons/system/Calendar.png');
+const PLUS_ICON = require('../../assets/icons/action/Plus.png');
 
 const DUES_AMOUNT_MAX_DIGITS = 9;
 
@@ -386,20 +389,23 @@ function DuesCreateScreen() {
           )}
 
           {memberLoadState === 'ready' && (
-            <>
+            <ScrollView contentContainerStyle={styles.memberListContent}>
+              <View style={styles.selectAllRow}>
+                <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
+                <Text style={styles.selectAllLabel}>{DUES_MEMBER_SELECT_ALL_LABEL}</Text>
+                <Text style={styles.selectAllCount}>
+                  {selectedMemberIds.length}{DUES_MEMBER_SELECT_COUNT_SUFFIX}
+                </Text>
+              </View>
+              <View style={styles.dividerWrapper}>
+                <Divider />
+              </View>
               {members.length === 0 ? (
-                <View style={styles.stateContainer}>
+                <View style={styles.memberEmptyState}>
                   <Text style={styles.emptyText}>{DUES_MEMBER_SELECT_EMPTY}</Text>
                 </View>
               ) : (
-                <ScrollView contentContainerStyle={styles.memberListContent}>
-                  <View style={styles.selectAllRow}>
-                    <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
-                    <Text style={styles.selectAllLabel}>{DUES_MEMBER_SELECT_ALL_LABEL}</Text>
-                    <Text style={styles.selectAllCount}>
-                      {selectedMemberIds.length}{DUES_MEMBER_SELECT_COUNT_SUFFIX}
-                    </Text>
-                  </View>
+                <>
                   {filteredMembers.length === 0 && (
                     <View style={styles.searchEmpty}>
                       <Text style={styles.searchEmptyText}>{DUES_MEMBER_SEARCH_EMPTY}</Text>
@@ -414,20 +420,22 @@ function DuesCreateScreen() {
                       onPress={() => toggleMember(member.memberId)}
                     />
                   ))}
-                </ScrollView>
+                </>
               )}
-
-              <View style={styles.footer}>
-                <Button
-                  label={DUES_MEMBER_SELECT_SUBMIT_LABEL}
-                  onPress={handleSubmit}
-                  disabled={selectedMemberIds.length === 0 || isSubmitting}
-                  fullWidth
-                />
-              </View>
-            </>
+            </ScrollView>
           )}
         </View>
+
+        {memberLoadState === 'ready' && (
+          <View style={styles.footer}>
+            <Button
+              label={DUES_MEMBER_SELECT_SUBMIT_LABEL}
+              onPress={handleSubmit}
+              disabled={selectedMemberIds.length === 0 || isSubmitting}
+              fullWidth
+            />
+          </View>
+        )}
 
         <Dialog
           visible={leaveDialogVisible}
@@ -482,6 +490,7 @@ function DuesCreateScreen() {
           onChangeText={handleAmountChange}
           onBlur={() => setAmountError(undefined)}
           placeholder={DUES_CREATE_AMOUNT_PLACEHOLDER}
+          helperText={DUES_CREATE_AMOUNT_HELPER}
           keyboardType="number-pad"
           suffix="원"
           error={amountError}
@@ -489,6 +498,7 @@ function DuesCreateScreen() {
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{DUES_CREATE_LEDGER_LABEL}</Text>
           <Pressable style={styles.ledgerBox} onPress={handlePressLedgerField}>
+            {!ledgerName && <Image source={PLUS_ICON} style={styles.ledgerPlaceholderIcon} />}
             <Text style={ledgerName ? styles.ledgerValue : styles.ledgerPlaceholder}>
               {ledgerName || DUES_CREATE_LEDGER_PLACEHOLDER}
             </Text>
@@ -572,15 +582,22 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.subtitle3,
   },
   ledgerBox: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 4,
     borderWidth: 1,
     borderColor: BORDER_NEUTRAL_NORMAL,
     borderRadius: 8,
     paddingVertical: 12,
   },
+  ledgerPlaceholderIcon: {
+    width: 20,
+    height: 20,
+    tintColor: FOREGROUND_DISABLED,
+  },
   ledgerPlaceholder: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.button,
     color: FOREGROUND_DISABLED,
   },
   ledgerValue: {
@@ -634,6 +651,11 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.subtitle3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
+  memberEmptyState: {
+    height: 117,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   searchEmpty: {
     height: 96,
     marginVertical: 16,
@@ -653,6 +675,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingVertical: 12,
+  },
+  dividerWrapper: {
+    marginVertical: 4,
   },
   selectAllLabel: {
     ...TYPOGRAPHY.body2,

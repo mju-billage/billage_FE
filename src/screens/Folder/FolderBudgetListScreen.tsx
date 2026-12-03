@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
@@ -7,7 +7,7 @@ import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import LedgerBudgetSheet from '../../components/Feedback/Dialogs/LedgerBudgetSheet';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
-import SelectionListItem from '../../components/Data Display/Lists/SelectionListItem';
+import CardBase from '../../components/Data Display/Card/CardBase';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import type { LedgerSummary } from '../../types/ledger';
 import { getActiveGroup } from '../../types/group';
@@ -32,9 +32,13 @@ import {
 } from '../../constants/folderScreenText';
 import {
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
+
+const CHEVRON_RIGHT_ICON = require('../../assets/icons/nav/Chevron Right.png');
 
 type FolderBudgetListNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -154,27 +158,35 @@ function FolderBudgetListScreen() {
         </View>
       )}
 
-      {loadState === 'ready' &&
-        (ledgers.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>{BUDGET_LIST_EMPTY_TITLE}</Text>
-            <Text style={styles.emptySubtitle}>{BUDGET_LIST_EMPTY_SUBTITLE}</Text>
-          </View>
-        ) : (
-          <FlatList
-            data={ledgers}
-            keyExtractor={item => item.id}
-            contentContainerStyle={styles.listContent}
-            renderItem={({ item }) => (
-              <SelectionListItem
-                type="picker"
-                title={item.name}
-                value={getBudgetValue(item)}
-                onPress={() => handlePressLedger(item)}
-              />
-            )}
-          />
-        ))}
+      {loadState === 'ready' && (
+        <>
+          {ledgers.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyTitle}>{BUDGET_LIST_EMPTY_TITLE}</Text>
+              <Text style={styles.emptySubtitle}>{BUDGET_LIST_EMPTY_SUBTITLE}</Text>
+            </View>
+          ) : (
+            <FlatList
+              data={ledgers}
+              keyExtractor={item => item.id}
+              contentContainerStyle={styles.listContent}
+              renderItem={({ item }) => (
+                <CardBase style={styles.card} onPress={() => handlePressLedger(item)}>
+                  <View style={styles.cardRow}>
+                    <Text style={styles.cardName} numberOfLines={1}>
+                      {item.name}
+                    </Text>
+                    <View style={styles.cardValueRow}>
+                      <Text style={styles.cardValue}>{getBudgetValue(item)}</Text>
+                      <Image source={CHEVRON_RIGHT_ICON} style={styles.cardChevron} />
+                    </View>
+                  </View>
+                </CardBase>
+              )}
+            />
+          )}
+        </>
+      )}
 
       <LedgerBudgetSheet
         visible={editingLedger !== null}
@@ -196,7 +208,36 @@ function FolderBudgetListScreen() {
 const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 20,
+    paddingTop: 16,
     paddingBottom: 24,
+    gap: 12,
+  },
+  card: {
+    padding: 16,
+  },
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  cardName: {
+    ...TYPOGRAPHY.body2,
+    color: FOREGROUND_PRIMARY,
+    flexShrink: 1,
+  },
+  cardValueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  cardValue: {
+    ...TYPOGRAPHY.body2,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+  },
+  cardChevron: {
+    width: 16,
+    height: 16,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
   stateContainer: {
     flex: 1,
@@ -216,10 +257,11 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   emptySubtitle: {
     marginTop: 6,
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
 });

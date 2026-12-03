@@ -34,6 +34,8 @@ type AppBarProps = {
   rightIcons?: AppBarRightIcon[];
   selectedCount?: number;
   showSelectionCount?: boolean;
+  /** 있으면 우측 선택 카운트 텍스트를 눌러서 선택 완료 액션으로 쓸 수 있다(옵트인). */
+  onPressSelectionCount?: () => void;
 };
 
 function AppBar({
@@ -46,6 +48,7 @@ function AppBar({
   rightIcons,
   selectedCount,
   showSelectionCount = true,
+  onPressSelectionCount,
 }: AppBarProps) {
   const titleNode = (
     <View style={styles.titleRow}>
@@ -89,11 +92,18 @@ function AppBar({
 
       <View style={styles.rightRow}>
         {type === 'imageSelect' ? (
-          showSelectionCount && (
+          showSelectionCount &&
+          (onPressSelectionCount ? (
+            <Pressable onPress={onPressSelectionCount} hitSlop={8}>
+              <Text style={styles.selectedCountText}>
+                {selectedCount ? `${selectedCount} 선택` : '선택'}
+              </Text>
+            </Pressable>
+          ) : (
             <Text style={styles.selectedCountText}>
               {selectedCount ? `${selectedCount} 선택` : '선택'}
             </Text>
-          )
+          ))
         ) : (
           rightIcons?.map((rightIcon, index) => (
             <Pressable
@@ -138,16 +148,16 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   title: {
-    ...TYPOGRAPHY.h2,
+    ...TYPOGRAPHY.h3,
     flexShrink: 1,
   },
   titleBold: {
-    ...TYPOGRAPHY.h2,
+    ...TYPOGRAPHY.h3,
     flexShrink: 1,
   },
   dropdownIcon: {
-    width: 16,
-    height: 16,
+    width: 24,
+    height: 24,
     tintColor: FOREGROUND_PRIMARY,
     transform: [{ rotate: '90deg' }],
   },
@@ -165,7 +175,7 @@ const styles = StyleSheet.create({
   rightRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: 12,
   },
   rightIcon: {
     width: 24,

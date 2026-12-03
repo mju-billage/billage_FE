@@ -6,7 +6,6 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import BackButton from '../../components/Navigation/App bar/BackButton';
 import Button from '../../components/Input/Button/Button';
-import TextButton from '../../components/Input/Button/TextButton';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import JoinGroupSheet from '../GroupManager/JoinGroupSheet';
 import * as authService from '../../services/authService';
@@ -22,7 +21,6 @@ import {
 import {
   GROUP_ONBOARDING_SUBTITLE,
   GROUP_ONBOARDING_TITLE,
-  POST_LOGIN_LOGOUT_LABEL,
 } from '../../constants/postLoginScreenText';
 
 type SignupCompleteNavigationProp = NativeStackNavigationProp<
@@ -39,7 +37,7 @@ function SignupCompleteScreen() {
   const route = useRoute<SignupCompleteRouteProp>();
   const isOnboarding = route.name === 'GroupOnboarding';
   const [joinSheetVisible, setJoinSheetVisible] = useState(false);
-  const { isLocked: isLoggingOut, run: runLogout } = useSubmitLock();
+  const { run: runLogout } = useSubmitLock();
 
   const handleLogout = useCallback(() => {
     runLogout(async () => {
@@ -76,7 +74,7 @@ function SignupCompleteScreen() {
   return (
     <ScreenContainer background="secondary" edges={['bottom']} style={styles.container}>
       <View style={styles.backRow}>
-        {!isOnboarding && <BackButton onPress={handleLogout} />}
+        <BackButton onPress={handleLogout} />
       </View>
       <Text style={styles.title}>
         {isOnboarding ? GROUP_ONBOARDING_TITLE : SIGNUP_COMPLETE_TITLE}
@@ -98,16 +96,6 @@ function SignupCompleteScreen() {
           hierarchy="tertiary"
           fullWidth
         />
-        {isOnboarding && (
-          <View style={styles.logoutRow}>
-            <TextButton
-              label={POST_LOGIN_LOGOUT_LABEL}
-              hierarchy="tertiary"
-              onPress={handleLogout}
-              disabled={isLoggingOut}
-            />
-          </View>
-        )}
       </View>
 
       <JoinGroupSheet
@@ -146,10 +134,6 @@ const styles = StyleSheet.create({
   },
   buttonGap: {
     height: 12,
-  },
-  logoutRow: {
-    marginTop: 12,
-    alignItems: 'center',
   },
 });
 

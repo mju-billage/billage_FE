@@ -45,12 +45,10 @@ import {
 import {
   DASHBOARD_DUES_CARD_DESCRIPTION,
   DASHBOARD_DUES_CARD_REMAINING_SUFFIX,
-  DASHBOARD_DUES_EMPTY,
   DASHBOARD_DUES_SECTION_TITLE,
   DASHBOARD_LOADING,
   DASHBOARD_NOTIFICATION_ACCESSIBILITY_LABEL,
   DASHBOARD_QUICK_SERVICE_SUBTITLE_SUFFIX,
-  DASHBOARD_QUICK_SERVICE_TITLE,
   DASHBOARD_RETRY_LABEL,
 } from '../../constants/dashboardScreenText';
 import {
@@ -58,7 +56,6 @@ import {
   BASIC_0,
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_NORMAL,
-  FOREGROUND_NEUTRAL_SUBTLE,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { BOTTOM_NAVIGATION_HEIGHT } from '../../components/Navigation/Bottom Navigation/BottomNavigation';
@@ -69,6 +66,8 @@ const SCREEN_HORIZONTAL_PADDING = 20;
 const DUES_CARD_GAP = 8;
 // 내역 탭의 SNACKBAR_FAB_GAP(TransactionsScreen.tsx)과 같은 값 — FAB 위로 스낵바를 띄우는 간격
 const SNACKBAR_FAB_GAP = 8;
+// FolderTabShape 가 카드 위로 튀어나오는 높이(top: -20)
+const FOLDER_TAB_OVERHANG = 20;
 
 type DashboardScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'Home'>,
@@ -242,51 +241,48 @@ function DashboardScreen() {
           </View>
         )}
 
-        {loadState === 'ready' && overview && (
+        {loadState === 'ready' && overview && overview.upcomingDues.length > 0 && (
           <>
             <Text style={styles.duesSectionTitle}>{DASHBOARD_DUES_SECTION_TITLE}</Text>
-            {overview.upcomingDues.length === 0 ? (
-              <Text style={styles.duesEmptyText}>{DASHBOARD_DUES_EMPTY}</Text>
-            ) : (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.duesCarouselScroll}
-                contentContainerStyle={styles.duesCarousel}
-                snapToInterval={duesCardWidth + DUES_CARD_GAP}
-                snapToAlignment="start"
-                decelerationRate="fast"
-                disableIntervalMomentum
-              >
-                {overview.upcomingDues.map(dues => (
-                  <DuesProgressCard
-                    key={dues.duesId}
-                    type="dashboard"
-                    width={duesCardWidth}
-                    onPress={() => handlePressDues(dues.duesId)}
-                    progress={{
-                      id: dues.duesId,
-                      groupName: dues.title,
-                      dDayLabel: formatDDayLabel(dues.daysLeft),
-                      description: DASHBOARD_DUES_CARD_DESCRIPTION,
-                      highlightCount: dues.targetCount - dues.paidCount,
-                      highlightDescription: DASHBOARD_DUES_CARD_REMAINING_SUFFIX,
-                      paidMemberCount: dues.paidCount,
-                      totalMemberCount: dues.targetCount,
-                      progressRatio:
-                        dues.targetCount > 0 ? dues.paidCount / dues.targetCount : 0,
-                    }}
-                  />
-                ))}
-              </ScrollView>
-            )}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.duesCarouselScroll}
+              contentContainerStyle={styles.duesCarousel}
+              snapToInterval={duesCardWidth + DUES_CARD_GAP}
+              snapToAlignment="start"
+              decelerationRate="fast"
+              disableIntervalMomentum
+            >
+              {[...overview.upcomingDues]
+                .sort((a, b) => a.daysLeft - b.daysLeft)
+                .map(dues => (
+                <DuesProgressCard
+                  key={dues.duesId}
+                  type="dashboard"
+                  width={duesCardWidth}
+                  onPress={() => handlePressDues(dues.duesId)}
+                  progress={{
+                    id: dues.duesId,
+                    groupName: dues.title,
+                    dDayLabel: formatDDayLabel(dues.daysLeft),
+                    description: DASHBOARD_DUES_CARD_DESCRIPTION,
+                    highlightCount: dues.targetCount - dues.paidCount,
+                    highlightDescription: DASHBOARD_DUES_CARD_REMAINING_SUFFIX,
+                    paidMemberCount: dues.paidCount,
+                    totalMemberCount: dues.targetCount,
+                    progressRatio:
+                      dues.targetCount > 0 ? dues.paidCount / dues.targetCount : 0,
+                  }}
+                />
+              ))}
+            </ScrollView>
           </>
         )}
 
         <Text style={styles.quickServiceSubtitle}>
           {nickname} {DASHBOARD_QUICK_SERVICE_SUBTITLE_SUFFIX}
         </Text>
-        <Text style={styles.quickServiceTitle}>{DASHBOARD_QUICK_SERVICE_TITLE}</Text>
         <View style={styles.quickServiceRow}>
           {MOCK_DASHBOARD_SUMMARY.quickServices.map(item => (
             <QuickServiceCard
@@ -328,6 +324,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
+    paddingTop: FOLDER_TAB_OVERHANG,
     paddingBottom: BOTTOM_NAVIGATION_HEIGHT+ 12,
   },
   fixedHeader: {
@@ -339,7 +336,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 60,
+    marginBottom: 60 - FOLDER_TAB_OVERHANG,
   },
   groupName: {
     ...TYPOGRAPHY.h3,
@@ -348,7 +345,7 @@ const styles = StyleSheet.create({
   },
   duesSectionTitle: {
     ...TYPOGRAPHY.subtitle1,
-    marginTop: 12,
+    marginTop: 20,
     marginBottom: 10,
   },
   stateContainer: {
@@ -360,11 +357,6 @@ const styles = StyleSheet.create({
   stateText: {
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_DISABLED,
-  },
-  duesEmptyText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginTop: 6,
   },
   duesCarouselScroll: {
     marginHorizontal: -SCREEN_HORIZONTAL_PADDING,
@@ -379,11 +371,7 @@ const styles = StyleSheet.create({
   quickServiceSubtitle: {
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_NEUTRAL_NORMAL,
-    marginTop: 32,
-  },
-  quickServiceTitle: {
-    ...TYPOGRAPHY.subtitle1,
-    marginBottom: 10
+    marginTop: 20,
   },
   quickServiceRow: {
     flexDirection: 'row',

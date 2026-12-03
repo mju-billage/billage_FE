@@ -11,7 +11,7 @@ import {
   FILL_NEUTRAL_NORMAL,
   FILL_SECONDARY_SUBTLE,
   FOREGROUND_DISABLED,
-  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
@@ -26,6 +26,10 @@ type TextButtonProps = {
   icon?: ImageSourcePropType;
   disabled?: boolean;
   underline?: boolean;
+  /** 'caption'이면 Other/Caption(10px/regular) 사용 — 로그인 화면 하단 링크 등 보조 텍스트용(옵트인, 기본 'default') */
+  size?: 'default' | 'caption';
+  /** hierarchy 기본 색상을 덮어쓴다. 화면마다 같은 hierarchy/size 조합이라도 기대 색상이 다른 경우(옵트인) */
+  color?: string;
 };
 
 const PRESSED_BG_BY_HIERARCHY: Record<TextButtonHierarchy, object> = {
@@ -42,6 +46,8 @@ function TextButton({
   icon,
   disabled = false,
   underline = false,
+  size = 'default',
+  color,
 }: TextButtonProps) {
   const labelStyle = disabled
     ? styles.disabledLabel
@@ -68,7 +74,16 @@ function TextButton({
           style={[styles.icon, { tintColor: labelStyle.color }]}
         />
       )}
-      <Text style={[styles.label, labelStyle, underline && styles.underline]}>{label}</Text>
+      <Text
+        style={[
+          size === 'caption' ? styles.labelCaption : styles.label,
+          labelStyle,
+          !disabled && color != null && { color },
+          underline && styles.underline,
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -90,6 +105,9 @@ const styles = StyleSheet.create({
   label: {
     ...TYPOGRAPHY.button,
   },
+  labelCaption: {
+    ...TYPOGRAPHY.caption,
+  },
   underline: {
     textDecorationLine: 'underline',
   },
@@ -100,7 +118,7 @@ const styles = StyleSheet.create({
     color: FOREGROUND_SECONDARY,
   },
   tertiaryLabel: {
-    color: FOREGROUND_NEUTRAL_NORMAL,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   negativeLabel: {
     color: FEEDBACK_NEGATIVE_BOLD,

@@ -1,7 +1,6 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 import {
   BORDER_NEUTRAL_NORMAL,
-  FOREGROUND_INVERSE,
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
@@ -11,12 +10,13 @@ type FilterPillProps = {
   label: string;
   active: boolean;
   onPress: () => void;
+  style?: StyleProp<ViewStyle>;
 };
 
-function FilterPill({ label, active, onPress }: FilterPillProps) {
+function FilterPill({ label, active, onPress, style }: FilterPillProps) {
   return (
     <Pressable
-      style={[styles.pill, active && styles.pillActive]}
+      style={[styles.pill, active && styles.pillActive, style]}
       onPress={onPress}
     >
       <Text style={[styles.pillLabel, active && styles.pillLabelActive]}>
@@ -28,22 +28,21 @@ function FilterPill({ label, active, onPress }: FilterPillProps) {
 
 const styles = StyleSheet.create({
   pill: {
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: BORDER_NEUTRAL_NORMAL,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
   pillActive: {
     borderColor: FOREGROUND_SECONDARY,
-    backgroundColor: FOREGROUND_SECONDARY,
   },
   pillLabel: {
-    ...TYPOGRAPHY.chips,
+    ...TYPOGRAPHY.button,
     color: FOREGROUND_NEUTRAL_NORMAL,
   },
   pillLabelActive: {
-    color: FOREGROUND_INVERSE,
+    color: FOREGROUND_SECONDARY,
   },
 });
 

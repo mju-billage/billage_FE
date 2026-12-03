@@ -25,6 +25,7 @@ function CarouselIndicator({ count, selectedIndex }: CarouselIndicatorProps) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
   },
   dot: {

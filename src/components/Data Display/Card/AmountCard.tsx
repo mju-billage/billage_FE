@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import CardBase from './CardBase';
 import Divider from '../Divider/Divider';
 import { formatWon } from '../../../utils/currency';
@@ -12,6 +12,7 @@ type AmountCardProps = (
   | { type: 'expense'; expense: number; expenseCount: number }
 ) & {
   showTotal?: boolean;
+  style?: StyleProp<ViewStyle>;
 };
 
 function AmountCard(props: AmountCardProps) {
@@ -20,7 +21,7 @@ function AmountCard(props: AmountCardProps) {
   const total = getTotal(props);
 
   return (
-    <CardBase>
+    <CardBase style={[styles.card, props.style]}>
       {rows.map(row => (
         <View key={row.label} style={styles.row}>
           <Text style={styles.label}>{row.label}</Text>
@@ -94,6 +95,10 @@ function getTotal(props: AmountCardProps) {
 }
 
 const styles = StyleSheet.create({
+  card: {
+    paddingHorizontal: 16,
+    paddingVertical: 20,
+  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -104,7 +109,7 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   value: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle1,
   },
   valuePositive: {
     color: FEEDBACK_POSITIVE_BOLD,

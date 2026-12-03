@@ -1,6 +1,6 @@
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Menu, { MenuItem } from '../../components/Navigation/Menu/Menu';
-import { BORDER_NEUTRAL_NORMAL, FILL_NEUTRAL_SUBTLE, OVERLAY_MENU_BACKDROP } from '../../constants/colors';
+import { FILL_NEUTRAL_SUBTLE, OVERLAY_MENU_BACKDROP } from '../../constants/colors';
 
 type MemberMoreMenuProps = {
   visible: boolean;
@@ -34,12 +34,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 56,
     right: 24,
-    width: 200,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
     borderRadius: 12,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: BORDER_NEUTRAL_NORMAL,
   },
 });
 

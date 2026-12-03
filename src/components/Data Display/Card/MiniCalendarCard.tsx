@@ -3,7 +3,6 @@ import CardBase from './CardBase';
 import Divider from '../Divider/Divider';
 import FolderTabShape from './FolderTabShape';
 import { formatWon, truncateDigits } from '../../../utils/currency';
-import { todayKey } from '../../../utils/calendarGrid';
 import { CALENDAR_WEEKDAY_LABELS } from '../../../constants/calendarScreenText';
 import type { MiniCalendarData } from '../../../types/dashboard';
 import {
@@ -14,13 +13,9 @@ import {
   FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
-import { FONT_FAMILY, FONT_WEIGHT, TYPOGRAPHY } from '../../../constants/typography';
+import { TYPOGRAPHY } from '../../../constants/typography';
 
 const CHEVRON_RIGHT_ICON = require('../../../assets/icons/nav/Chevron Right.png');
-
-function toDotDateKey(dateKey: string): string {
-  return dateKey.replace(/-/g, '.');
-}
 
 type MiniCalendarCardProps = {
   data: MiniCalendarData;
@@ -28,8 +23,6 @@ type MiniCalendarCardProps = {
 };
 
 function MiniCalendarCard({ data, onPress }: MiniCalendarCardProps) {
-  const todayDotKey = todayKey();
-
   return (
     <CardBase>
       <FolderTabShape fill={FILL_NEUTRAL_SUBTLE} />
@@ -52,12 +45,9 @@ function MiniCalendarCard({ data, onPress }: MiniCalendarCardProps) {
       {data.weeks.map((week, weekIndex) => (
         <View key={weekIndex} style={styles.weekRow}>
           {week.map((cell, cellIndex) => {
-            const isToday = toDotDateKey(cell.dateKey) === todayDotKey;
             return (
               <View key={cell.dateKey} style={styles.dayCell}>
-                <View
-                  style={[styles.dateCircle, isToday && styles.dateCircleToday]}
-                >
+                <View style={styles.dateCircle}>
                   <Text
                     style={[
                       styles.dateText,
@@ -111,7 +101,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   weekdayLabel: {
-    ...TYPOGRAPHY.subtitle1,
+    ...TYPOGRAPHY.subtitle3,
     width: 36,
     textAlign: 'center',
     color: FOREGROUND_NEUTRAL_SUBTLE,
@@ -133,10 +123,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dateCircleToday: {
-    borderWidth: 1.5,
-    borderColor: FOREGROUND_SECONDARY,
-  },
   dateText: {
     ...TYPOGRAPHY.subtitle1,
     color: FOREGROUND_NEUTRAL_NORMAL,
@@ -148,19 +134,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   amountTextIncome: {
-    fontFamily: FONT_FAMILY,
-    fontWeight: FONT_WEIGHT.medium,
-    fontSize: 7,
-    lineHeight: 9,
-    letterSpacing: 0.4,
+    ...TYPOGRAPHY.data,
     color: FOREGROUND_SECONDARY,
   },
   amountTextExpense: {
-    fontFamily: FONT_FAMILY,
-    fontWeight: FONT_WEIGHT.medium,
-    fontSize: 7,
-    lineHeight: 9,
-    letterSpacing: 0.4,
+    ...TYPOGRAPHY.data,
     color: FOREGROUND_PRIMARY,
   },
 });

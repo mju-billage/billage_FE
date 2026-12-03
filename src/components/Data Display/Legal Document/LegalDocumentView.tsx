@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../Layout/ScreenContainer';
 import AppBar from '../../Navigation/App bar/AppBar';
 import { FOREGROUND_PRIMARY } from '../../../constants/colors';
@@ -17,7 +17,9 @@ function LegalDocumentView({
 }: LegalDocumentViewProps) {
   return (
     <ScreenContainer background="secondary">
-      <AppBar type="sub" title={title} onBackPress={onPressBack} />
+      <View style={styles.appBarClip}>
+        <AppBar type="sub" title={title} onBackPress={onPressBack} />
+      </View>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.body}>{bodyText}</Text>
       </ScrollView>
@@ -26,8 +28,14 @@ function LegalDocumentView({
 }
 
 const styles = StyleSheet.create({
+  appBarClip: {
+    height: 48,
+    overflow: 'hidden',
+    justifyContent: 'center',
+  },
   scrollContent: {
     paddingHorizontal: 20,
+    paddingTop: 16,
     paddingBottom: 40,
   },
   body: {

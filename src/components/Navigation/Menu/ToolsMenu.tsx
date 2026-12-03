@@ -14,6 +14,7 @@ import {
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_SECONDARY,
   FILL_NEUTRAL_NORMAL,
+  FILL_SECONDARY_SUBTLER,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -29,6 +30,8 @@ export type ToolsMenuItem = {
   avatarUri?: string | null;
   label: string;
   tag?: string;
+  /** 뎁스 없는 항목(예: 앱 버전 정보)은 false 로 꺾쇠(`>`)를 뺀다. 기본 true. */
+  showChevron?: boolean;
   onPress: () => void;
 };
 
@@ -84,17 +87,21 @@ function ToolsMenu({
                   item.avatarUri ? (
                     <Avatar type="image" imageUri={item.avatarUri} size="sm" />
                   ) : (
-                    <Avatar type="icon" size="sm" />
+                    <Avatar type="icon" size="sm" style="neutral" />
                   )
                 ) : (
-                  <Image source={item.icon} style={styles.itemIcon} />
+                  <View style={styles.itemIconBackground}>
+                    <Image source={item.icon} style={styles.itemIcon} />
+                  </View>
                 )}
                 <View style={styles.itemTextRow}>
                   <Text style={styles.itemLabel}>{item.label}</Text>
                   {item.tag && <Chip label={item.tag} removable={false} />}
                 </View>
                 <View style={styles.rightIcons}>
-                  <Image source={CHEVRON_RIGHT_ICON} style={styles.chevron} />
+                  {item.showChevron !== false && (
+                    <Image source={CHEVRON_RIGHT_ICON} style={styles.chevron} />
+                  )}
                   {selected && (
                     <Image source={CHECK_ICON} style={styles.check} />
                   )}
@@ -116,9 +123,8 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   sectionTitle: {
-    ...TYPOGRAPHY.body3,
-    fontWeight: 'bold',
-    color: FOREGROUND_DISABLED,
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     marginBottom: 8,
     paddingHorizontal: 4,
   },
@@ -127,7 +133,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingVertical: 12,
-    paddingHorizontal: 4,
+    paddingHorizontal: 16,
     borderRadius: 8,
   },
   dividerWrapper: {
@@ -136,10 +142,18 @@ const styles = StyleSheet.create({
   itemPressed: {
     backgroundColor: FILL_NEUTRAL_NORMAL,
   },
-  itemIcon: {
+  itemIconBackground: {
     width: 24,
     height: 24,
-    tintColor: FOREGROUND_NEUTRAL_NORMAL,
+    borderRadius: 12,
+    backgroundColor: FILL_SECONDARY_SUBTLER,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  itemIcon: {
+    width: 16,
+    height: 16,
+    tintColor: FOREGROUND_SECONDARY,
   },
   itemTextRow: {
     flex: 1,
@@ -148,7 +162,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   itemLabel: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle4,
   },
   chevron: {
     width: 16,

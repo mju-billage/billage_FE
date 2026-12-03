@@ -28,6 +28,7 @@ import {
   toUserErrorMessage,
 } from '../../constants/apiErrorMessages';
 import {
+  REPORT_DETAIL_CREATED_AT_LABEL,
   REPORT_MAIN_COUNT_SUFFIX,
   REPORT_MAIN_EMPTY_BY_LEDGER,
   REPORT_MAIN_EMPTY_BY_PERIOD,
@@ -38,7 +39,11 @@ import {
   REPORT_TAB_BY_LEDGER,
   REPORT_TAB_BY_PERIOD,
 } from '../../constants/reportScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   SNACKBAR_LOAD_MORE_FAILED,
@@ -237,7 +242,9 @@ function ReportMainScreen() {
                       >
                         {truncateWithEllipsis(item.title)}
                       </Text>
-                      <Text style={styles.cardSubtitle}>{formatDateDot(item.createdAt)}</Text>
+                      <Text style={styles.cardSubtitle}>
+                        {REPORT_DETAIL_CREATED_AT_LABEL} {formatDateDot(item.createdAt)}
+                      </Text>
                     </CardBase>
                   </Pressable>
                 )}
@@ -281,8 +288,8 @@ const styles = StyleSheet.create({
     color: FOREGROUND_DISABLED,
   },
   countText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     marginTop: 8,
   },
   emptyState: {
@@ -305,7 +312,7 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.subtitle2,
   },
   cardSubtitle: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   loadingMoreRow: {

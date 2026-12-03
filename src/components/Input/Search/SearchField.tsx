@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import {
+  BORDER_NEUTRAL_NORMAL,
   FILL_NEUTRAL_SUBTLE,
   FOREGROUND_INVERSE,
   FOREGROUND_NEUTRAL_NORMAL,
@@ -92,14 +93,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   containerSm: {
-    height: 36,
+    height: 40,
   },
   containerLg: {
     height: 48,
   },
   containerOutline: {
     borderWidth: 1,
-    borderColor: FOREGROUND_NEUTRAL_SUBTLE,
+    borderColor: BORDER_NEUTRAL_NORMAL,
   },
   input: {
     ...TYPOGRAPHY.body2,

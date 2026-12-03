@@ -117,7 +117,6 @@ function EmailVerificationScreen() {
       return;
     }
     confirmingRef.current = true;
-    setCodeError(undefined);
     setIsConfirming(true);
     try {
       if (!verifiedRef.current) {
@@ -170,7 +169,6 @@ function EmailVerificationScreen() {
       background="secondary"
       edges={['bottom']}
       style={styles.container}
-      avoidKeyboard={false}
       snackbar={
         <Snackbar
           visible={snackbarMessage != null}
@@ -193,27 +191,28 @@ function EmailVerificationScreen() {
             value={code}
             onChangeText={text => {
               setCode(text);
-              setCodeError(undefined);
             }}
             length={CODE_LENGTH}
             error={codeError}
           />
-          {secondsLeft > 0 ? (
-            <Text style={styles.timerText}>
-              {EMAIL_VERIFICATION_TIMER_LABEL}{' '}
-              <Text
-                style={[
-                  styles.timerValue,
-                  secondsLeft <= 30 && styles.timerValueUrgent,
-                ]}
-              >
-                {formatCountdown(secondsLeft)}
+          {codeError == null && (
+            secondsLeft > 0 ? (
+              <Text style={styles.timerText}>
+                {EMAIL_VERIFICATION_TIMER_LABEL}{' '}
+                <Text
+                  style={[
+                    styles.timerValue,
+                    secondsLeft <= 30 && styles.timerValueUrgent,
+                  ]}
+                >
+                  {formatCountdown(secondsLeft)}
+                </Text>
               </Text>
-            </Text>
-          ) : (
-            <Text style={styles.expiredText}>
-              {EMAIL_VERIFICATION_EXPIRED_MESSAGE}
-            </Text>
+            ) : (
+              <Text style={styles.expiredText}>
+                {EMAIL_VERIFICATION_EXPIRED_MESSAGE}
+              </Text>
+            )
           )}
         </View>
 
@@ -226,6 +225,7 @@ function EmailVerificationScreen() {
             onPress={handleResend}
             disabled={isSending}
             hierarchy="tertiary"
+            size="caption"
             underline
           />
         </View>
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   codeSection: {
-    marginBottom: 16,
+    marginBottom: 0,
   },
   timerText: {
     marginTop: 8,
@@ -287,10 +287,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
+    marginTop: 64,
   },
   resendLabel: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_NORMAL,
   },
   footer: {

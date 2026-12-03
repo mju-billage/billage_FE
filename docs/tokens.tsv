@@ -76,6 +76,7 @@ Other/Chips	typography	TYPOGRAPHY.chips	size 12 / weight 500 / lineHeight 16 / l
 Other/Badge	typography	TYPOGRAPHY.badge	size 10 / weight 600 / lineHeight 16 / letterSpacing 0	src/constants/typography.ts
 Other/Caption	typography	TYPOGRAPHY.caption	size 10 / weight 400 / lineHeight 16 / letterSpacing 0.4	src/constants/typography.ts
 Other/Overline	typography	TYPOGRAPHY.overline	size 10 / weight 400 / lineHeight 18 / letterSpacing 0.4	src/constants/typography.ts
+Other/Data	typography	TYPOGRAPHY.data	size 8 / weight 500 / lineHeight 10 / letterSpacing 0	src/constants/typography.ts
 Font Size/250	primitive		10	
 Font Size/300	primitive		12	
 Font Size/350	primitive		14	

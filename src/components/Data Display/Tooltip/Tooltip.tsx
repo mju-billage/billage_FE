@@ -12,7 +12,7 @@ type TooltipProps = {
   children: React.ReactNode;
 };
 
-const TAIL_LENGTH = 16;
+const TAIL_LENGTH = 14;
 const TAIL_DEPTH = 6;
 
 const TAIL_PATH: Record<TooltipPosition, { viewBox: string; d: string }> = {
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   text: {
-    ...TYPOGRAPHY.caption,
+    ...TYPOGRAPHY.overline,
     color: GREY_600,
   },
   top: {

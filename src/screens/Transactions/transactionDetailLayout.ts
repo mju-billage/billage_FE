@@ -45,6 +45,7 @@ export const transactionDetailLayoutStyles = StyleSheet.create({
   },
   receiptSectionLabel: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   receiptCount: {
     ...TYPOGRAPHY.body3,

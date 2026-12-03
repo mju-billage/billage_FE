@@ -13,6 +13,7 @@ import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import BottomSheet from '../../components/Feedback/Dialogs/BottomSheet';
 import Menu from '../../components/Navigation/Menu/Menu';
 import GroupImagePickerScreen from './GroupImagePickerScreen';
+import PhotoEditScreen from '../More/PhotoEditScreen';
 import { captureWithFeedback, type PickedImage } from '../../utils/imagePicker';
 import * as fileService from '../../services/fileService';
 import { getActiveGroup } from '../../types/group';
@@ -55,7 +56,7 @@ type GroupProfileEditNavigationProp = NativeStackNavigationProp<
   'GroupProfileEdit'
 >;
 
-type Stage = 'form' | 'imagePicker';
+type Stage = 'form' | 'imagePicker' | 'photoEdit';
 type ImageAction = 'none' | 'uploaded';
 type PermissionDialogKind = 'camera' | 'gallery' | null;
 
@@ -66,6 +67,7 @@ function GroupProfileEditScreen() {
   const [nameError, setNameError] = useState<string | undefined>();
   const { isLocked: isSubmitting, run: runSubmit } = useSubmitLock();
   const [stage, setStage] = useState<Stage>('form');
+  const [pendingCropUri, setPendingCropUri] = useState<string | null>(null);
   const [imageMenuVisible, setImageMenuVisible] = useState(false);
   const [imageAction, setImageAction] = useState<ImageAction>('none');
   const [previewUri, setPreviewUri] = useState<string | null>(null);
@@ -80,7 +82,9 @@ function GroupProfileEditScreen() {
   };
 
   const trimmedName = name.trim();
-  const canSubmit = trimmedName.length > 0 && !isSubmitting && !isUploadingImage;
+  const hasChanges = trimmedName !== (group?.name ?? '') || imageAction === 'uploaded';
+  const canSubmit =
+    hasChanges && trimmedName.length > 0 && !isSubmitting && !isUploadingImage;
 
   const handleImagePicked = async (image: PickedImage) => {
     if (image.size !== undefined && image.size > fileService.MAX_UPLOAD_FILE_SIZE_BYTES) {
@@ -112,7 +116,8 @@ function GroupProfileEditScreen() {
       setPermissionDialogKind('camera'),
     );
     if (image) {
-      await handleImagePicked(image);
+      setPendingCropUri(image.uri);
+      setStage('photoEdit');
     }
   };
 
@@ -158,6 +163,23 @@ function GroupProfileEditScreen() {
         onMessage={showSnackbar}
         onPermanentlyDenied={() => setPermissionDialogKind('gallery')}
         onPicked={image => {
+          setPendingCropUri(image.uri);
+          setStage('photoEdit');
+        }}
+      />
+    );
+  }
+
+  if (stage === 'photoEdit' && pendingCropUri) {
+    return (
+      <PhotoEditScreen
+        imageUri={pendingCropUri}
+        onCancel={() => {
+          setPendingCropUri(null);
+          setStage('form');
+        }}
+        onConfirm={image => {
+          setPendingCropUri(null);
           setStage('form');
           handleImagePicked(image);
         }}
@@ -193,7 +215,7 @@ function GroupProfileEditScreen() {
           <Avatar
             type={avatarImageUri ? 'image' : 'icon'}
             imageUri={avatarImageUri}
-            size="lg"
+            size="xl"
           />
           {isUploadingImage ? (
             <View style={styles.avatarUploadingOverlay}>
@@ -208,6 +230,7 @@ function GroupProfileEditScreen() {
 
         <TextField
           label={GROUP_PROFILE_EDIT_NAME_LABEL}
+          required
           value={name}
           onChangeText={text => {
             setName(text);
@@ -294,16 +317,16 @@ const styles = StyleSheet.create({
     paddingTop: 24,
   },
   avatarRow: {
-    alignSelf: 'flex-start',
+    alignSelf: 'center',
     marginBottom: 32,
   },
   cameraBadge: {
     position: 'absolute',
     right: -4,
     bottom: -4,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: NAVY_800,
     alignItems: 'center',
     justifyContent: 'center',
@@ -311,8 +334,8 @@ const styles = StyleSheet.create({
     borderColor: FOREGROUND_INVERSE,
   },
   cameraBadgeIcon: {
-    width: 14,
-    height: 14,
+    width: 20,
+    height: 20,
     tintColor: FOREGROUND_INVERSE,
   },
   avatarUploadingOverlay: {

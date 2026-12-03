@@ -32,9 +32,15 @@ import {
   GROUP_MANAGER_LOADING,
   GROUP_MANAGER_RETRY_LABEL,
   GROUP_MANAGER_TITLE,
+  SNACKBAR_GROUP_LEFT_PREFIX,
+  SNACKBAR_GROUP_LEFT_SUFFIX,
   SNACKBAR_INVITE_CODE_COPIED,
 } from '../../constants/groupManagerScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_NORMAL } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_SECONDARY,
+  FILL_SECONDARY_SUBTLER,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const COPY_ICON = require('../../assets/icons/system/Copy.png');
@@ -192,7 +198,9 @@ function GroupManagerScreen() {
       <View style={styles.content}>
         {group && (
           <CardBase onPress={handlePressInviteCode} style={styles.inviteCodeRow}>
-            <Image source={COPY_ICON} style={styles.inviteCodeIcon} />
+            <View style={styles.inviteCodeIconBackground}>
+              <Image source={COPY_ICON} style={styles.inviteCodeIcon} />
+            </View>
             <Text style={styles.inviteCodeText}>
               {GROUP_MANAGER_INVITE_CODE_PREFIX}
               {inviteCodeText}
@@ -251,11 +259,23 @@ function GroupManagerScreen() {
         onChanged={handleMemberChanged}
         onError={showSnackbar}
         onLeftGroup={() => {
+          const leftGroupName = group?.name ?? '';
           if (getCachedGroups().length === 0) {
             navigation.reset({ index: 0, routes: [{ name: 'PostLogin' }] });
             return;
           }
-          navigation.pop(2);
+          navigation.reset({
+            index: 1,
+            routes: [
+              { name: 'Main', params: { screen: 'More' } },
+              {
+                name: 'AllGroups',
+                params: {
+                  snackbarMessage: `${SNACKBAR_GROUP_LEFT_PREFIX}${leftGroupName}${SNACKBAR_GROUP_LEFT_SUFFIX}`,
+                },
+              },
+            ],
+          });
         }}
       />
     </ScreenContainer>
@@ -274,10 +294,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  inviteCodeIconBackground: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: FILL_SECONDARY_SUBTLER,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   inviteCodeIcon: {
-    width: 20,
-    height: 20,
-    tintColor: FOREGROUND_NEUTRAL_NORMAL,
+    width: 16,
+    height: 16,
+    tintColor: FOREGROUND_SECONDARY,
   },
   inviteCodeText: {
     ...TYPOGRAPHY.subtitle3,

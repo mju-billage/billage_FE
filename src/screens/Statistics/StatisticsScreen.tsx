@@ -9,6 +9,7 @@ import Button from '../../components/Input/Button/Button';
 import CardBase from '../../components/Data Display/Card/CardBase';
 import ProgressBar from '../../components/Feedback/Progress Bar/ProgressBar';
 import FolderItem from '../../components/Data Display/Folder/FolderItem';
+import Divider from '../../components/Data Display/Divider/Divider';
 import { formatExpense, formatWon } from '../../utils/currency';
 import type {
   StatisticsBudgetUsageItem,
@@ -49,9 +50,9 @@ import {
 import {
   BLUE_300,
   BLUE_500,
-  FEEDBACK_POSITIVE_BOLD,
-  FEEDBACK_NEGATIVE_BOLD,
+  FILL_SECONDARY_SUBTLE,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
@@ -215,10 +216,17 @@ function StatisticsScreen() {
                     Math.max((mostActiveLedger.budgetUsageRate ?? 0) / 100, 0),
                     1,
                   )}
+                  style="square"
                 />
               </View>
             )}
           </CardBase>
+        )}
+
+        {mostActiveLedger && budgetUsage.length > 0 && (
+          <View style={styles.dividerWrapper}>
+            <Divider variant="thick" color={FILL_SECONDARY_SUBTLE} />
+          </View>
         )}
 
         {budgetUsage.length > 0 && (
@@ -242,6 +250,12 @@ function StatisticsScreen() {
           </View>
         )}
 
+        {budgetUsage.length > 0 && expenseShare.items.length > 0 && topExpenseLedgerName && (
+          <View style={styles.dividerWrapper}>
+            <Divider color={FILL_SECONDARY_SUBTLE} />
+          </View>
+        )}
+
         {expenseShare.items.length > 0 && topExpenseLedgerName && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>
@@ -260,15 +274,17 @@ function StatisticsScreen() {
             </View>
             {expenseShare.items.map((item, index) => (
               <View key={item.ledgerId ?? STATISTICS_EXPENSE_SHARE_OTHERS_NAME} style={styles.expenseShareRow}>
-                <View
-                  style={[
-                    styles.expenseShareDot,
-                    { backgroundColor: expenseShareColor(item, index) },
-                  ]}
-                />
-                <View style={styles.expenseShareNameColumn}>
-                  <Text style={styles.expenseShareName}>{item.name}</Text>
-                  <Text style={styles.expenseSharePercent}>{item.share}%</Text>
+                <View style={styles.expenseShareNameGroup}>
+                  <View
+                    style={[
+                      styles.expenseShareDot,
+                      { backgroundColor: expenseShareColor(item, index) },
+                    ]}
+                  />
+                  <View style={styles.expenseShareNameColumn}>
+                    <Text style={styles.expenseShareName}>{item.name}</Text>
+                    <Text style={styles.expenseSharePercent}>{item.share}%</Text>
+                  </View>
                 </View>
                 <Text style={styles.expenseShareAmount}>
                   {formatExpense(item.totalExpense)}
@@ -317,9 +333,11 @@ function BudgetUsageRow({ item }: { item: StatisticsBudgetUsageItem }) {
         {item.name}
       </Text>
       <View style={styles.budgetUsageBar}>
-        <ProgressBar progress={Math.min(Math.max(item.budgetUsageRate / 100, 0), 1)} />
+        <ProgressBar
+          progress={Math.min(Math.max(item.budgetUsageRate / 100, 0), 1)}
+          style="square"
+        />
       </View>
-      <Text style={styles.budgetUsagePercent}>{Math.round(item.budgetUsageRate)}%</Text>
     </View>
   );
 }
@@ -348,18 +366,20 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   emptySubtitle: {
     marginTop: 6,
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
     textAlign: 'center',
   },
   card: {
     gap: 8,
+    padding: 20,
   },
   cardTitle: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.h3,
     color: FOREGROUND_PRIMARY,
   },
   cardSubtitle: {
@@ -384,17 +404,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   amountLabel: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   amountValue: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle1,
   },
   incomeValue: {
-    color: FEEDBACK_POSITIVE_BOLD,
+    color: FOREGROUND_SECONDARY,
   },
   expenseValue: {
-    color: FEEDBACK_NEGATIVE_BOLD,
+    color: FOREGROUND_PRIMARY,
   },
   activeBudgetBar: {
     marginTop: 8,
@@ -408,8 +428,11 @@ const styles = StyleSheet.create({
   section: {
     gap: 12,
   },
+  dividerWrapper: {
+    marginVertical: 8,
+  },
   sectionTitle: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.h3,
   },
   expandButton: {
     alignSelf: 'center',
@@ -421,16 +444,11 @@ const styles = StyleSheet.create({
   },
   budgetUsageName: {
     ...TYPOGRAPHY.body2,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     width: 64,
   },
   budgetUsageBar: {
     flex: 1,
-  },
-  budgetUsagePercent: {
-    ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    width: 36,
-    textAlign: 'right',
   },
   stackedBar: {
     flexDirection: 'row',
@@ -443,16 +461,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  expenseShareNameGroup: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   expenseShareDot: {
     width: 4,
-    height: 32,
+    height: 42,
     borderRadius: 2,
   },
   expenseShareNameColumn: {
     flex: 1,
   },
   expenseShareName: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle3,
   },
   expenseSharePercent: {
     ...TYPOGRAPHY.caption,
@@ -460,7 +484,7 @@ const styles = StyleSheet.create({
   },
   expenseShareAmount: {
     ...TYPOGRAPHY.subtitle3,
-    color: FOREGROUND_SECONDARY,
+    color: FOREGROUND_PRIMARY,
   },
 });
 

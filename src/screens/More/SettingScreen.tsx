@@ -113,10 +113,11 @@ function SettingsScreen() {
             onPress={() => navigation.navigate('MyProfile')}
             style={styles.profileRow}
           >
-            <Avatar
-              type={profile.profileImageUrl ? 'image' : 'icon'}
-              imageUri={profile.profileImageUrl ?? ''}
-            />
+            {profile.profileImageUrl ? (
+              <Avatar type="image" imageUri={profile.profileImageUrl} />
+            ) : (
+              <Avatar type="icon" style="neutral" />
+            )}
             <View style={styles.profileTextColumn}>
               <Text style={styles.profileName}>{profile.name}</Text>
               {profile.email ? (
@@ -163,6 +164,7 @@ function SettingsScreen() {
                       icon: VERSION_ICON,
                       label: SETTINGS_APP_VERSION_LABEL,
                       tag: `v${APP_VERSION}`,
+                      showChevron: false,
                       onPress: () => {},
                     },
                   ],

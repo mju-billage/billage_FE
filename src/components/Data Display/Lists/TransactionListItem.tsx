@@ -70,9 +70,9 @@ const styles = StyleSheet.create({
   container: {
     gap: 4,
     borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    marginHorizontal: -12,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    marginHorizontal: -20,
   },
   containerActive: {
     backgroundColor: FILL_NEUTRAL_NORMAL,
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   },
   groupName: {
     ...TYPOGRAPHY.caption,
-    color: FOREGROUND_NEUTRAL_NORMAL,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   statusSlot: {
     marginLeft: 'auto',
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   statusIcon: {
     width: 16,
     height: 16,
-    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
   bottomRow: {
     flexDirection: 'row',

@@ -8,6 +8,7 @@ import {
   BORDER_NEUTRAL_NORMAL,
   FILL_NEUTRAL_NORMAL,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
@@ -149,14 +150,13 @@ function PaymentManagementCard({
   totalAmount,
   progressRatio,
   state,
-  fullWidth = false,
 }: PaymentManagementCardProps) {
   const ended = state === 'ended';
   return (
-    <View style={[styles.card, fullWidth && styles.cardFullWidth, ended && styles.cardEnded]}>
+    <View style={[styles.card, styles.cardPaymentManagement, ended && styles.cardEnded]}>
       <View style={styles.badgeRow}>
         <Text
-          style={[styles.groupName, ended && styles.textEnded]}
+          style={[styles.groupNamePaymentManagement, ended && styles.textEnded]}
           numberOfLines={1}
           accessibilityLabel={title}
         >
@@ -167,11 +167,14 @@ function PaymentManagementCard({
       <View style={styles.paymentSummaryRow}>
         <View style={styles.paymentSummaryColumn}>
           <Text style={[styles.paymentSummaryText, ended && styles.textEnded]}>
-            {paidMemberCount}/{totalMemberCount}명
+            {paidMemberCount}
+            <Text style={!ended && styles.paymentSummarySubtle}>
+              /{totalMemberCount}명
+            </Text>
           </Text>
         </View>
         <Text style={[styles.paymentSummaryAmount, ended && styles.textEnded]}>
-          {formatWon(paidAmount)}원 / {formatWon(totalAmount)}원
+          {formatWon(paidAmount)} / {formatWon(totalAmount)}원
         </Text>
       </View>
       <ProgressBar
@@ -196,6 +199,11 @@ const styles = StyleSheet.create({
   },
   cardFullWidth: {
     width: '100%',
+  },
+  cardPaymentManagement: {
+    width: '100%',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
   },
   cardEnded: {
     backgroundColor: FILL_NEUTRAL_NORMAL,
@@ -222,6 +230,11 @@ const styles = StyleSheet.create({
   },
   groupName: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+  },
+  groupNamePaymentManagement: {
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   description: {
     ...TYPOGRAPHY.subtitle3,
@@ -268,10 +281,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   paymentSummaryText: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.h3,
+  },
+  paymentSummarySubtle: {
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   paymentSummaryAmount: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.body3,
   },
 });
 

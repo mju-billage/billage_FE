@@ -14,6 +14,7 @@ import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import MemberMoreMenu from './MemberMoreMenu';
 import MemberAddSheet from './MemberAddSheet';
+import Divider from '../../components/Data Display/Divider/Divider';
 import { getActiveGroup } from '../../types/group';
 import type { Member } from '../../types/member';
 import * as memberService from '../../services/memberService';
@@ -256,10 +257,15 @@ function MemberManageScreen() {
         {loadState === 'ready' && (
           <>
             {mode === 'view' && (
-              <Text style={styles.countText}>
-                {members.length}
-                {MEMBER_MANAGE_COUNT_SUFFIX}
-              </Text>
+              <>
+                <Text style={styles.countText}>
+                  {members.length}
+                  {MEMBER_MANAGE_COUNT_SUFFIX}
+                </Text>
+                <View style={styles.dividerWrapper}>
+                  <Divider />
+                </View>
+              </>
             )}
 
             {members.length === 0 ? (
@@ -274,16 +280,21 @@ function MemberManageScreen() {
                 keyExtractor={item => item.memberId}
                 contentContainerStyle={styles.listContent}
                 ListHeaderComponent={
-                  <View style={styles.selectAllRow}>
-                    <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
-                    <Text style={styles.selectAllLabel}>
-                      {MEMBER_MANAGE_SELECT_ALL_LABEL}
-                    </Text>
-                    <Text style={styles.selectAllCount}>
-                      {members.length}
-                      {MEMBER_MANAGE_SELECT_COUNT_SUFFIX}
-                    </Text>
-                  </View>
+                  <>
+                    <View style={styles.selectAllRow}>
+                      <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
+                      <Text style={styles.selectAllLabel}>
+                        {MEMBER_MANAGE_SELECT_ALL_LABEL}
+                      </Text>
+                      <Text style={styles.selectAllCount}>
+                        {members.length}
+                        {MEMBER_MANAGE_SELECT_COUNT_SUFFIX}
+                      </Text>
+                    </View>
+                    <View style={styles.dividerWrapper}>
+                      <Divider />
+                    </View>
+                  </>
                 }
                 renderItem={({ item }) => (
                   <MemberListItem
@@ -374,6 +385,9 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_NEUTRAL_SUBTLE,
     marginTop: 8,
+  },
+  dividerWrapper: {
+    marginHorizontal: -20,
   },
   stateContainer: {
     flex: 1,

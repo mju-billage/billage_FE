@@ -1,16 +1,20 @@
 import {
   Image,
   ImageSourcePropType,
+  ImageStyle,
   Pressable,
+  StyleProp,
   StyleSheet,
   Text,
+  TextStyle,
   View,
+  ViewStyle,
 } from 'react-native';
 import Divider from '../../Data Display/Divider/Divider';
 import {
-  FEEDBACK_NEGATIVE_BOLD,
   FILL_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
@@ -27,9 +31,22 @@ type MenuProps = {
   selectedKey?: string;
   onSelect: (key: string) => void;
   showIcon?: boolean;
+  /** 항목 하나의 레이아웃(패딩·마진)을 덮어쓴다 — 바텀시트처럼 바깥에서 이미 좌우 여백을 준 경우용(옵트인). */
+  itemStyle?: StyleProp<ViewStyle>;
+  /** 아이콘/텍스트 색상·크기를 덮어쓴다(옵트인) — 기본은 neutral-normal 텍스트 + 18px 아이콘. */
+  iconStyle?: StyleProp<ImageStyle>;
+  labelStyle?: StyleProp<TextStyle>;
 };
 
-function Menu({ sections, selectedKey, onSelect, showIcon = true }: MenuProps) {
+function Menu({
+  sections,
+  selectedKey,
+  onSelect,
+  showIcon = true,
+  itemStyle,
+  iconStyle,
+  labelStyle,
+}: MenuProps) {
   return (
     <View >
       {sections.map((section, sectionIndex) => (
@@ -46,6 +63,7 @@ function Menu({ sections, selectedKey, onSelect, showIcon = true }: MenuProps) {
                 key={item.key}
                 style={({ pressed }) => [
                   styles.item,
+                  itemStyle,
                   pressed && styles.itemPressed,
                 ]}
                 onPress={() => onSelect(item.key)}
@@ -53,12 +71,13 @@ function Menu({ sections, selectedKey, onSelect, showIcon = true }: MenuProps) {
                 {showIcon && item.icon && (
                   <Image
                     source={item.icon}
-                    style={[styles.icon, selected && styles.iconSelected]}
+                    style={[styles.icon, iconStyle, selected && styles.iconSelected]}
                   />
                 )}
                 <Text
                   style={[
                     styles.label,
+                    labelStyle,
                     selected && styles.labelSelected,
                     item.destructive && styles.labelDestructive,
                   ]}
@@ -82,8 +101,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    minHeight: 32,
+    paddingHorizontal: 20,
+    paddingVertical: 6,
     borderRadius: 8,
   },
   itemPressed: {
@@ -91,6 +111,7 @@ const styles = StyleSheet.create({
   },
   dividerWrapper: {
     marginHorizontal: 16,
+    marginVertical: 8,
   },
   icon: {
     width: 18,
@@ -101,14 +122,15 @@ const styles = StyleSheet.create({
     tintColor: FOREGROUND_SECONDARY,
   },
   label: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   labelSelected: {
     color: FOREGROUND_SECONDARY,
     fontWeight: 'bold',
   },
   labelDestructive: {
-    color: FEEDBACK_NEGATIVE_BOLD,
+    color: FOREGROUND_PRIMARY,
   },
 });
 

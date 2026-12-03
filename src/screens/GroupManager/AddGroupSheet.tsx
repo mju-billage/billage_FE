@@ -31,6 +31,7 @@ function AddGroupSheet({ visible, onClose, onSelect }: AddGroupSheetProps) {
           ],
         ]}
         onSelect={key => onSelect(key as AddGroupSheetKey)}
+        itemStyle={styles.menuItem}
       />
     </BottomSheet>
   );
@@ -40,6 +41,11 @@ const styles = StyleSheet.create({
   sheetTitle: {
     ...TYPOGRAPHY.subtitle1,
     marginBottom: 16,
+  },
+  // BottomSheet 가 이미 좌우 20 패딩을 주므로, Menu 항목 자체의 20 패딩과 겹치지
+  // 않게 마진으로 상쇄한다 — 실제 여백은 BottomSheet 쪽 20만 남는다.
+  menuItem: {
+    marginHorizontal: -20,
   },
 });
 

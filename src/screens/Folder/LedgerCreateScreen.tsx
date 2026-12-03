@@ -12,7 +12,7 @@ import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
 import * as ledgerService from '../../services/ledgerService';
 import { setPendingSnackbar } from '../../utils/pendingSnackbar';
-import { capDigits } from '../../utils/currency';
+import { capDigits, formatWon } from '../../utils/currency';
 import { TEXT_FIELD_MAX_LENGTH_ERROR } from '../../constants/commonText';
 import { getActiveGroup } from '../../types/group';
 import { ApiError } from '../../services/apiClient';
@@ -39,7 +39,7 @@ import {
   LEDGER_NAME_PLACEHOLDER,
 } from '../../constants/ledgerScreenText';
 import { SNACKBAR_LEDGER_CREATED_SUFFIX } from '../../constants/folderScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_NEUTRAL_NORMAL, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type LedgerCreateNavigationProp = NativeStackNavigationProp<
@@ -56,6 +56,7 @@ function LedgerCreateScreen() {
   const parentId = route.params.parentId;
 
   const [name, setName] = useState('');
+  const [hasTypedName, setHasTypedName] = useState(false);
   const [budget, setBudget] = useState('');
   const [nameError, setNameError] = useState<string | undefined>();
   const [budgetError, setBudgetError] = useState<string | undefined>();
@@ -154,15 +155,16 @@ function LedgerCreateScreen() {
             onChangeText={text => {
               setName(text.slice(0, LEDGER_NAME_MAX_LENGTH));
               setNameError(undefined);
+              setHasTypedName(true);
             }}
             placeholder={LEDGER_NAME_PLACEHOLDER}
-            helperText={LEDGER_NAME_HELPER}
+            helperText={hasTypedName && !name ? LEDGER_NAME_HELPER : undefined}
             error={nameError}
             maxLength={LEDGER_NAME_MAX_LENGTH}
           />
           <TextField
             label={LEDGER_BUDGET_LABEL}
-            value={budget}
+            value={budget ? formatWon(Number(budget)) : ''}
             onChangeText={text => {
               const { value, overflow } = capDigits(
                 text.replace(/[^0-9]/g, ''),
@@ -177,6 +179,7 @@ function LedgerCreateScreen() {
             placeholder={LEDGER_BUDGET_PLACEHOLDER}
             keyboardType="number-pad"
             suffix="원"
+            inputStyle={styles.budgetValue}
             error={budgetError}
           />
         </View>
@@ -218,18 +221,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerRow: {
-    marginBottom: 8,
+    marginBottom: 32,
   },
   title: {
     ...TYPOGRAPHY.h1,
   },
   subtitle: {
-    marginTop: 6,
+    marginTop: 32,
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   form: {
     marginTop: 32,
+  },
+  budgetValue: {
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   footer: {
     marginTop: 'auto',

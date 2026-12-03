@@ -117,4 +117,11 @@ export const TYPOGRAPHY = {
     lineHeight: 18,
     letterSpacing: 0.4,
   },
+  data: {
+    fontFamily: FONT_FAMILY,
+    fontWeight: FONT_WEIGHT.medium,
+    fontSize: 8,
+    lineHeight: 10,
+    letterSpacing: 0,
+  },
 } as const;

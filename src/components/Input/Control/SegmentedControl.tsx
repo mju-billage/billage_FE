@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     backgroundColor: FILL_NEUTRAL_SUBTLE,
   },
   label: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.button,
     color: FOREGROUND_DISABLED,
   },
   labelSelected: {

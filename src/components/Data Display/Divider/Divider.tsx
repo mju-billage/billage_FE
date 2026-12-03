@@ -7,17 +7,20 @@ type DividerVariant = 'full-width' | 'inset' | 'thick' | 'dashed';
 type DividerProps = {
   orientation?: DividerOrientation;
   variant?: DividerVariant;
+  /** 기본 border/neutral-normal 대신 쓸 색상(옵트인). */
+  color?: string;
 };
 
 function Divider({
   orientation = 'horizontal',
   variant = 'full-width',
+  color,
 }: DividerProps) {
   const isVertical = orientation === 'vertical';
   const thickness = variant === 'thick' ? 4 : 1;
 
   if (variant === 'dashed') {
-    return <View style={styles.dashed} />;
+    return <View style={[styles.dashed, color && { borderTopColor: color }]} />;
   }
 
   return (
@@ -27,6 +30,7 @@ function Divider({
         variant === 'inset' &&
           (isVertical ? styles.insetVertical : styles.insetHorizontal),
         isVertical ? { width: thickness } : { height: thickness },
+        color && { backgroundColor: color },
       ]}
     />
   );

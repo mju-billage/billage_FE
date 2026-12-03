@@ -114,7 +114,6 @@ function SignupInfoScreen() {
       background="secondary"
       edges={['bottom']}
       style={styles.container}
-      avoidKeyboard={false}
       snackbar={
         <Snackbar
           visible={snackbarMessage != null}
@@ -145,6 +144,7 @@ function SignupInfoScreen() {
             onClear={() => setName('')}
             placeholder={SIGNUP_NAME_PLACEHOLDER}
             helperText={SIGNUP_NAME_HELPER}
+            maxLength={SIGNUP_NAME_MAX_LENGTH}
             error={isNameTooLong ? SIGNUP_NAME_TOO_LONG_ERROR : undefined}
           />
           <TextField

@@ -2,7 +2,7 @@ import { Image, Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-
 import {
   BORDER_NEUTRAL_NORMAL,
   FILL_NEUTRAL_SUBTLE,
-  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
@@ -45,28 +45,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    height: 44,
-    paddingHorizontal: 12,
-    borderWidth: 1,
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderWidth: 1.5,
     borderColor: BORDER_NEUTRAL_NORMAL,
-    borderRadius: 8,
+    borderRadius: 12,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
   },
   chipActive: {
     borderColor: FOREGROUND_SECONDARY,
   },
   icon: {
-    width: 16,
-    height: 16,
-    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
+    width: 20,
+    height: 20,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
   iconActive: {
     tintColor: FOREGROUND_SECONDARY,
   },
   label: {
-    ...TYPOGRAPHY.chips,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    ...TYPOGRAPHY.button,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   textActive: {
     color: FOREGROUND_SECONDARY,
