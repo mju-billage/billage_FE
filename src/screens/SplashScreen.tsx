@@ -1,28 +1,28 @@
-import { Image, View, StyleSheet } from "react-native";
+import { Image, View, StyleSheet } from 'react-native';
+import { BASIC_0 } from '../constants/colors';
 
 function SplashScreen() {
-    return (
-        <View
-            style={styles.logo}
-        >
-            <Image
-                source={require("../assets/images/Billage_logo_big.png")}
-                style={styles.image}
-                resizeMode="contain"
-            />
-        </View>
-    )
+  return (
+    <View style={styles.container}>
+      <Image
+        source={require('../assets/images/Billage_logo_big.png')}
+        style={styles.image}
+        resizeMode="contain"
+      />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    logo: {
-        flex:1,
-        justifyContent: "center",
-        alignItems: "center",
-    },
-    image: {
-        width: 152,
-    },
-})
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: BASIC_0,
+  },
+  image: {
+    width: 152,
+  },
+});
 
-export default SplashScreen
+export default SplashScreen;
