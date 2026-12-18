@@ -84,7 +84,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
 
         // 카카오 로그인 인가 코드 리다이렉트 스킴(kakao{NATIVE_APP_KEY}://oauth)
         manifestPlaceholders = [kakaoScheme: "kakao" + project.env.get("KAKAO_NATIVE_APP_KEY")]
