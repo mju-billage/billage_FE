@@ -310,11 +310,7 @@ function LoginScreen() {
             onPress={() => handleSocialLogin('Kakao')}
             disabled={isSubmitting}
           />
-          <SocialLoginBadge
-            type="Naver"
-            onPress={() => handleSocialLogin('Naver')}
-            disabled={isSubmitting}
-          />
+          {/* 네이버 로그인: Play 스토어 미등록 상태라 네이버 쪽에서 동작 안 함 — 등록 후 복구 */}
           <SocialLoginBadge
             type="Google"
             onPress={() => handleSocialLogin('Google')}
