@@ -1,4 +1,4 @@
-package com.billage
+package com.billage.app
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
