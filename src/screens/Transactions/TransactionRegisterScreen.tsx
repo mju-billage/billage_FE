@@ -293,8 +293,20 @@ function TransactionRegisterScreen() {
     try {
       const group = getActiveGroup();
       let defaultManagerUserId = '';
-      if (group) {
-        const memberships = await groupMembershipService.getMemberships(group.id);
+      const shouldLoadLedgers = mode === 'createReal' || viewerIsOwner;
+
+      // 담당자 목록 / 장부 목록 / 수정 대상 상세는 서로 결과를 참조하지 않아 병렬로 불러온다.
+      const [memberships, ledgers, detail] = await Promise.all([
+        group ? groupMembershipService.getMemberships(group.id) : Promise.resolve(null),
+        shouldLoadLedgers
+          ? group
+            ? ledgerService.getAllLedgersInGroup(group.id)
+            : Promise.resolve([])
+          : Promise.resolve(null),
+        mode === 'editReal' ? entryService.getEntryDetail(transactionId!) : Promise.resolve(null),
+      ]);
+
+      if (memberships) {
         const options = memberships.map(m => ({ key: m.userId, label: m.name }));
         setManagerOptions(options);
         if (mode === 'createReal') {
@@ -308,8 +320,7 @@ function TransactionRegisterScreen() {
           }
         }
       }
-      if (mode === 'createReal' || viewerIsOwner) {
-        const ledgers = group ? await ledgerService.getAllLedgersInGroup(group.id) : [];
+      if (shouldLoadLedgers && ledgers) {
         setLedgerOptions(ledgers.map(l => ({ id: l.id, name: l.name })));
       }
       if (mode === 'createReal') {
@@ -324,8 +335,7 @@ function TransactionRegisterScreen() {
           ledgerId: '',
         });
       }
-      if (mode === 'editReal') {
-        const detail = await entryService.getEntryDetail(transactionId!);
+      if (detail) {
         setTransactionKind(detail.type === 'INCOME' ? 'income' : 'expense');
         setAmount(detail.amount);
         setDate(fromIsoDate(detail.occurredOn));
