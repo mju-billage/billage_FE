@@ -18,6 +18,7 @@ import {
   JOIN_GROUP_SHEET_TITLE,
   JOIN_GROUP_SUBMIT_LABEL,
 } from '../../constants/groupManagerScreenText';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type JoinGroupSheetProps = {
@@ -102,6 +103,7 @@ function JoinGroupSheet({ visible, onClose, onJoined }: JoinGroupSheetProps) {
 const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 16,
   },
 });

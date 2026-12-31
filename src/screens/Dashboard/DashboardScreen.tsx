@@ -17,7 +17,9 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import FAB, { FAB_SIZE } from '../../components/Input/Button/FAB';
 import IconButton from '../../components/Input/Button/IconButton';
 import Button from '../../components/Input/Button/Button';
-import MiniCalendarCard from '../../components/Data Display/Card/MiniCalendarCard';
+import MiniCalendarCard, {
+  MINI_CALENDAR_TAB_OVERHANG,
+} from '../../components/Data Display/Card/MiniCalendarCard';
 import DuesProgressCard from '../../components/Data Display/Card/DuesProgressCard';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import QuickServiceCard from './QuickServiceCard';
@@ -49,6 +51,7 @@ import {
   DASHBOARD_LOADING,
   DASHBOARD_NOTIFICATION_ACCESSIBILITY_LABEL,
   DASHBOARD_QUICK_SERVICE_SUBTITLE_SUFFIX,
+  DASHBOARD_QUICK_SERVICE_TITLE,
   DASHBOARD_RETRY_LABEL,
 } from '../../constants/dashboardScreenText';
 import {
@@ -56,6 +59,7 @@ import {
   BASIC_0,
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { BOTTOM_NAVIGATION_HEIGHT } from '../../components/Navigation/Bottom Navigation/BottomNavigation';
@@ -66,8 +70,6 @@ const SCREEN_HORIZONTAL_PADDING = 20;
 const DUES_CARD_GAP = 8;
 // 내역 탭의 SNACKBAR_FAB_GAP(TransactionsScreen.tsx)과 같은 값 — FAB 위로 스낵바를 띄우는 간격
 const SNACKBAR_FAB_GAP = 8;
-// FolderTabShape 가 카드 위로 튀어나오는 높이(top: -20)
-const FOLDER_TAB_OVERHANG = 20;
 
 type DashboardScreenNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'Home'>,
@@ -283,6 +285,7 @@ function DashboardScreen() {
         <Text style={styles.quickServiceSubtitle}>
           {nickname} {DASHBOARD_QUICK_SERVICE_SUBTITLE_SUFFIX}
         </Text>
+        <Text style={styles.quickServiceTitle}>{DASHBOARD_QUICK_SERVICE_TITLE}</Text>
         <View style={styles.quickServiceRow}>
           {MOCK_DASHBOARD_SUMMARY.quickServices.map(item => (
             <QuickServiceCard
@@ -324,27 +327,28 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
-    paddingTop: FOLDER_TAB_OVERHANG,
+    paddingTop: 16 + MINI_CALENDAR_TAB_OVERHANG,
     paddingBottom: BOTTOM_NAVIGATION_HEIGHT+ 12,
   },
   fixedHeader: {
     backgroundColor: BACKGROUND_PRIMARY,
     paddingHorizontal: SCREEN_HORIZONTAL_PADDING,
-    paddingTop: 16,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 60 - FOLDER_TAB_OVERHANG,
+    height: 56,
   },
   groupName: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
     flex: 1,
     marginRight: 8,
   },
   duesSectionTitle: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
     marginTop: 20,
     marginBottom: 10,
   },
@@ -372,6 +376,11 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_NEUTRAL_NORMAL,
     marginTop: 20,
+  },
+  quickServiceTitle: {
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 10,
   },
   quickServiceRow: {
     flexDirection: 'row',

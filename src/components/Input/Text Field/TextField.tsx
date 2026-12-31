@@ -10,6 +10,7 @@ import {
   TextInput,
   TextStyle,
   View,
+  ViewStyle,
 } from 'react-native';
 import {
   BORDER_NEUTRAL_NORMAL,
@@ -18,8 +19,8 @@ import {
   FOREGROUND_INVERSE,
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
-  FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 import { TEXT_FIELD_MAX_LENGTH_ERROR } from '../../../constants/commonText';
@@ -52,6 +53,10 @@ type TextFieldProps = {
   secureToggleOnFocusOnly?: boolean;
   /** 글자 크기 등 입력칸 타이포만 바꿀 때 쓴다(예: 내역 금액의 큰 숫자, FT-22). 입력칸·숨은 측정 글자·'원' 모두에 같이 적용돼야 위치가 안 어긋난다. */
   inputStyle?: StyleProp<TextStyle>;
+  /** placeholder 글자 색을 바꿀 때 쓴다(옵트인, 기본 FOREGROUND_NEUTRAL_SUBTLE). */
+  placeholderColor?: string;
+  /** 바깥 여백(기본 아래 20)을 바꿀 때 쓴다(옵트인). */
+  containerStyle?: StyleProp<ViewStyle>;
   /** true면 밑줄과 좌측 패딩을 없앤다 — 일반 텍스트처럼 보여야 하는 큰 금액 수정 필드용(옵트인, 기본 false). */
   plain?: boolean;
 };
@@ -74,11 +79,13 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
     maxLength,
     keyboardType,
     autoCapitalize,
-    autoCorrect,
+    autoCorrect = false,
     autoFocus = false,
     onBlur,
     secureToggleOnFocusOnly = false,
     inputStyle,
+    placeholderColor = FOREGROUND_NEUTRAL_SUBTLE,
+    containerStyle,
     plain = false,
   },
   ref,
@@ -130,7 +137,7 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
     : BORDER_NEUTRAL_NORMAL;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, containerStyle]}>
       {label && (
         <View style={styles.labelRow}>
           <Text style={[styles.label, disabled && styles.labelDisabled]}>
@@ -151,6 +158,7 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
           underlineColorAndroid="transparent"
           style={[
             styles.input,
+            isFocused && styles.inputFocused,
             inputStyle,
             disabled && styles.inputDisabled,
             showSuffix && measuredTextWidth != null && styles.inputWithSuffix,
@@ -161,7 +169,7 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
           value={value}
           onChangeText={handleChangeText}
           placeholder={placeholder}
-          placeholderTextColor={FOREGROUND_DISABLED}
+          placeholderTextColor={placeholderColor}
           onFocus={() => setIsFocused(true)}
           onBlur={() => {
             setIsFocused(false);
@@ -172,6 +180,7 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
           autoCorrect={autoCorrect}
+          spellCheck={false}
           autoFocus={autoFocus}
           editable={!disabled}
         />
@@ -185,7 +194,14 @@ const TextField = forwardRef<TextInput, TextFieldProps>(function TextFieldInner(
           </Text>
         )}
         {showSuffix && (
-          <Text style={[styles.suffix, inputStyle, disabled && styles.inputDisabled]}>
+          <Text
+            style={[
+              styles.suffix,
+              isFocused && styles.inputFocused,
+              inputStyle,
+              disabled && styles.inputDisabled,
+            ]}
+          >
             {suffix}
           </Text>
         )}
@@ -241,10 +257,11 @@ const styles = StyleSheet.create({
   labelRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   label: {
     ...TYPOGRAPHY.subtitle2,
+    color: FOREGROUND_PRIMARY,
     flexShrink: 1,
   },
   labelDisabled: {
@@ -256,16 +273,20 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     marginLeft: 1,
   },
+  // 디자인의 입력칸은 48 높이, 글자는 위에서 14
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1.5,
-    paddingVertical: 12,
+    paddingTop: 14,
+    paddingBottom: 12.5,
     paddingLeft: 16,
     paddingRight: 10,
   },
   inputRowPlain: {
     borderBottomWidth: 0,
+    paddingTop: 12,
+    paddingBottom: 12,
     paddingLeft: 0,
   },
   input: {
@@ -277,6 +298,9 @@ const styles = StyleSheet.create({
     color: FOREGROUND_PRIMARY,
     outlineWidth: 0,
     ...({ outlineStyle: 'none' } as any),
+  },
+  inputFocused: {
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   inputDisabled: {
     color: FOREGROUND_DISABLED,

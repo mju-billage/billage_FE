@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import CardBase from '../../components/Data Display/Card/CardBase';
+import GraphicIcon from '../../components/Data Display/Graphic Icon/GraphicIcon';
 import ToolsMenu from '../../components/Navigation/Menu/ToolsMenu';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import Button from '../../components/Input/Button/Button';
@@ -36,11 +37,7 @@ import {
   SNACKBAR_GROUP_LEFT_SUFFIX,
   SNACKBAR_INVITE_CODE_COPIED,
 } from '../../constants/groupManagerScreenText';
-import {
-  FOREGROUND_DISABLED,
-  FOREGROUND_SECONDARY,
-  FILL_SECONDARY_SUBTLER,
-} from '../../constants/colors';
+import { FOREGROUND_DISABLED, FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const COPY_ICON = require('../../assets/icons/system/Copy.png');
@@ -198,9 +195,7 @@ function GroupManagerScreen() {
       <View style={styles.content}>
         {group && (
           <CardBase onPress={handlePressInviteCode} style={styles.inviteCodeRow}>
-            <View style={styles.inviteCodeIconBackground}>
-              <Image source={COPY_ICON} style={styles.inviteCodeIcon} />
-            </View>
+            <GraphicIcon icon={COPY_ICON} />
             <Text style={styles.inviteCodeText}>
               {GROUP_MANAGER_INVITE_CODE_PREFIX}
               {inviteCodeText}
@@ -227,7 +222,9 @@ function GroupManagerScreen() {
         )}
 
         {loadState === 'ready' && (
-          <CardBase style={styles.memberListCard}>
+          <CardBase
+            style={[styles.memberListCard, members.length === 1 && styles.singleRowCard]}
+          >
             <ToolsMenu
               showTitle={false}
               flush
@@ -242,6 +239,7 @@ function GroupManagerScreen() {
                       member.role === 'OWNER'
                         ? ALL_GROUPS_ROLE_TREASURER
                         : undefined,
+                    tagVariant: 'badge',
                     onPress: () => setSelectedMember(member),
                   })),
                 },
@@ -285,35 +283,26 @@ function GroupManagerScreen() {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 12,
+    paddingTop: 16,
+    gap: 16,
     flex: 1,
   },
   inviteCodeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  },
-  inviteCodeIconBackground: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: FILL_SECONDARY_SUBTLER,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  inviteCodeIcon: {
-    width: 16,
-    height: 16,
-    tintColor: FOREGROUND_SECONDARY,
+    paddingVertical: 12,
   },
   inviteCodeText: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   memberListCard: {
-    marginTop: 4,
-    paddingVertical: 4,
-    paddingHorizontal: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 0,
+  },
+  singleRowCard: {
+    paddingVertical: 0,
   },
   stateContainer: {
     flex: 1,

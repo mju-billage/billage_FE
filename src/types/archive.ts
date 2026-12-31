@@ -8,6 +8,7 @@ export type ArchiveSummary = {
   balance: number;
   ledgerCount: number;
   entryCount: number;
+  sizeBytes: number;
   createdAt: string;
 };
 

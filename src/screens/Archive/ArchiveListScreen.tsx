@@ -18,6 +18,7 @@ import {
   API_NETWORK_ERROR_MESSAGE,
   NO_ACTIVE_GROUP_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -40,10 +41,11 @@ import {
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
-import { formatDateDot } from '../../utils/dueDate';
+import { formatFileSize } from '../../utils/fileSize';
 
 const EDIT_ICON = require('../../assets/icons/action/Edit.png');
 const CLOSE_ICON = require('../../assets/icons/action/Close.png');
@@ -123,6 +125,10 @@ function ArchiveListScreen() {
       if (!trimmed) {
         return;
       }
+      if (trimmed === targetArchive.title.trim()) {
+        closeDialog();
+        return;
+      }
       run(async () => {
         try {
           await archiveService.updateArchiveTitle(targetArchive.archiveId, trimmed);
@@ -133,7 +139,7 @@ function ArchiveListScreen() {
         } catch (error) {
           if (error instanceof ApiError) {
             const fieldError = error.fieldErrors.find(fe => fe.field === 'title');
-            setDialogError(fieldError?.reason ?? getApiErrorMessage(error.code, error.message));
+            setDialogError(getKoreanReason(fieldError?.reason) ?? getApiErrorMessage(error.code, error.message));
           } else {
             setDialogError(toErrorMessage(error));
           }
@@ -200,7 +206,7 @@ function ArchiveListScreen() {
               keyExtractor={item => item.archiveId}
               contentContainerStyle={styles.listContent}
               renderItem={({ item }) => (
-                <CardBase style={styles.card}>
+                <CardBase>
                   <View style={styles.cardHeaderRow}>
                     <View style={styles.cardTitleGroup}>
                       <Text style={styles.cardTitle} numberOfLines={1}>
@@ -228,13 +234,12 @@ function ArchiveListScreen() {
                     </Pressable>
                   </View>
                   <Text style={styles.cardMeta}>{formatArchivedAt(item.createdAt)}</Text>
-                  <Text style={styles.cardLedgerCount}>
-                    {formatDateDot(item.startDate)} - {formatDateDot(item.endDate)}
-                  </Text>
+                  <Text style={styles.cardSize}>{formatFileSize(item.sizeBytes)}</Text>
                   <Button
                     label={ARCHIVE_CARD_VIEW_LABEL}
                     hierarchy="secondary"
                     fullWidth
+                    style={styles.viewButton}
                     onPress={() =>
                       navigation.navigate('ArchiveDetail', {
                         archiveId: item.archiveId,
@@ -264,7 +269,7 @@ function ArchiveListScreen() {
         confirmDisabled={
           isLocked ||
           !dialogInputValue.trim() ||
-          dialogInputValue.trim() === targetArchive?.title
+          Array.from(dialogInputValue.trim()).length > ARCHIVE_TITLE_MAX_LENGTH
         }
         onCancel={closeDialog}
         onConfirm={handleConfirmDialog}
@@ -331,9 +336,6 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingBottom: 24,
   },
-  card: {
-    gap: 8,
-  },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -343,15 +345,16 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 4,
   },
   cardTitle: {
-    ...TYPOGRAPHY.subtitle1,
+    ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
     flexShrink: 1,
   },
   headerIcon: {
-    width: 20,
-    height: 20,
+    width: 16,
+    height: 16,
     tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   editIcon: {
@@ -363,8 +366,14 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
-  cardLedgerCount: {
-    ...TYPOGRAPHY.body2,
+  cardSize: {
+    ...TYPOGRAPHY.caption,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
+    marginTop: 16,
+  },
+  viewButton: {
+    height: 40,
+    marginTop: 12,
   },
 });
 

@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   BORDER_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -54,6 +55,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   icon: {
     width: 20,

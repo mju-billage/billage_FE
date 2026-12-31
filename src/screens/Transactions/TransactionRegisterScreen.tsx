@@ -137,11 +137,18 @@ import {
   TRANSACTION_REGISTER_SUBMIT_LABEL,
   TRANSACTION_REGISTER_TITLE,
 } from '../../constants/transactionScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FEEDBACK_NEGATIVE_BOLD,
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { TEXT_FIELD_MAX_LENGTH_ERROR } from '../../constants/commonText';
 
 const EDIT_ICON = require('../../assets/icons/action/Edit.png');
+const CHEVRON_DOWN_ICON = require('../../assets/icons/nav/Chevron Down.png');
+const CHEVRON_UP_ICON = require('../../assets/icons/nav/Chevron Up.png');
 
 type TransactionKind = 'income' | 'expense';
 type RegisterMode = 'createReal' | 'editReal';
@@ -199,6 +206,8 @@ function TransactionRegisterScreen() {
   const [amount, setAmount] = useState(0);
   const [amountError, setAmountError] = useState<string | undefined>();
   const amountInputRef = useRef<TextInput>(null);
+  /** 수정 화면 전용 — 평소에는 금액을 글자로 보여주고, 고치는 동안에만 입력칸으로 바꾼다. */
+  const [isEditingAmount, setIsEditingAmount] = useState(false);
   const [date, setDate] = useState(todayKey());
   const [itemName, setItemName] = useState('');
   const [managerUserId, setManagerUserId] = useState<string | undefined>(undefined);
@@ -227,12 +236,29 @@ function TransactionRegisterScreen() {
   const [activeSheet, setActiveSheet] = useState<ActiveSheet>('none');
   const [activeDialog, setActiveDialog] = useState<ActiveDialog>('none');
   const [pendingScanResult, setPendingScanResult] = useState<ScanApplyValues | null>(null);
-  const [scannedReceiptItems, setScannedReceiptItems] = useState<(OcrItem & { name: string })[]>([]);
+  /** 마지막으로 스캔한 영수증. total 은 서버의 totalAmount 그대로라 입력 금액·품목 합과 다를 수 있다. key 는 붙은 증빙. */
+  const [scannedReceipt, setScannedReceipt] = useState<{
+    items: (OcrItem & { name: string })[];
+    total: number;
+    key?: string;
+  } | null>(null);
+  const [receiptDetailExpanded, setReceiptDetailExpanded] = useState(true);
   const { isLocked, run } = useSubmitLock();
   const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null);
 
   const showSnackbar = (message: string) => {
     setSnackbarMessage(message);
+  };
+
+  const showScannedReceipt = (values: ScanApplyValues, key?: string) => {
+    // 이름을 못 읽은 줄은 "상품명" 칸에 보여줄 게 없다 — 서버가 상세 조회 때 돌려주는
+    // EntryOcrItem 도 name 이 항상 있는 것만 담겨 온다(types/entry.ts), 그 기준과 맞춘다.
+    setScannedReceipt({
+      items: values.items.filter((item): item is OcrItem & { name: string } => item.name != null),
+      total: values.amount,
+      key,
+    });
+    setReceiptDetailExpanded(true);
   };
 
   /** 읽힌 값만 덮어쓴다. 못 읽은 칸(null)은 사용자가 채우거나 기본값으로 남는다. 내역명은 OCR 이 안 채운다 — 사용자가 직접 입력한다(FT-33). */
@@ -241,17 +267,14 @@ function TransactionRegisterScreen() {
     if (values.date !== null) {
       setDate(fromIsoDate(values.date));
     }
-    // 이름을 못 읽은 줄은 "상품명" 칸에 보여줄 게 없다 — 서버가 상세 조회 때 돌려주는
-    // EntryOcrItem 도 name 이 항상 있는 것만 담겨 온다(types/entry.ts), 그 기준과 맞춘다.
-    setScannedReceiptItems(
-      values.items.filter((item): item is OcrItem & { name: string } => item.name != null),
-    );
   };
 
   const handleScanRecognized = (
     values: ScanApplyValues,
-    meta: { attached: boolean },
+    meta: { attached: boolean; key?: string },
   ) => {
+    // 품목은 덮어쓸 값이 아니라서 확인창 답과 무관하게 바로 보여준다.
+    showScannedReceipt(values, meta.key);
     if (!meta.attached) {
       // 증빙 자리가 꽉 차 사진은 못 붙었다 — 인식값은 그대로 반영한다(충돌 검사 없이).
       applyScanValues(values);
@@ -276,7 +299,16 @@ function TransactionRegisterScreen() {
   const attachments = useReceiptAttachments({
     showSnackbar,
     onScanRecognized: handleScanRecognized,
+    // 삭제 확인 문구대로, 지운 증빙에서 읽은 세부 내역도 함께 지운다.
+    onConfirmRemove: (_remainingFileIds, removedKey) =>
+      setScannedReceipt(current => (current?.key === removedKey ? null : current)),
   });
+
+  useEffect(() => {
+    if (attachments.isFullScreen) {
+      setIsEditingAmount(false);
+    }
+  }, [attachments.isFullScreen]);
 
   const toErrorMessage = (error: unknown): string => {
     if (isNetworkError(error)) {
@@ -413,6 +445,7 @@ function TransactionRegisterScreen() {
 
   /** 9자리 초과 시 값은 유지하고 입력만 막은 뒤 에러를 보인다(FT-22, FD-09와 같은 방식). */
   const handleAmountChange = (text: string) => {
+    setIsEditingAmount(true);
     const { value: capped, overflow } = capDigits(
       text.replace(/[^0-9]/g, ''),
       AMOUNT_MAX_DIGITS,
@@ -460,19 +493,27 @@ function TransactionRegisterScreen() {
     navigation.goBack();
   };
 
+  /** 뒤로가기 리스너는 포커스 때 한 번만 걸리므로, 최신 상태를 보는 처리기를 ref 로 넘긴다. */
+  const hardwareBackRef = useRef<() => void>(() => {});
+  hardwareBackRef.current = () => {
+    if (attachments.isFullScreen) {
+      attachments.returnToForm();
+    } else if (screenLoadState !== 'ready') {
+      // 불러오는 중·실패 화면은 확인창이 없다 — 앱바 뒤로가기처럼 바로 나간다.
+      navigation.goBack();
+    } else {
+      handleBack();
+    }
+  };
+
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (!attachments.isFullScreen) {
-          handleBack();
-        } else {
-          attachments.returnToForm();
-        }
+        hardwareBackRef.current();
         return true;
       });
       return () => subscription.remove();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [attachments.isFullScreen, attachments.returnToForm]),
+    }, []),
   );
 
   const handleSubmit = () => {
@@ -617,23 +658,40 @@ function TransactionRegisterScreen() {
             {amount > 0 && transactionKind !== 'income' && (
               <Text style={[layoutStyles.amountText, editStyles.amountSign]}>-</Text>
             )}
-            <View style={editStyles.amountFieldWrapper}>
-              <TextField
-                ref={amountInputRef}
-                value={amount > 0 ? amount.toLocaleString() : ''}
-                onChangeText={handleAmountChange}
-                onBlur={() => setAmountError(undefined)}
-                placeholder={TRANSACTION_REGISTER_AMOUNT_PLACEHOLDER}
-                keyboardType="number-pad"
-                suffix="원"
-                inputStyle={layoutStyles.amountText}
-                error={amountError}
-                plain
-              />
-            </View>
-            <Pressable onPress={() => amountInputRef.current?.focus()} hitSlop={8}>
-              <Image source={EDIT_ICON} style={editStyles.amountEditIcon} />
-            </Pressable>
+            {isEditingAmount || amount === 0 || amountError != null ? (
+              <View style={editStyles.amountFieldWrapper}>
+                <TextField
+                  ref={amountInputRef}
+                  value={amount > 0 ? amount.toLocaleString() : ''}
+                  onChangeText={handleAmountChange}
+                  onBlur={() => {
+                    setAmountError(undefined);
+                    setIsEditingAmount(false);
+                  }}
+                  placeholder={TRANSACTION_REGISTER_AMOUNT_PLACEHOLDER}
+                  keyboardType="number-pad"
+                  suffix="원"
+                  inputStyle={layoutStyles.amountText}
+                  placeholderColor={FOREGROUND_NEUTRAL_SUBTLE}
+                  error={amountError}
+                  autoFocus={isEditingAmount}
+                  plain
+                />
+              </View>
+            ) : (
+              <Pressable
+                style={editStyles.amountDisplay}
+                onPress={() => setIsEditingAmount(true)}
+              >
+                <Text
+                  style={[layoutStyles.amountText, editStyles.amountDisplayText]}
+                  numberOfLines={1}
+                >
+                  {amount.toLocaleString()}원
+                </Text>
+                <Image source={EDIT_ICON} style={editStyles.amountEditIcon} />
+              </Pressable>
+            )}
           </View>
 
           <DetailFieldRow
@@ -692,22 +750,41 @@ function TransactionRegisterScreen() {
                 disabled={attachments.items.length >= attachments.maxCount}
               />
               {attachments.items.map(item => (
-                <Thumbnail
+                <Pressable
                   key={item.key}
-                  size={ATTACHMENT_SIZE}
-                  imageUri={item.previewUri || undefined}
-                  imageUrl={item.previewUri ? undefined : item.sourceUrl}
-                  uploading={item.uploading}
-                  onRemove={() => attachments.requestRemove(item.key)}
-                />
+                  disabled={!item.sourceUrl}
+                  onPress={() =>
+                    item.sourceUrl &&
+                    navigation.navigate('TransactionReceiptDetail', { fileUrl: item.sourceUrl })
+                  }
+                >
+                  <Thumbnail
+                    size={ATTACHMENT_SIZE}
+                    imageUri={item.previewUri || undefined}
+                    imageUrl={item.previewUri ? undefined : item.sourceUrl}
+                    uploading={item.uploading}
+                    onRemove={() => attachments.requestRemove(item.key)}
+                  />
+                </Pressable>
               ))}
             </View>
-            {scannedReceiptItems.length > 0 && (
-              <View style={layoutStyles.section}>
-                <Text style={layoutStyles.receiptSectionLabel}>
-                  {TRANSACTION_RECEIPT_DETAIL_LABEL}
-                </Text>
-                <Receipt items={scannedReceiptItems} total={amount} />
+            {scannedReceipt && scannedReceipt.items.length > 0 && (
+              <View style={layoutStyles.receiptDetailSection}>
+                <Pressable
+                  style={layoutStyles.receiptDetailLabelRow}
+                  onPress={() => setReceiptDetailExpanded(expanded => !expanded)}
+                >
+                  <Text style={layoutStyles.receiptDetailLabel}>
+                    {TRANSACTION_RECEIPT_DETAIL_LABEL}
+                  </Text>
+                  <Image
+                    source={receiptDetailExpanded ? CHEVRON_UP_ICON : CHEVRON_DOWN_ICON}
+                    style={layoutStyles.receiptDetailChevron}
+                  />
+                </Pressable>
+                {receiptDetailExpanded && (
+                  <Receipt items={scannedReceipt.items} total={scannedReceipt.total} />
+                )}
               </View>
             )}
           </View>
@@ -725,18 +802,24 @@ function TransactionRegisterScreen() {
             />
           </View>
 
-          <TextField
-            ref={amountInputRef}
-            value={amount > 0 ? amount.toLocaleString() : ''}
-            onChangeText={handleAmountChange}
-            onBlur={() => setAmountError(undefined)}
-            placeholder={TRANSACTION_REGISTER_AMOUNT_PLACEHOLDER}
-            keyboardType="number-pad"
-            suffix="원"
-            inputStyle={styles.amountValue}
-            error={amountError}
-            plain
-          />
+          <View style={styles.amountBlock}>
+            <View style={styles.amountField}>
+              <TextField
+                ref={amountInputRef}
+                value={amount > 0 ? amount.toLocaleString() : ''}
+                onChangeText={handleAmountChange}
+                onBlur={() => setAmountError(undefined)}
+                placeholder={TRANSACTION_REGISTER_AMOUNT_PLACEHOLDER}
+                keyboardType="number-pad"
+                suffix="원"
+                inputStyle={styles.amountValue}
+                placeholderColor={FOREGROUND_NEUTRAL_SUBTLE}
+                plain
+              />
+            </View>
+            {/* 디자인은 오류 문구가 금액 글자 6 아래라, TextField 의 error 대신 여기서 그린다. */}
+            {amountError && <Text style={styles.amountError}>{amountError}</Text>}
+          </View>
 
           <SelectionListItem
             type="picker"
@@ -745,7 +828,7 @@ function TransactionRegisterScreen() {
                 ? TRANSACTION_DATE_LABEL_INCOME
                 : TRANSACTION_DATE_LABEL_EXPENSE
             }
-            value={date}
+            value={formatFullDate(toIsoDate(date))}
             onPress={() => setActiveSheet('date')}
           />
           <SelectionListItem
@@ -781,10 +864,10 @@ function TransactionRegisterScreen() {
             onPress={() => setActiveSheet('memo')}
           />
           <View style={layoutStyles.dividerWrapper}>
-            <Divider variant="inset" />
+            <Divider />
           </View>
 
-          <View style={styles.section}>
+          <View style={layoutStyles.section}>
             <View style={layoutStyles.sectionLabelRow}>
               <Text style={layoutStyles.receiptSectionLabel}>
                 {TRANSACTION_REGISTER_RECEIPT_LABEL}
@@ -802,22 +885,32 @@ function TransactionRegisterScreen() {
                 disabled={attachments.items.length >= attachments.maxCount}
               />
               {attachments.items.map(item => (
-                <Thumbnail
+                <Pressable
                   key={item.key}
-                  size={ATTACHMENT_SIZE}
-                  imageUri={item.previewUri || undefined}
-                  imageUrl={item.previewUri ? undefined : item.sourceUrl}
-                  uploading={item.uploading}
-                  onRemove={() => attachments.requestRemove(item.key)}
-                />
+                  disabled={!item.sourceUrl}
+                  onPress={() =>
+                    item.sourceUrl &&
+                    navigation.navigate('TransactionReceiptDetail', { fileUrl: item.sourceUrl })
+                  }
+                >
+                  <Thumbnail
+                    size={ATTACHMENT_SIZE}
+                    imageUri={item.previewUri || undefined}
+                    imageUrl={item.previewUri ? undefined : item.sourceUrl}
+                    uploading={item.uploading}
+                    onRemove={() => attachments.requestRemove(item.key)}
+                  />
+                </Pressable>
               ))}
             </View>
-            {scannedReceiptItems.length > 0 && (
-              <View style={styles.section}>
-                <Text style={layoutStyles.receiptSectionLabel}>
-                  {TRANSACTION_RECEIPT_DETAIL_LABEL}
-                </Text>
-                <Receipt items={scannedReceiptItems} total={amount} />
+            {scannedReceipt && scannedReceipt.items.length > 0 && (
+              <View style={layoutStyles.receiptDetailSection}>
+                <View style={layoutStyles.receiptDetailLabelRow}>
+                  <Text style={layoutStyles.receiptDetailLabel}>
+                    {TRANSACTION_RECEIPT_DETAIL_LABEL}
+                  </Text>
+                </View>
+                <Receipt items={scannedReceipt.items} total={scannedReceipt.total} />
               </View>
             )}
           </View>
@@ -871,6 +964,7 @@ function TransactionRegisterScreen() {
         selectedKey={managerUserId || undefined}
         onClose={() => setActiveSheet('none')}
         onSelect={handleSelectManager}
+        emptyGuide={null}
         confirmLabel={mode === 'editReal' ? TEXT_INPUT_SHEET_EDIT_LABEL : undefined}
       />
       <TransactionSingleSelectSheet
@@ -917,7 +1011,7 @@ function TransactionRegisterScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    paddingTop: 8,
+    paddingTop: 16,
     paddingHorizontal: 20,
     paddingBottom: 40,
   },
@@ -936,15 +1030,24 @@ const styles = StyleSheet.create({
   },
   amountValue: {
     ...TYPOGRAPHY.h1,
+    color: FOREGROUND_PRIMARY,
+  },
+  amountBlock: {
+    marginBottom: 24,
+  },
+  amountField: {
+    marginBottom: -32, // TextField 의 아래 패딩 12 + 바깥 여백 20 을 상쇄
+  },
+  amountError: {
+    ...TYPOGRAPHY.caption,
+    marginTop: 6,
+    color: FEEDBACK_NEGATIVE_BOLD,
   },
   ledgerLockedHint: {
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
     marginTop: -8,
     marginBottom: 8,
-  },
-  section: {
-    marginTop: 24,
   },
   sectionLabel: {
     ...TYPOGRAPHY.subtitle3,
@@ -965,8 +1068,8 @@ const editStyles = StyleSheet.create({
   amountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 8,
+    marginTop: -8, // 입력줄 안쪽 패딩 12 를 빼고 금액 글자가 앱바 아래 20 에 오게
+    marginBottom: -4,
   },
   amountFieldWrapper: {
     flex: 1,
@@ -974,11 +1077,21 @@ const editStyles = StyleSheet.create({
   amountSign: {
     marginBottom: 20, // TextField 자체 컨테이너의 marginBottom(20)과 기준선을 맞춤
   },
+  amountDisplay: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 1,
+    paddingVertical: 12, // TextField 입력줄 높이와 맞춰 편집 전환 때 안 움직이게 함
+    marginBottom: 20,
+  },
+  amountDisplayText: {
+    flexShrink: 1,
+  },
   amountEditIcon: {
     width: 24,
     height: 24,
     tintColor: FOREGROUND_NEUTRAL_SUBTLE,
-    marginBottom: 20,
   },
 });
 

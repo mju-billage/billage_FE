@@ -7,7 +7,7 @@ import {
   SCAN_FAILED_SUBTITLE,
   SCAN_FAILED_TITLE,
 } from '../../constants/transactionScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_NEUTRAL_SUBTLE, FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const RECEIPT_GRAPHIC = require('../../assets/images/receipt-graphic.png');
@@ -51,9 +51,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
+    paddingTop: 8,
   },
   title: {
     ...TYPOGRAPHY.h2,
+    color: FOREGROUND_PRIMARY,
     textAlign: 'center',
   },
   subtitle: {
@@ -63,9 +65,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   graphic: {
-    width: 160,
-    height: 160,
-    marginTop: 32,
+    width: 178,
+    height: 172,
+    marginTop: 48,
+    marginLeft: 15, // 그림 안의 영수증이 왼쪽으로 치우쳐 있어 가운데에 맞춤
   },
   footer: {
     paddingHorizontal: 20,

@@ -11,6 +11,7 @@ import {
   BUDGET_SHEET_TITLE,
 } from '../../../constants/folderScreenText';
 import { LEDGER_BUDGET_MAX } from '../../../constants/ledgerScreenText';
+import { FOREGROUND_PRIMARY } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
 const LEDGER_BUDGET_MAX_DIGITS = String(LEDGER_BUDGET_MAX).length;
@@ -19,6 +20,8 @@ type LedgerBudgetSheetProps = {
   visible: boolean;
   ledgerName: string;
   value: string;
+  /** 시트를 열 때의 값 — 바뀌기 전에는 저장할 수 없다. */
+  initialValue: string;
   error?: string;
   isSaving?: boolean;
   onChangeValue: (value: string, error: string | undefined) => void;
@@ -30,6 +33,7 @@ function LedgerBudgetSheet({
   visible,
   ledgerName,
   value,
+  initialValue,
   error,
   isSaving = false,
   onChangeValue,
@@ -70,7 +74,7 @@ function LedgerBudgetSheet({
         <View style={styles.saveButton}>
           <Button
             label={BUDGET_SAVE_LABEL}
-            disabled={!value.trim() || isSaving}
+            disabled={!value.trim() || value === initialValue || isSaving}
             onPress={onSave}
             fullWidth
           />
@@ -82,8 +86,9 @@ function LedgerBudgetSheet({
 
 const styles = StyleSheet.create({
   title: {
-    ...TYPOGRAPHY.subtitle1,
-    marginBottom: 16,
+    ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 12,
   },
   buttonRow: {
     flexDirection: 'row',

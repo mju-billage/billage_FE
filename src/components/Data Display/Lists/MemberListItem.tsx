@@ -4,6 +4,7 @@ import { formatWon } from '../../../utils/currency';
 import {
   FILL_NEUTRAL_NORMAL,
   FOREGROUND_DISABLED,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -38,11 +39,13 @@ function MemberListItem({
     >
       <View style={styles.leftGroup}>
         {showCheckbox && (
-          <CheckBox
-            checked={selected}
-            onToggle={onPress ?? (() => {})}
-            disabled={disabled}
-          />
+          <View style={styles.checkBoxSlot}>
+            <CheckBox
+              checked={selected}
+              onToggle={onPress ?? (() => {})}
+              disabled={disabled}
+            />
+          </View>
         )}
         <Text style={[styles.name, disabled && styles.nameDisabled]}>
           {name}
@@ -60,7 +63,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
+    minHeight: 56,
     borderRadius: 8,
   },
   rowPressed: {
@@ -74,14 +77,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  checkBoxSlot: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   name: {
     ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_PRIMARY,
   },
   nameDisabled: {
     color: FOREGROUND_DISABLED,
   },
   amount: {
     ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_PRIMARY,
   },
 });
 

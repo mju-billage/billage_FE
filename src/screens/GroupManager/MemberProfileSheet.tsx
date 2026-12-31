@@ -49,7 +49,11 @@ import {
   SNACKBAR_ROLE_CHANGED_PREFIX,
   SNACKBAR_ROLE_CHANGED_SUFFIX,
 } from '../../constants/groupManagerScreenText';
-import { FOREGROUND_NEUTRAL_NORMAL, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type ConfirmKind = 'none' | 'promote' | 'demote' | 'leave' | 'leave-blocked' | 'kick';
@@ -87,6 +91,7 @@ function MemberProfileSheet({
   }
 
   const viewerIsOwner = getActiveGroup()?.myRole === 'OWNER';
+  const email = member.email || (member.isMe ? getCurrentUser()?.email : null);
 
   const closeAll = () => {
     setConfirmKind('none');
@@ -177,20 +182,22 @@ function MemberProfileSheet({
 
         <View style={styles.profileRow}>
           {member.profileImageUrl ? (
-            <Avatar type="image" imageUri={member.profileImageUrl} />
+            <Avatar type="image" imageUri={member.profileImageUrl} size="lg" />
           ) : (
-            <Avatar type="initial" initial={member.name.slice(0, 1)} />
+            <Avatar type="icon" style="neutral" size="lg" />
           )}
           <View style={styles.profileTextColumn}>
             <View style={styles.nameRow}>
               <Text style={styles.name}>{member.name}</Text>
               {member.role === 'OWNER' && (
-                <Chip label={ALL_GROUPS_ROLE_TREASURER} removable={false} />
+                <Chip label={ALL_GROUPS_ROLE_TREASURER} removable={false} variant="badge" />
               )}
             </View>
-            {member.isMe && getCurrentUser()?.email && (
-              <Text style={styles.email}>{getCurrentUser()?.email}</Text>
-            )}
+            {email ? (
+              <Text style={styles.email} numberOfLines={1}>
+                {email}
+              </Text>
+            ) : null}
           </View>
         </View>
 
@@ -202,6 +209,7 @@ function MemberProfileSheet({
             <Menu
               showIcon={false}
               itemStyle={styles.menuItem}
+              labelStyle={styles.menuLabel}
               sections={[
                 [
                   member.role === 'OWNER'
@@ -230,6 +238,7 @@ function MemberProfileSheet({
             <Menu
               showIcon={false}
               itemStyle={styles.menuItem}
+              labelStyle={styles.menuLabel}
               sections={[
                 [
                   {
@@ -297,16 +306,19 @@ function MemberProfileSheet({
 const styles = StyleSheet.create({
   sheetTitle: {
     ...TYPOGRAPHY.h3,
-    color: FOREGROUND_NEUTRAL_NORMAL,
-    marginBottom: 16,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 24,
   },
+  // 디자인은 아바타가 시트 왼쪽 16(제목·메뉴는 20), 이름은 72
   profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
+    marginHorizontal: -4,
   },
   profileTextColumn: {
-    gap: 4,
+    flexShrink: 1,
+    gap: 6,
   },
   nameRow: {
     flexDirection: 'row',
@@ -315,6 +327,7 @@ const styles = StyleSheet.create({
   },
   name: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   email: {
     ...TYPOGRAPHY.body3,
@@ -324,16 +337,18 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   sectionTitle: {
-    ...TYPOGRAPHY.body3,
-    fontWeight: 'bold',
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginBottom: 4,
+    ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   // BottomSheet 가 이미 좌우 20 패딩을 주므로, Menu 항목 자체의 20 패딩과 겹치지
   // 않게 마진으로 상쇄한다 — 실제 여백은 BottomSheet 쪽 20만 남는다.
   menuItem: {
     marginHorizontal: -20,
     paddingVertical: 12,
+  },
+  menuLabel: {
+    ...TYPOGRAPHY.body1,
+    color: FOREGROUND_PRIMARY,
   },
 });
 

@@ -35,7 +35,11 @@ import {
   REPORT_LEDGER_SELECT_SEARCH_PLACEHOLDER,
   REPORT_LEDGER_SELECT_TITLE,
 } from '../../constants/reportScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const SEARCH_DEBOUNCE_MS = 300;
@@ -262,8 +266,9 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   countText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+    marginVertical: 2,
   },
   listContent: {
     paddingBottom: 24,

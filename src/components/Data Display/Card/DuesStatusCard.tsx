@@ -98,7 +98,7 @@ function DuesStatusCard({
                 <Image source={MEMBER_ICON} style={styles.icon} />
                 <Text style={styles.summaryDenominator}>
                   <Text style={styles.summaryHighlight}>{paidMemberCount}</Text> /{' '}
-                  {totalMemberCount}명
+                  {totalMemberCount} 명
                 </Text>
               </View>
               <View style={styles.summaryItem}>
@@ -107,7 +107,7 @@ function DuesStatusCard({
                   <Text style={styles.summaryHighlight}>
                     {formatWon(paidAmount)}
                   </Text>{' '}
-                  / {formatWon(totalAmount)}원
+                  / {formatWon(totalAmount)} 원
                 </Text>
               </View>
             </View>
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   icon: {
     width: 24,
     height: 24,
-    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
   summaryDenominator: {
     ...TYPOGRAPHY.subtitle2,
@@ -193,7 +193,6 @@ const styles = StyleSheet.create({
     color: FOREGROUND_SECONDARY,
   },
   periodColumn: {
-    gap: 4,
     marginBottom: 16,
   },
   twoColumnRow: {
@@ -202,7 +201,7 @@ const styles = StyleSheet.create({
   },
   twoColumn: {
     flex: 1,
-    gap: 4,
+    gap: 2,
   },
   columnDividerWrapper: {
     marginHorizontal: 16,

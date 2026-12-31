@@ -36,6 +36,8 @@ type MenuProps = {
   /** 아이콘/텍스트 색상·크기를 덮어쓴다(옵트인) — 기본은 neutral-normal 텍스트 + 18px 아이콘. */
   iconStyle?: StyleProp<ImageStyle>;
   labelStyle?: StyleProp<TextStyle>;
+  /** 선택된 항목의 글자에만 마지막에 덧씌운다 — 기본 선택 스타일(굵게)을 바꿔야 하는 경우용(옵트인). */
+  selectedLabelStyle?: StyleProp<TextStyle>;
 };
 
 function Menu({
@@ -46,6 +48,7 @@ function Menu({
   itemStyle,
   iconStyle,
   labelStyle,
+  selectedLabelStyle,
 }: MenuProps) {
   return (
     <View >
@@ -79,6 +82,7 @@ function Menu({
                     styles.label,
                     labelStyle,
                     selected && styles.labelSelected,
+                    selected && selectedLabelStyle,
                     item.destructive && styles.labelDestructive,
                   ]}
                 >
@@ -110,7 +114,7 @@ const styles = StyleSheet.create({
     backgroundColor: FILL_NEUTRAL_NORMAL,
   },
   dividerWrapper: {
-    marginHorizontal: 16,
+    marginHorizontal: 20,
     marginVertical: 8,
   },
   icon: {

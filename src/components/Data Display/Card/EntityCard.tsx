@@ -1,12 +1,12 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Avatar from '../Avatar/Avatar';
-import Badge from '../Badge/Badge';
+import GraphicIcon from '../Graphic Icon/GraphicIcon';
 import Chip from '../Chips/Chip';
 import CardBase from './CardBase';
 import {
-  FILL_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -39,13 +39,10 @@ function EntityCard(props: EntityCardProps) {
   if (props.type === 'newGroup') {
     return (
       <CardBase
-        variant="dashed"
         onPress={props.onPress}
         style={styles.newGroupCard}
       >
-        <View style={styles.plusAvatar}>
-          <Image source={PLUS_ICON} style={styles.plusIcon} />
-        </View>
+        <GraphicIcon icon={PLUS_ICON} variant="secondary" />
         <Text style={styles.newGroupLabel}>새로운 모임 추가하기</Text>
       </CardBase>
     );
@@ -63,7 +60,7 @@ function EntityCard(props: EntityCardProps) {
         </View>
         {props.label && (
           <View>
-            <Badge label={props.label} status="neutral" />
+            <Chip label={props.label} removable={false} />
           </View>
         )}
       </CardBase>
@@ -98,20 +95,8 @@ const styles = StyleSheet.create({
   newGroupCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-  },
-  plusAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: FILL_NEUTRAL_NORMAL,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  plusIcon: {
-    width: 16,
-    height: 16,
-    tintColor: FOREGROUND_NEUTRAL_NORMAL,
+    gap: 8,
+    minHeight: 70,
   },
   newGroupLabel: {
     ...TYPOGRAPHY.subtitle3,
@@ -129,10 +114,11 @@ const styles = StyleSheet.create({
   },
   groupName: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   memberCount: {
     ...TYPOGRAPHY.body3,
-    marginTop: 6,
+    marginTop: 2,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   profileRow: {

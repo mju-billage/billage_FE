@@ -68,6 +68,7 @@ import {
 import {
   BACKGROUND_SECONDARY,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
 } from '../../constants/colors';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -205,15 +206,24 @@ function DuesDetailScreen() {
           selectedMemberIds,
           nextStatus,
         );
+        const updatedDetail = await duesService.getDuesDetail(duesId).catch(() => null);
+        setDetail(
+          current =>
+            updatedDetail ??
+            (current && {
+              ...current,
+              paidCount: result.paidCount,
+              unpaidCount: result.unpaidCount,
+            }),
+        );
+        setTab(nextTab);
+        const membersReload = loadMembers(nextTab);
         showSnackbar(
           nextStatus === 'PAID'
             ? `${result.changedCount}${SNACKBAR_DUES_PAYMENT_CONFIRMED_SUFFIX}`
             : `${result.changedCount}${SNACKBAR_DUES_PAYMENT_CANCELLED_SUFFIX}`,
         );
-        const updatedDetail = await duesService.getDuesDetail(duesId);
-        setDetail(updatedDetail);
-        setTab(nextTab);
-        await loadMembers(nextTab);
+        await membersReload;
         return true;
       } catch (error) {
         showSnackbar(toErrorMessage(error));
@@ -432,6 +442,8 @@ function DuesDetailScreen() {
             <TextButton
               label={DUES_REQUEST_ENTRY_LABEL}
               hierarchy="secondary"
+              disabled={isScheduled || isClosed}
+              style={styles.requestButton}
               onPress={() => navigation.navigate('DuesRequest')}
             />
           )}
@@ -454,14 +466,14 @@ function DuesDetailScreen() {
               />
             </View>
           ) : members.length === 0 ? (
-            tab === 'paid' ? (
+            tab === 'paid' && !isScheduled ? (
               <View style={styles.emptyState}>
                 <Text style={styles.emptyTitle}>{DUES_MEMBER_PAID_EMPTY_TITLE}</Text>
                 <Text style={styles.emptySubtitle}>{DUES_MEMBER_PAID_EMPTY_SUBTITLE}</Text>
               </View>
             ) : null
           ) : (
-            <View style={styles.memberList}>
+            <View>
               {members.map(member => (
                 <MemberListItem
                   key={member.memberId}
@@ -564,15 +576,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 28,
     marginTop: 8,
     marginBottom: 4,
   },
+  requestButton: {
+    marginRight: -8,
+  },
   dividerWrapper: {
-    marginVertical: 4,
+    marginTop: 4,
+    marginHorizontal: -20,
   },
   memberCountText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+    marginVertical: 2,
   },
   emptyState: {
     alignItems: 'center',
@@ -588,9 +606,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     textAlign: 'center',
   },
-  memberList: {
-    marginTop: 4,
-  },
+
   ctaWrapper: {
     paddingBottom: 16,
     paddingTop: 8,

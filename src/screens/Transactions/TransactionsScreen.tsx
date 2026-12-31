@@ -392,7 +392,7 @@ function TransactionsScreen() {
           )}
 
           {loadState === 'ready' && entries.length === 0 && (
-            <View style={[styles.emptyState, { paddingTop: listTopInset + 60 }]}>
+            <View style={[styles.emptyState, { paddingTop: listTopInset + 56 }]}>
               <Text style={styles.emptyText}>{TRANSACTIONS_EMPTY}</Text>
             </View>
           )}
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   summarySection: {
-    paddingTop: 12,
+    paddingTop: 16,
     paddingBottom: 16,
     paddingHorizontal: 20,
     backgroundColor: BACKGROUND_PRIMARY,
@@ -586,8 +586,8 @@ const styles = StyleSheet.create({
   sectionHeader: {
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_NORMAL,
-    marginTop: 12,
-    marginBottom: 6,
+    marginTop: 16,
+    marginBottom: 10,
   },
   stateContainer: {
     flex: 1,

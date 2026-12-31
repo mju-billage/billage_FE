@@ -10,7 +10,7 @@ import ScreenContainer from '../../components/Layout/ScreenContainer';
 import JoinGroupSheet from '../GroupManager/JoinGroupSheet';
 import * as authService from '../../services/authService';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_NEUTRAL_SUBTLE, FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   SIGNUP_COMPLETE_TITLE,
@@ -72,7 +72,7 @@ function SignupCompleteScreen() {
   };
 
   return (
-    <ScreenContainer background="secondary" edges={['bottom']} style={styles.container}>
+    <ScreenContainer background="secondary" edges={['top', 'bottom']} style={styles.container}>
       <View style={styles.backRow}>
         <BackButton onPress={handleLogout} />
       </View>
@@ -113,14 +113,15 @@ function SignupCompleteScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 60,
+    paddingTop: 16,
     paddingHorizontal: 20,
   },
   backRow: {
-    marginBottom: 32,
+    marginBottom: 48,
   },
   title: {
     ...TYPOGRAPHY.h1,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 8,
   },
   subtitle: {
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   buttonGap: {
-    height: 12,
+    height: 8,
   },
 });
 

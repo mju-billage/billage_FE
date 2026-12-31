@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
@@ -7,7 +7,8 @@ import ScreenContainer from '../../components/Layout/ScreenContainer';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import TextField from '../../components/Input/Text Field/TextField';
-import OutlinePill from '../../components/Input/Filter/OutlinePill';
+import FilterPill from '../../components/Input/Filter/FilterPill';
+import DateRangeField from '../../components/Input/Date Field/DateRangeField';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import DuesDateRangeSheet from '../Dues/DuesDateRangeSheet';
 import { getActiveGroup } from '../../types/group';
@@ -19,6 +20,7 @@ import {
   API_ERROR_DEFAULT_MESSAGE,
   API_NETWORK_ERROR_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -34,7 +36,6 @@ import {
   REPORT_LEAVE_DESCRIPTION,
   REPORT_LEAVE_TITLE,
   REPORT_PERIOD_FIELD_LABEL,
-  REPORT_PERIOD_PLACEHOLDER,
   REPORT_SUBMIT_LABEL,
   REPORT_TITLE_FIELD_LABEL,
   REPORT_TITLE_MAX_LENGTH,
@@ -42,15 +43,8 @@ import {
   REPORT_TYPE_FIELD_LABEL,
   SNACKBAR_REPORT_CREATED,
 } from '../../constants/reportScreenText';
-import {
-  BORDER_NEUTRAL_NORMAL,
-  FEEDBACK_NEGATIVE_BOLD,
-  FOREGROUND_DISABLED,
-  FOREGROUND_PRIMARY,
-} from '../../constants/colors';
+import { FEEDBACK_NEGATIVE_BOLD, FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
-
-const CALENDAR_ICON = require('../../assets/icons/system/Calendar.png');
 
 type ReportCreateByPeriodNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -145,7 +139,10 @@ function ReportCreateByPeriodScreen() {
         if (error instanceof ApiError) {
           const titleFieldError = error.fieldErrors.find(fe => fe.field === 'title');
           if (titleFieldError) {
-            setTitleError(titleFieldError.reason);
+            setTitleError(
+              getKoreanReason(titleFieldError.reason) ??
+                getApiErrorMessage(error.code, error.message),
+            );
           } else {
             setFormError(getApiErrorMessage(error.code, error.message));
           }
@@ -177,33 +174,31 @@ function ReportCreateByPeriodScreen() {
 
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{REPORT_PERIOD_FIELD_LABEL}</Text>
-          <Pressable style={styles.periodBox} onPress={() => setPeriodSheetVisible(true)}>
-            <Text
-              style={startDate && endDate ? styles.periodValue : styles.periodPlaceholder}
-            >
-              {startDate && endDate
-                ? `${toShortDate(startDate)} ~ ${toShortDate(endDate)}`
-                : REPORT_PERIOD_PLACEHOLDER}
-            </Text>
-            <Image source={CALENDAR_ICON} style={styles.periodIcon} />
-          </Pressable>
+          <DateRangeField
+            startDate={startDate ? toShortDate(startDate) : undefined}
+            endDate={endDate ? toShortDate(endDate) : undefined}
+            onPress={() => setPeriodSheetVisible(true)}
+          />
         </View>
 
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{REPORT_TYPE_FIELD_LABEL}</Text>
           <View style={styles.pillRow}>
-            <OutlinePill
+            <FilterPill
               label={FILTER_TYPE_ALL}
+              style={styles.pillFill}
               active={entryType === undefined}
               onPress={() => setEntryType(undefined)}
             />
-            <OutlinePill
+            <FilterPill
               label={FILTER_TYPE_INCOME}
+              style={styles.pillFill}
               active={entryType === 'INCOME'}
               onPress={() => setEntryType('INCOME')}
             />
-            <OutlinePill
+            <FilterPill
               label={FILTER_TYPE_EXPENSE}
+              style={styles.pillFill}
               active={entryType === 'EXPENSE'}
               onPress={() => setEntryType('EXPENSE')}
             />
@@ -256,46 +251,28 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 20,
     paddingTop: 16,
-    gap: 4,
+    gap: 8,
   },
   fieldGroup: {
-    gap: 8,
-    marginTop: 16,
+    gap: 12,
+    marginBottom: 20,
   },
   fieldLabel: {
-    ...TYPOGRAPHY.subtitle3,
-  },
-  periodBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: BORDER_NEUTRAL_NORMAL,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  periodPlaceholder: {
-    ...TYPOGRAPHY.body1,
-    color: FOREGROUND_DISABLED,
-  },
-  periodValue: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.subtitle2,
     color: FOREGROUND_PRIMARY,
-  },
-  periodIcon: {
-    width: 20,
-    height: 20,
-    tintColor: FOREGROUND_DISABLED,
   },
   pillRow: {
     flexDirection: 'row',
     gap: 8,
   },
+  pillFill: {
+    flex: 1,
+    height: 44,
+    paddingVertical: 0,
+  },
   formError: {
     ...TYPOGRAPHY.body3,
     color: FEEDBACK_NEGATIVE_BOLD,
-    marginTop: 8,
   },
   footer: {
     paddingHorizontal: 20,

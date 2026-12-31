@@ -126,6 +126,7 @@ function PasswordChangeScreen() {
 
       <ScrollView
         style={styles.body}
+        contentContainerStyle={styles.fields}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -197,7 +198,11 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 24,
+    paddingTop: 16,
+  },
+  // TextField 자체 아래 여백 20 + 4 = 입력칸 사이 24
+  fields: {
+    gap: 4,
   },
   footer: {
     paddingHorizontal: 20,

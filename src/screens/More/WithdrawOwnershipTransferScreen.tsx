@@ -40,6 +40,7 @@ import {
 import {
   FOREGROUND_DISABLED,
   FOREGROUND_SECONDARY,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -207,6 +208,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     ...TYPOGRAPHY.subtitle2,
+    color: FOREGROUND_PRIMARY,
   },
   description: {
     ...TYPOGRAPHY.body2,
@@ -219,6 +221,7 @@ const styles = StyleSheet.create({
   },
   groupName: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 8,
   },
   memberRow: {
@@ -229,6 +232,7 @@ const styles = StyleSheet.create({
   },
   memberName: {
     ...TYPOGRAPHY.body1,
+    color: FOREGROUND_PRIMARY,
     flex: 1,
   },
   checkIcon: {

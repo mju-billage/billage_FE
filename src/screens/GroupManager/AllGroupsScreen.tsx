@@ -174,9 +174,9 @@ function AllGroupsScreen() {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 16,
     paddingBottom: 24,
-    gap: 12,
+    gap: 16,
   },
   stateContainer: {
     flex: 1,

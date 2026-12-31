@@ -9,6 +9,7 @@ import {
   DATE_SHEET_CONFIRM_LABEL,
 } from '../../constants/transactionScreenText';
 import { TYPOGRAPHY } from '../../constants/typography';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 
 type TransactionDateSheetProps = {
   visible: boolean;
@@ -90,12 +91,13 @@ function TransactionDateSheet({
 const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 16,
   },
   footerRow: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 24,
+    marginTop: 36,
   },
   cancelButton: {
     width: 75,

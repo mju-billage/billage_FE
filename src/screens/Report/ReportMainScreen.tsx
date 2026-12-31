@@ -28,7 +28,6 @@ import {
   toUserErrorMessage,
 } from '../../constants/apiErrorMessages';
 import {
-  REPORT_DETAIL_CREATED_AT_LABEL,
   REPORT_MAIN_COUNT_SUFFIX,
   REPORT_MAIN_EMPTY_BY_LEDGER,
   REPORT_MAIN_EMPTY_BY_PERIOD,
@@ -43,6 +42,7 @@ import {
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
@@ -175,7 +175,9 @@ function ReportMainScreen() {
       />
 
       <View style={styles.body}>
-        <Tabs items={TABS} value={tab} onChange={setTab} showIcon={false} />
+        <View style={styles.tabsWrapper}>
+          <Tabs items={TABS} value={tab} onChange={setTab} showIcon={false} />
+        </View>
 
         {loadState === 'loading' && (
           <View style={styles.stateContainer}>
@@ -243,7 +245,7 @@ function ReportMainScreen() {
                         {truncateWithEllipsis(item.title)}
                       </Text>
                       <Text style={styles.cardSubtitle}>
-                        {REPORT_DETAIL_CREATED_AT_LABEL} {formatDateDot(item.createdAt)}
+                        {formatDateDot(item.createdAt)}
                       </Text>
                     </CardBase>
                   </Pressable>
@@ -274,8 +276,9 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 8,
+  },
+  tabsWrapper: {
+    marginHorizontal: -20,
   },
   stateContainer: {
     flex: 1,
@@ -290,7 +293,8 @@ const styles = StyleSheet.create({
   countText: {
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_NORMAL,
-    marginTop: 8,
+    marginTop: 12,
+    marginBottom: 12,
   },
   emptyState: {
     flex: 1,
@@ -309,7 +313,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   cardTitle: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   cardSubtitle: {
     ...TYPOGRAPHY.caption,

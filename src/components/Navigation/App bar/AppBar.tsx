@@ -67,6 +67,17 @@ function AppBar({
     </View>
   );
 
+  const selectionCountNode = (
+    <Text style={[styles.selectedCountText, !selectedCount && styles.selectedCountEmpty]}>
+      {selectedCount ? (
+        <>
+          <Text style={styles.selectedCountNumber}>{selectedCount}</Text>{' '}
+        </>
+      ) : null}
+      선택
+    </Text>
+  );
+
   return (
     <View style={styles.container}>
       <View style={styles.leftRow}>
@@ -95,14 +106,10 @@ function AppBar({
           showSelectionCount &&
           (onPressSelectionCount ? (
             <Pressable onPress={onPressSelectionCount} hitSlop={8}>
-              <Text style={styles.selectedCountText}>
-                {selectedCount ? `${selectedCount} 선택` : '선택'}
-              </Text>
+              {selectionCountNode}
             </Pressable>
           ) : (
-            <Text style={styles.selectedCountText}>
-              {selectedCount ? `${selectedCount} 선택` : '선택'}
-            </Text>
+            selectionCountNode
           ))
         ) : (
           rightIcons?.map((rightIcon, index) => (
@@ -111,6 +118,7 @@ function AppBar({
               onPress={rightIcon.onPress}
               hitSlop={8}
               accessibilityLabel={rightIcon.accessibilityLabel}
+              style={styles.rightButton}
             >
               <Image source={rightIcon.icon} style={styles.rightIcon} />
             </Pressable>
@@ -149,10 +157,12 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
     flexShrink: 1,
   },
   titleBold: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
     flexShrink: 1,
   },
   dropdownIcon: {
@@ -167,6 +177,7 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   detailSubtitle: {
     ...TYPOGRAPHY.body3,
@@ -177,6 +188,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
+  rightButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   rightIcon: {
     width: 24,
     height: 24,
@@ -184,6 +201,13 @@ const styles = StyleSheet.create({
   },
   selectedCountText: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
+  },
+  selectedCountEmpty: {
+    color: FOREGROUND_NEUTRAL_SUBTLE,
+  },
+  selectedCountNumber: {
+    ...TYPOGRAPHY.subtitle4,
     color: FOREGROUND_SECONDARY,
   },
 });

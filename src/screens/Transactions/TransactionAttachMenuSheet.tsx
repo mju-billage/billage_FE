@@ -7,6 +7,7 @@ import {
   ATTACH_MENU_PHOTO_LABEL,
   ATTACH_MENU_SCAN_LABEL,
 } from '../../constants/transactionScreenText';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 
 const SCAN_ICON = require('../../assets/icons/content/Ocr.png');
 const CAMERA_ICON = require('../../assets/icons/content/Camera.png');
@@ -37,6 +38,8 @@ function TransactionAttachMenuSheet({
         sections={[ATTACH_MENU_ITEMS]}
         onSelect={key => onSelect(key as AttachMenuKey)}
         itemStyle={styles.menuItem}
+        iconStyle={styles.menuIcon}
+        labelStyle={styles.menuLabel}
       />
     </BottomSheet>
   );
@@ -47,7 +50,16 @@ const styles = StyleSheet.create({
   // 않게 마진으로 상쇄한다 — 실제 여백은 BottomSheet 쪽 20만 남는다.
   menuItem: {
     marginHorizontal: -20,
-    paddingVertical: 14,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  menuIcon: {
+    width: 24,
+    height: 24,
+    tintColor: FOREGROUND_PRIMARY,
+  },
+  menuLabel: {
+    color: FOREGROUND_PRIMARY,
   },
 });
 

@@ -2,6 +2,7 @@ import { Image, ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'r
 import {
   FILL_NEUTRAL_NORMAL,
   FOREGROUND_DISABLED,
+  FOREGROUND_INACTIVE,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
@@ -41,7 +42,7 @@ function Tabs<T extends string>({
             ]}
             onPress={() => onChange(item.value)}
           >
-            <View style={[styles.tabContent, selected && styles.tabContentSelected]}>
+            <View style={styles.tabContent}>
               {showIcon && item.icon && (
                 <Image
                   source={item.icon}
@@ -52,6 +53,7 @@ function Tabs<T extends string>({
                 {item.label}
               </Text>
             </View>
+            {selected && <View style={styles.underline} />}
           </Pressable>
         );
       })}
@@ -82,9 +84,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 24,
   },
-  tabContentSelected: {
-    borderBottomWidth: 2,
-    borderBottomColor: FOREGROUND_SECONDARY,
+  underline: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 2,
+    backgroundColor: FOREGROUND_SECONDARY,
   },
   icon: {
     width: 16,
@@ -96,7 +102,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...TYPOGRAPHY.button,
-    color: FOREGROUND_DISABLED,
+    color: FOREGROUND_INACTIVE,
   },
   labelSelected: {
     color: FOREGROUND_SECONDARY,

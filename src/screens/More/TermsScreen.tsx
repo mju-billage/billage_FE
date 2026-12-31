@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
@@ -11,6 +11,7 @@ import {
   TERMS_LIST_SERVICE_LABEL,
   TERMS_LIST_TITLE,
 } from '../../constants/settingsScreenText';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type TermsNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Terms'>;
@@ -23,42 +24,44 @@ function TermsScreen() {
   };
 
   return (
-    <ScreenContainer background="primary" style={styles.container}>
+    <ScreenContainer background="primary">
       <AppBar type="sub" title={TERMS_LIST_TITLE} onBackPress={() => navigation.goBack()} />
-      <CardBase
-        style={styles.card}
-        onPress={() => navigateToTerm('SERVICE', TERMS_LIST_SERVICE_LABEL)}
-      >
-        <Text style={styles.cardLabel}>{TERMS_LIST_SERVICE_LABEL}</Text>
-      </CardBase>
-      <CardBase
-        style={styles.card}
-        onPress={() => navigateToTerm('PRIVACY', TERMS_LIST_PRIVACY_LABEL)}
-      >
-        <Text style={styles.cardLabel}>{TERMS_LIST_PRIVACY_LABEL}</Text>
-      </CardBase>
-      <CardBase
-        style={styles.card}
-        onPress={() => navigateToTerm('AUTO_RECORD', TERMS_LIST_AUTO_RECORD_LABEL)}
-      >
-        <Text style={styles.cardLabel}>{TERMS_LIST_AUTO_RECORD_LABEL}</Text>
-      </CardBase>
+      <View style={styles.content}>
+        <CardBase
+          style={styles.card}
+          onPress={() => navigateToTerm('SERVICE', TERMS_LIST_SERVICE_LABEL)}
+        >
+          <Text style={styles.cardLabel}>{TERMS_LIST_SERVICE_LABEL}</Text>
+        </CardBase>
+        <CardBase
+          style={styles.card}
+          onPress={() => navigateToTerm('PRIVACY', TERMS_LIST_PRIVACY_LABEL)}
+        >
+          <Text style={styles.cardLabel}>{TERMS_LIST_PRIVACY_LABEL}</Text>
+        </CardBase>
+        <CardBase
+          style={styles.card}
+          onPress={() => navigateToTerm('AUTO_RECORD', TERMS_LIST_AUTO_RECORD_LABEL)}
+        >
+          <Text style={styles.cardLabel}>{TERMS_LIST_AUTO_RECORD_LABEL}</Text>
+        </CardBase>
+      </View>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  content: {
     paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 16,
     gap: 12,
   },
   card: {
-    paddingVertical: 20,
+    paddingVertical: 16,
   },
   cardLabel: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
 });
 

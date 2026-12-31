@@ -67,7 +67,7 @@ type EntryDetailResponse = {
   approvedBy: { userId: number; name: string } | null;
   approvedAt: string | null;
   receiptFiles: ReceiptFileResponse[];
-  ocr?: { items: OcrItemResponse[] } | null;
+  ocr?: { items: OcrItemResponse[]; totalAmount: number } | null;
   duesId: number | null;
   duesTitle: string | null;
   duesExists: boolean;
@@ -103,7 +103,7 @@ function toEntryOcr(response: EntryDetailResponse['ocr']): EntryOcr | null {
   if (!response) {
     return null;
   }
-  return { items: response.items };
+  return { items: response.items, totalAmount: response.totalAmount };
 }
 
 function toEntrySummary(response: EntryListItemResponse): EntrySummary {

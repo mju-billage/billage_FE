@@ -168,6 +168,13 @@ export function hasApiErrorMessage(code: string): boolean {
   return code in API_ERROR_MESSAGES;
 }
 
+const HANGUL_PATTERN = /[가-힣]/;
+
+// fieldErrors 의 reason 은 서버 검증 기본 문구면 영어로 온다. 한글이 있는 것만 화면에 보여준다.
+export function getKoreanReason(reason: unknown): string | undefined {
+  return typeof reason === 'string' && HANGUL_PATTERN.test(reason) ? reason : undefined;
+}
+
 const NETWORK_ERROR_PATTERN = /^Network request (failed|timed out)/;
 
 export function isNetworkError(error: unknown): boolean {
@@ -206,9 +213,11 @@ export function toUserErrorMessage(
       message?: unknown;
       fieldErrors?: { reason?: unknown }[];
     };
-    const firstReason = fieldErrors?.[0]?.reason;
-    if (typeof firstReason === 'string' && firstReason.length > 0) {
-      return firstReason;
+    const koreanReason = fieldErrors
+      ?.map(fieldError => getKoreanReason(fieldError.reason))
+      .find(reason => reason !== undefined);
+    if (koreanReason) {
+      return koreanReason;
     }
     if (typeof code === 'string' && hasApiErrorMessage(code)) {
       return getApiErrorMessage(

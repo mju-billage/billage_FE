@@ -18,6 +18,7 @@ import {
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_SECONDARY,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
@@ -73,6 +74,8 @@ function EmailVerificationScreen() {
   const verifiedRef = useRef(false);
 
   const showSnackbar = (message: string) => {
+    // 키보드가 화면을 줄이지 않아서, 열려 있으면 스낵바가 가려진다
+    Keyboard.dismiss();
     setSnackbarMessage(message);
   };
 
@@ -84,7 +87,14 @@ function EmailVerificationScreen() {
     return () => clearTimeout(timer);
   }, [secondsLeft]);
 
+  useEffect(() => {
+    if (secondsLeft === 0) {
+      setCodeError(undefined);
+    }
+  }, [secondsLeft]);
+
   const handleResend = async () => {
+    Keyboard.dismiss();
     if (sendingRef.current) {
       return;
     }
@@ -103,13 +113,6 @@ function EmailVerificationScreen() {
       sendingRef.current = false;
       setIsSending(false);
     }
-  };
-
-  const toConfirmErrorMessage = (error: unknown): string => {
-    if (error instanceof ApiError && error.fieldErrors.length > 0) {
-      return error.fieldErrors[0].reason;
-    }
-    return toUserErrorMessage(error, SIGNUP_GENERIC_ERROR);
   };
 
   const handleNext = async () => {
@@ -157,7 +160,7 @@ function EmailVerificationScreen() {
       if (error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED') {
         verifiedRef.current = false;
       }
-      setCodeError(toConfirmErrorMessage(error));
+      setCodeError(toUserErrorMessage(error, SIGNUP_GENERIC_ERROR));
     } finally {
       confirmingRef.current = false;
       setIsConfirming(false);
@@ -167,8 +170,9 @@ function EmailVerificationScreen() {
   return (
     <ScreenContainer
       background="secondary"
-      edges={['bottom']}
+      edges={['top', 'bottom']}
       style={styles.container}
+      avoidKeyboard={false}
       snackbar={
         <Snackbar
           visible={snackbarMessage != null}
@@ -195,20 +199,20 @@ function EmailVerificationScreen() {
             length={CODE_LENGTH}
             error={codeError}
           />
-          {codeError == null && (
-            secondsLeft > 0 ? (
-              <Text style={styles.timerText}>
-                {EMAIL_VERIFICATION_TIMER_LABEL}{' '}
-                <Text
-                  style={[
-                    styles.timerValue,
-                    secondsLeft <= 30 && styles.timerValueUrgent,
-                  ]}
-                >
-                  {formatCountdown(secondsLeft)}
-                </Text>
+          {secondsLeft > 0 ? (
+            <Text style={[styles.timerText, codeError ? styles.timerTextAfterError : undefined]}>
+              {EMAIL_VERIFICATION_TIMER_LABEL}{' '}
+              <Text
+                style={[
+                  styles.timerValue,
+                  secondsLeft <= 30 && styles.timerValueUrgent,
+                ]}
+              >
+                {formatCountdown(secondsLeft)}
               </Text>
-            ) : (
+            </Text>
+          ) : (
+            codeError == null && (
               <Text style={styles.expiredText}>
                 {EMAIL_VERIFICATION_EXPIRED_MESSAGE}
               </Text>
@@ -246,17 +250,18 @@ function EmailVerificationScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 60,
+    paddingTop: 16,
     paddingHorizontal: 20,
   },
   body: {
     flex: 1,
   },
   backRow: {
-    marginBottom: 32,
+    marginBottom: 48,
   },
   title: {
     ...TYPOGRAPHY.h1,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 8,
   },
   subtitle: {
@@ -270,7 +275,10 @@ const styles = StyleSheet.create({
   timerText: {
     marginTop: 8,
     ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+  },
+  timerTextAfterError: {
+    marginTop: 4,
   },
   timerValue: {
     color: FOREGROUND_SECONDARY,

@@ -7,6 +7,7 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import CardBase from '../../components/Data Display/Card/CardBase';
 import Avatar from '../../components/Data Display/Avatar/Avatar';
+import GraphicIcon from '../../components/Data Display/Graphic Icon/GraphicIcon';
 import Divider from '../../components/Data Display/Divider/Divider';
 import Button from '../../components/Input/Button/Button';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
@@ -53,7 +54,8 @@ import {
 import {
   FEEDBACK_NEGATIVE_BOLD,
   FOREGROUND_DISABLED,
-  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -250,11 +252,12 @@ function GroupManageScreen() {
 
       {loadState === 'ready' && group && (
         <View style={styles.content}>
-          <CardBase style={styles.profileCard}>
+          <CardBase style={[styles.profileCard, viewerIsOwner && styles.profileCardOwner]}>
             <View style={styles.profileRow}>
               <Avatar
                 type={group.groupImageUrl ? 'image' : 'icon'}
                 imageUri={group.groupImageUrl ?? ''}
+                style="neutral"
               />
               <Text style={styles.profileName}>{group.name}</Text>
             </View>
@@ -273,19 +276,19 @@ function GroupManageScreen() {
             )}
           </CardBase>
 
-          <CardBase onPress={() => navigation.navigate('MemberManage')}>
+          <CardBase onPress={() => navigation.navigate('MemberManage')} style={styles.rowCard}>
             <MenuRowContent
               icon={MEMBER_MANAGE_ICON}
               label={GROUP_MANAGE_MEMBER_MANAGE_LABEL}
             />
           </CardBase>
 
-          <CardBase onPress={handlePressLeave}>
+          <CardBase onPress={handlePressLeave} style={styles.rowCard}>
             <MenuRowContent icon={LEAVE_ICON} label={GROUP_MANAGE_LEAVE_LABEL} />
           </CardBase>
 
           {viewerIsOwner && (
-            <CardBase onPress={handleOpenDelete}>
+            <CardBase onPress={handleOpenDelete} style={styles.rowCard}>
               <MenuRowContent
                 icon={DELETE_ICON}
                 label={GROUP_MANAGE_DELETE_LABEL}
@@ -354,10 +357,7 @@ function MenuRowContent({
   const Wrapper = onPress ? Pressable : View;
   return (
     <Wrapper style={[styles.menuRow, style]} onPress={onPress}>
-      <Image
-        source={icon}
-        style={[styles.menuIcon, destructive && styles.menuIconDestructive]}
-      />
+      <GraphicIcon icon={icon} />
       <Text style={[styles.menuLabel, destructive && styles.menuLabelDestructive]}>
         {label}
       </Text>
@@ -369,44 +369,46 @@ function MenuRowContent({
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 12,
+    paddingTop: 16,
+    gap: 16,
   },
   profileCard: {
     padding: 0,
+    paddingVertical: 4,
     overflow: 'hidden',
+  },
+  profileCardOwner: {
+    paddingBottom: 8,
+  },
+  rowCard: {
+    paddingVertical: 12,
   },
   profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     padding: 16,
   },
   profileName: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   dividerWrapper: {
-    marginHorizontal: 16,
+    marginHorizontal: 20,
   },
   profileEditRow: {
-    padding: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderRadius: 0,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-  },
-  menuIcon: {
-    width: 24,
-    height: 24,
-    tintColor: FOREGROUND_NEUTRAL_NORMAL,
-  },
-  menuIconDestructive: {
-    tintColor: FEEDBACK_NEGATIVE_BOLD,
+    gap: 8,
   },
   menuLabel: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
     flex: 1,
   },
   menuLabelDestructive: {
@@ -415,7 +417,7 @@ const styles = StyleSheet.create({
   menuChevron: {
     width: 16,
     height: 16,
-    tintColor: FOREGROUND_DISABLED,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   stateContainer: {
     flex: 1,

@@ -2,7 +2,7 @@ import { Image, Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-
 import {
   BORDER_NEUTRAL_NORMAL,
   FILL_NEUTRAL_SUBTLE,
-  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
@@ -59,14 +59,14 @@ const styles = StyleSheet.create({
   icon: {
     width: 20,
     height: 20,
-    tintColor: FOREGROUND_NEUTRAL_NORMAL,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   iconActive: {
     tintColor: FOREGROUND_SECONDARY,
   },
   label: {
     ...TYPOGRAPHY.button,
-    color: FOREGROUND_NEUTRAL_NORMAL,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   textActive: {
     color: FOREGROUND_SECONDARY,

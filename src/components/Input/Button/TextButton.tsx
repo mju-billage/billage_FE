@@ -2,8 +2,10 @@ import {
   Image,
   ImageSourcePropType,
   Pressable,
+  StyleProp,
   StyleSheet,
   Text,
+  ViewStyle,
 } from 'react-native';
 import {
   FEEDBACK_NEGATIVE_BOLD,
@@ -26,10 +28,12 @@ type TextButtonProps = {
   icon?: ImageSourcePropType;
   disabled?: boolean;
   underline?: boolean;
-  /** 'caption'이면 Other/Caption(10px/regular) 사용 — 로그인 화면 하단 링크 등 보조 텍스트용(옵트인, 기본 'default') */
-  size?: 'default' | 'caption';
+  /** 'caption'이면 Other/Caption(10px/regular) 사용 — 로그인 화면 하단 링크 등 보조 텍스트용(옵트인, 기본 'default'). 'overline'은 Other/Overline. */
+  size?: 'default' | 'caption' | 'overline';
   /** hierarchy 기본 색상을 덮어쓴다. 화면마다 같은 hierarchy/size 조합이라도 기대 색상이 다른 경우(옵트인) */
   color?: string;
+  /** 버튼 영역(여백·터치 크기)만 바꿀 때 쓴다(옵트인). */
+  style?: StyleProp<ViewStyle>;
 };
 
 const PRESSED_BG_BY_HIERARCHY: Record<TextButtonHierarchy, object> = {
@@ -48,6 +52,7 @@ function TextButton({
   underline = false,
   size = 'default',
   color,
+  style,
 }: TextButtonProps) {
   const labelStyle = disabled
     ? styles.disabledLabel
@@ -64,6 +69,7 @@ function TextButton({
       style={({ pressed }) => [
         styles.button,
         pressed && !disabled && PRESSED_BG_BY_HIERARCHY[hierarchy],
+        style,
       ]}
       onPress={onPress}
       disabled={disabled}
@@ -76,7 +82,11 @@ function TextButton({
       )}
       <Text
         style={[
-          size === 'caption' ? styles.labelCaption : styles.label,
+          size === 'caption'
+            ? styles.labelCaption
+            : size === 'overline'
+            ? styles.labelOverline
+            : styles.label,
           labelStyle,
           !disabled && color != null && { color },
           underline && styles.underline,
@@ -107,6 +117,9 @@ const styles = StyleSheet.create({
   },
   labelCaption: {
     ...TYPOGRAPHY.caption,
+  },
+  labelOverline: {
+    ...TYPOGRAPHY.overline,
   },
   underline: {
     textDecorationLine: 'underline',

@@ -173,14 +173,30 @@ function PaymentManagementCard({
             </Text>
           </Text>
         </View>
-        <Text style={[styles.paymentSummaryAmount, ended && styles.textEnded]}>
-          {formatWon(paidAmount)} / {formatWon(totalAmount)}원
-        </Text>
+        <View
+          style={styles.paymentAmountRow}
+          accessible
+          accessibilityLabel={`${formatWon(paidAmount)}원 / ${formatWon(totalAmount)}원`}
+        >
+          <Text style={[styles.paymentAmountPaid, ended && styles.textEnded]}>
+            {formatWon(paidAmount)}
+          </Text>
+          <Text style={[styles.paymentAmountPaid, ended && styles.textEnded]}>원</Text>
+          <Text
+            style={[styles.paymentAmountTotal, styles.paymentAmountSlash, ended && styles.textEnded]}
+          >
+            /
+          </Text>
+          <Text style={[styles.paymentAmountTotal, ended && styles.textEnded]}>
+            {formatWon(totalAmount)}
+          </Text>
+          <Text style={[styles.paymentAmountTotal, ended && styles.textEnded]}>원</Text>
+        </View>
       </View>
       <ProgressBar
         progress={progressRatio}
         muted={ended}
-        trackColor={BORDER_NEUTRAL_NORMAL}
+        trackColor={ended ? BORDER_NEUTRAL_NORMAL : undefined}
       />
     </View>
   );
@@ -220,7 +236,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginBottom: 12,
+    marginBottom: 8,
   },
   badgeRowStart: {
     flexDirection: 'row',
@@ -234,16 +250,17 @@ const styles = StyleSheet.create({
   },
   groupNamePaymentManagement: {
     ...TYPOGRAPHY.subtitle4,
-    color: FOREGROUND_NEUTRAL_NORMAL,
+    color: FOREGROUND_PRIMARY,
   },
   description: {
     ...TYPOGRAPHY.subtitle3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
-    // 피그마는 이 줄 상자가 17(subtitle3 줄높이 20보다 3 작음) — 실측 후 보정
-    marginBottom: -3,
+    // 피그마의 이 줄 상자는 17 (subtitle3 줄높이 20보다 3 작음)
+    lineHeight: 17,
   },
   highlightDescription: {
     ...TYPOGRAPHY.h2,
+    color: FOREGROUND_PRIMARY,
     marginTop: 2,
     marginBottom: 0,
   },
@@ -273,7 +290,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   paymentSummaryColumn: {
     flexDirection: 'row',
@@ -282,12 +299,25 @@ const styles = StyleSheet.create({
   },
   paymentSummaryText: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
   },
   paymentSummarySubtle: {
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
-  paymentSummaryAmount: {
+  paymentAmountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  paymentAmountSlash: {
+    marginHorizontal: 2,
+  },
+  paymentAmountPaid: {
     ...TYPOGRAPHY.body3,
+    color: FOREGROUND_PRIMARY,
+  },
+  paymentAmountTotal: {
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
 });
 

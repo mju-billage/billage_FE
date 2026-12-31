@@ -14,6 +14,7 @@ import AppBar from '../../components/Navigation/App bar/AppBar';
 import CardBase from '../../components/Data Display/Card/CardBase';
 import Avatar from '../../components/Data Display/Avatar/Avatar';
 import Divider from '../../components/Data Display/Divider/Divider';
+import GraphicIcon from '../../components/Data Display/Graphic Icon/GraphicIcon';
 import Button from '../../components/Input/Button/Button';
 import TextButton from '../../components/Input/Button/TextButton';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
@@ -44,9 +45,11 @@ import {
 import {
   FOREGROUND_DISABLED,
   FOREGROUND_INVERSE,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
   SOCIAL_KAKAO_YELLOW,
   SOCIAL_NAVER_GREEN,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -189,6 +192,7 @@ function MyProfileScreen() {
               <Avatar
                 type={profile.profileImageUrl ? 'image' : 'icon'}
                 imageUri={profile.profileImageUrl ?? ''}
+                style="neutral"
               />
               <Text style={styles.profileName}>{profile.name}</Text>
             </View>
@@ -223,11 +227,15 @@ function MyProfileScreen() {
             <TextButton
               label={MY_PROFILE_LOGOUT_LABEL}
               hierarchy="tertiary"
+              size="overline"
+              style={styles.footerButton}
               onPress={() => setLogoutDialogVisible(true)}
             />
             <TextButton
               label={MY_PROFILE_WITHDRAW_LABEL}
               hierarchy="tertiary"
+              size="overline"
+              style={styles.footerButton}
               onPress={() => navigation.navigate('WithdrawGuide')}
             />
           </View>
@@ -259,7 +267,7 @@ function MenuRow({
 }) {
   return (
     <CardBase onPress={onPress} style={styles.menuRow}>
-      <Image source={icon} style={styles.menuIcon} />
+      <GraphicIcon icon={icon} />
       <Text style={styles.menuLabel}>{label}</Text>
       <Image source={CHEVRON_RIGHT_ICON} style={styles.menuChevron} />
     </CardBase>
@@ -269,52 +277,51 @@ function MenuRow({
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 12,
+    paddingTop: 16,
+    gap: 16,
   },
   card: {
     padding: 0,
+    paddingTop: 4,
+    paddingBottom: 8,
     overflow: 'hidden',
   },
   profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
+    gap: 8,
     padding: 16,
   },
   profileName: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   dividerWrapper: {
-    marginHorizontal: 16,
+    marginHorizontal: 20,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
+    paddingVertical: 12,
     borderRadius: 0,
-  },
-  menuIcon: {
-    width: 24,
-    height: 24,
-    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   menuLabel: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
     flex: 1,
   },
   menuChevron: {
     width: 16,
     height: 16,
-    tintColor: FOREGROUND_DISABLED,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   accountCard: {
-    gap: 4,
+    gap: 8,
   },
   accountLabel: {
-    ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    ...TYPOGRAPHY.caption,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   accountEmailRow: {
     flexDirection: 'row',
@@ -323,6 +330,7 @@ const styles = StyleSheet.create({
   },
   accountEmail: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   socialBadge: {
     width: 18,
@@ -339,8 +347,13 @@ const styles = StyleSheet.create({
   footerRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 24,
-    marginTop: 8,
+    // 카드 아래 16에 글자가 오게: 화면 gap 16 - 8 + 버튼 위 여백 8
+    marginTop: -8,
+  },
+  // 두 글자 사이 32 = 버튼 좌우 여백 16 + 16. 글자가 작아져도 터치 영역은 줄지 않게 넓힌다.
+  footerButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   stateContainer: {
     flex: 1,

@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-nat
 import { useAuthenticatedImage } from '../../../hooks/useAuthenticatedImage';
 import {
   BORDER_NEUTRAL_NORMAL,
+  BORDER_NEUTRAL_SUBTLE,
   FILL_NEUTRAL_SUBTLE,
   FOREGROUND_INVERSE,
   FOREGROUND_NEUTRAL_NORMAL,
@@ -103,16 +104,16 @@ const styles = StyleSheet.create({
     right: -4,
     width: 24,
     height: 24,
-    borderRadius: 9,
+    borderRadius: 12,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
     borderWidth: 1,
-    borderColor: BORDER_NEUTRAL_NORMAL,
+    borderColor: BORDER_NEUTRAL_SUBTLE,
     alignItems: 'center',
     justifyContent: 'center',
   },
   removeIcon: {
-    width: 10,
-    height: 10,
+    width: 16,
+    height: 16,
     tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
   uploadingOverlay: {

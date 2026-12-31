@@ -24,6 +24,7 @@ import {
   API_ERROR_DEFAULT_MESSAGE,
   API_NETWORK_ERROR_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
   toUserErrorMessage,
 } from '../../constants/apiErrorMessages';
@@ -46,7 +47,7 @@ import {
   SNACKBAR_IMAGE_TOO_LARGE,
   SNACKBAR_IMAGE_UPLOAD_FAILED,
 } from '../../constants/commonText';
-import { FOREGROUND_INVERSE, NAVY_800, OVERLAY_SCRIM } from '../../constants/colors';
+import { FILL_PRIMARY, FOREGROUND_INVERSE, OVERLAY_SCRIM } from '../../constants/colors';
 
 const CAMERA_ICON = require('../../assets/icons/content/Camera.png');
 const GALLERY_ICON = require('../../assets/icons/content/Image.png');
@@ -147,7 +148,7 @@ function GroupProfileEditScreen() {
           const nameFieldError = error.fieldErrors.find(
             fieldError => fieldError.field === 'name',
           );
-          setNameError(nameFieldError?.reason ?? getApiErrorMessage(error.code, error.message));
+          setNameError(getKoreanReason(nameFieldError?.reason) ?? getApiErrorMessage(error.code, error.message));
         } else {
           setNameError(API_ERROR_DEFAULT_MESSAGE);
         }
@@ -216,6 +217,7 @@ function GroupProfileEditScreen() {
             type={avatarImageUri ? 'image' : 'icon'}
             imageUri={avatarImageUri}
             size="xl"
+            style="neutral"
           />
           {isUploadingImage ? (
             <View style={styles.avatarUploadingOverlay}>
@@ -314,24 +316,22 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 24,
+    paddingTop: 34,
   },
   avatarRow: {
     alignSelf: 'center',
-    marginBottom: 32,
+    marginBottom: 28,
   },
   cameraBadge: {
     position: 'absolute',
-    right: -4,
-    bottom: -4,
+    right: -12,
+    bottom: 0,
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: NAVY_800,
+    backgroundColor: FILL_PRIMARY,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: FOREGROUND_INVERSE,
   },
   cameraBadgeIcon: {
     width: 20,
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: 14,
+    borderRadius: 32,
     backgroundColor: OVERLAY_SCRIM,
     alignItems: 'center',
     justifyContent: 'center',

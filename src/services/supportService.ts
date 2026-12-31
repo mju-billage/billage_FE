@@ -33,6 +33,14 @@ type NoticeListItemResponse = {
   createdAt: string;
 };
 
+type NoticeListResponse = {
+  content: NoticeListItemResponse[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+
 type NoticeDetailResponse = NoticeListItemResponse & {
   body: string;
 };
@@ -64,11 +72,11 @@ export async function updateNotificationSettings(
 }
 
 export async function getNotices(): Promise<NoticeSummary[]> {
-  const response = await request<NoticeListItemResponse[]>(
+  const response = await request<NoticeListResponse>(
     '/api/v1/notices',
     { method: 'GET' },
   );
-  return response.map(item => ({
+  return response.content.map(item => ({
     id: String(item.noticeId),
     title: item.title,
     createdAt: item.createdAt,

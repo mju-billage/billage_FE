@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -11,6 +11,7 @@ import Button from '../../components/Input/Button/Button';
 import TextField from '../../components/Input/Text Field/TextField';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
+import DateRangeField from '../../components/Input/Date Field/DateRangeField';
 import DuesDateRangeSheet from './DuesDateRangeSheet';
 import TransactionSingleSelectSheet from '../Transactions/TransactionSingleSelectSheet';
 import * as duesService from '../../services/duesService';
@@ -31,8 +32,8 @@ import {
   DUES_EDIT_LEAVE_DESCRIPTION,
   DUES_CREATE_LEDGER_LABEL,
   DUES_CREATE_LEDGER_PLACEHOLDER,
+  DUES_CREATE_LEDGER_SHEET_TITLE,
   DUES_CREATE_PERIOD_LABEL,
-  DUES_CREATE_PERIOD_PLACEHOLDER,
   DUES_CREATE_TITLE_FIELD_LABEL,
   DUES_CREATE_TITLE_PLACEHOLDER,
   DUES_DETAIL_RETRY_LABEL,
@@ -47,14 +48,14 @@ import { DATE_SHEET_CONFIRM_LABEL } from '../../constants/transactionScreenText'
 import {
   BORDER_NEUTRAL_NORMAL,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   SNACKBAR_LEDGER_OPTIONS_LOAD_FAILED,
 } from '../../constants/commonText';
-
-const CALENDAR_ICON = require('../../assets/icons/system/Calendar.png');
 
 type ActiveSheet = 'none' | 'ledger' | 'period';
 type LoadState = 'loading' | 'error' | 'ready';
@@ -185,6 +186,9 @@ function DuesEditScreen() {
   };
 
   const loadLedgerOptions = useCallback(async () => {
+    if (!groupId) {
+      return;
+    }
     try {
       const ledgers = await ledgerService.getAllLedgersInGroup(groupId);
       setLedgerOptions(ledgers.map(l => ({ id: l.id, name: l.name })));
@@ -298,12 +302,11 @@ function DuesEditScreen() {
 
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{DUES_CREATE_PERIOD_LABEL}</Text>
-          <Pressable style={styles.periodBox} onPress={() => setActiveSheet('period')}>
-            <Text style={startDate && dueDate ? styles.periodValue : styles.periodPlaceholder}>
-              {startDate && dueDate ? `${startDate} ~ ${dueDate}` : DUES_CREATE_PERIOD_PLACEHOLDER}
-            </Text>
-            <Image source={CALENDAR_ICON} style={styles.periodIcon} />
-          </Pressable>
+          <DateRangeField
+            startDate={startDate}
+            endDate={dueDate}
+            onPress={() => setActiveSheet('period')}
+          />
         </View>
       </ScrollView>
 
@@ -318,7 +321,7 @@ function DuesEditScreen() {
 
       <TransactionSingleSelectSheet
         visible={activeSheet === 'ledger'}
-        title={DUES_CREATE_LEDGER_LABEL}
+        title={DUES_CREATE_LEDGER_SHEET_TITLE}
         options={ledgerOptions.map(option => ({ key: option.id, label: option.name }))}
         selectedKey={ledgerId || undefined}
         onClose={() => setActiveSheet('none')}
@@ -362,52 +365,31 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 20,
     paddingTop: 16,
-    gap: 20,
+    gap: 4,
   },
   fieldGroup: {
-    gap: 8,
+    gap: 6,
+    marginBottom: 20,
   },
   fieldLabel: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle2,
+    color: FOREGROUND_PRIMARY,
   },
   ledgerBox: {
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: BORDER_NEUTRAL_NORMAL,
-    borderRadius: 8,
-    paddingVertical: 12,
+    borderRadius: 12,
+    paddingVertical: 11,
   },
   ledgerPlaceholder: {
-    ...TYPOGRAPHY.body1,
-    color: FOREGROUND_DISABLED,
+    ...TYPOGRAPHY.button,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   ledgerValue: {
-    ...TYPOGRAPHY.body1,
-    color: FOREGROUND_PRIMARY,
-  },
-  periodBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: BORDER_NEUTRAL_NORMAL,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  periodPlaceholder: {
-    ...TYPOGRAPHY.body1,
-    color: FOREGROUND_DISABLED,
-  },
-  periodValue: {
-    ...TYPOGRAPHY.body1,
-    color: FOREGROUND_PRIMARY,
-  },
-  periodIcon: {
-    width: 20,
-    height: 20,
-    tintColor: FOREGROUND_DISABLED,
+    ...TYPOGRAPHY.button,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   footer: {
     paddingHorizontal: 20,

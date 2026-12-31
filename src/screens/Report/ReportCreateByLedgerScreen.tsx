@@ -8,7 +8,7 @@ import ScreenContainer from '../../components/Layout/ScreenContainer';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import TextField from '../../components/Input/Text Field/TextField';
-import OutlinePill from '../../components/Input/Filter/OutlinePill';
+import FilterPill from '../../components/Input/Filter/FilterPill';
 import Chip from '../../components/Data Display/Chips/Chip';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import { getActiveGroup } from '../../types/group';
@@ -20,6 +20,7 @@ import {
   API_ERROR_DEFAULT_MESSAGE,
   API_NETWORK_ERROR_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -43,7 +44,11 @@ import {
   REPORT_TYPE_FIELD_LABEL,
   SNACKBAR_REPORT_CREATED,
 } from '../../constants/reportScreenText';
-import { FEEDBACK_NEGATIVE_BOLD } from '../../constants/colors';
+import {
+  FEEDBACK_NEGATIVE_BOLD,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_PRIMARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const PLUS_ICON = require('../../assets/icons/action/Plus.png');
@@ -141,7 +146,10 @@ function ReportCreateByLedgerScreen() {
         if (error instanceof ApiError) {
           const titleFieldError = error.fieldErrors.find(fe => fe.field === 'title');
           if (titleFieldError) {
-            setTitleError(titleFieldError.reason);
+            setTitleError(
+              getKoreanReason(titleFieldError.reason) ??
+                getApiErrorMessage(error.code, error.message),
+            );
           } else {
             setFormError(getApiErrorMessage(error.code, error.message));
           }
@@ -199,6 +207,7 @@ function ReportCreateByLedgerScreen() {
             icon={PLUS_ICON}
             hierarchy="outlined"
             fullWidth
+            style={styles.selectButton}
             onPress={() => navigation.navigate('ReportLedgerSelect', { selectedLedgers: ledgers })}
           />
         </View>
@@ -206,18 +215,21 @@ function ReportCreateByLedgerScreen() {
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{REPORT_TYPE_FIELD_LABEL}</Text>
           <View style={styles.pillRow}>
-            <OutlinePill
+            <FilterPill
               label={FILTER_TYPE_ALL}
+              style={styles.pillFill}
               active={entryType === undefined}
               onPress={() => setEntryType(undefined)}
             />
-            <OutlinePill
+            <FilterPill
               label={FILTER_TYPE_INCOME}
+              style={styles.pillFill}
               active={entryType === 'INCOME'}
               onPress={() => setEntryType('INCOME')}
             />
-            <OutlinePill
+            <FilterPill
               label={FILTER_TYPE_EXPENSE}
+              style={styles.pillFill}
               active={entryType === 'EXPENSE'}
               onPress={() => setEntryType('EXPENSE')}
             />
@@ -258,10 +270,14 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 20,
     paddingTop: 16,
-    gap: 20,
+    gap: 8,
   },
   fieldGroup: {
-    gap: 8,
+    gap: 12,
+    marginBottom: 20,
+  },
+  selectButton: {
+    height: 44,
   },
   fieldLabelRow: {
     flexDirection: 'row',
@@ -269,10 +285,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   fieldLabel: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle2,
+    color: FOREGROUND_PRIMARY,
   },
   fieldCount: {
     ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   chipRow: {
     flexDirection: 'row',
@@ -282,6 +300,11 @@ const styles = StyleSheet.create({
   pillRow: {
     flexDirection: 'row',
     gap: 8,
+  },
+  pillFill: {
+    flex: 1,
+    height: 44,
+    paddingVertical: 0,
   },
   formError: {
     ...TYPOGRAPHY.body3,

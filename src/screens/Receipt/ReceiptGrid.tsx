@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   emptyState: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 80,
+    paddingTop: 56,
   },
   emptyText: {
     ...TYPOGRAPHY.body3,

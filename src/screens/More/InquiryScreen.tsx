@@ -30,6 +30,7 @@ import {
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_SECONDARY,
   FILL_NEUTRAL_NORMAL,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -146,6 +147,7 @@ const styles = StyleSheet.create({
   },
   contactLabel: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   contactEmail: {
     ...TYPOGRAPHY.body2,

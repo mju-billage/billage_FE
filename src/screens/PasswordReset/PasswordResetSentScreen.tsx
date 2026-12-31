@@ -6,6 +6,7 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   PASSWORD_RESET_TITLE,
@@ -59,6 +60,7 @@ const styles = StyleSheet.create({
   },
   message: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 32,
   },
 });

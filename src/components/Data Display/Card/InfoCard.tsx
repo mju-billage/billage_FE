@@ -3,7 +3,9 @@ import Chip from '../Chips/Chip';
 import CardBase from './CardBase';
 import {
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 import { FONT_WEIGHT, TYPOGRAPHY } from '../../../constants/typography';
@@ -36,7 +38,7 @@ function InfoCard({
   memoPlaceholder = '메모를 입력해주세요.',
 }: InfoCardProps) {
   return (
-    <CardBase>
+    <CardBase style={styles.card}>
       {fields.map(field => (
         <View key={field.label} style={styles.fieldColumn}>
           <Text style={styles.fieldLabel}>
@@ -52,7 +54,7 @@ function InfoCard({
       ))}
 
       {tags && (
-        <View style={styles.tagSection}>
+        <View>
           <View style={styles.tagHeaderRow}>
             <Text style={styles.fieldLabel}>
               태그
@@ -91,26 +93,26 @@ function InfoCard({
 }
 
 const styles = StyleSheet.create({
+  card: {
+    gap: 12,
+  },
   fieldColumn: {
-    gap: 4,
-    paddingVertical: 6,
+    gap: 8,
   },
   fieldLabel: {
     ...TYPOGRAPHY.caption,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   required: {
     color: FOREGROUND_SECONDARY,
   },
   fieldValue: {
     ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_PRIMARY,
   },
   fieldValueEmpty: {
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_DISABLED,
-  },
-  tagSection: {
-    marginTop: 8,
   },
   tagHeaderRow: {
     flexDirection: 'row',
@@ -120,7 +122,7 @@ const styles = StyleSheet.create({
   tagList: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 4,
     marginTop: 8,
   },
   addTagRow: {
@@ -142,15 +144,14 @@ const styles = StyleSheet.create({
     tintColor: FOREGROUND_SECONDARY,
   },
   memoSection: {
-    marginTop: 12,
+    gap: 8,
   },
   memoText: {
-    ...TYPOGRAPHY.body3,
-    marginTop: 4,
+    ...TYPOGRAPHY.body2,
+    color: FOREGROUND_PRIMARY,
   },
   memoPlaceholder: {
-    ...TYPOGRAPHY.body3,
-    marginTop: 4,
+    ...TYPOGRAPHY.body2,
     color: FOREGROUND_DISABLED,
   },
 });

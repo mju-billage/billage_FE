@@ -1,4 +1,4 @@
-package com.billage.android
+package com.kimdullbonglee.billage
 
 import android.app.Application
 import com.facebook.react.PackageList

@@ -2,7 +2,11 @@ import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import CardBase from './CardBase';
 import Divider from '../Divider/Divider';
 import { formatWon } from '../../../utils/currency';
-import { FEEDBACK_POSITIVE_BOLD, FOREGROUND_NEUTRAL_SUBTLE } from '../../../constants/colors';
+import {
+  FEEDBACK_POSITIVE_BOLD,
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
+} from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
 type AmountCardProps = (
@@ -98,11 +102,12 @@ const styles = StyleSheet.create({
   card: {
     paddingHorizontal: 16,
     paddingVertical: 20,
+    gap: 4,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 4,
+    alignItems: 'center',
   },
   label: {
     ...TYPOGRAPHY.subtitle3,
@@ -110,6 +115,7 @@ const styles = StyleSheet.create({
   },
   value: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   valuePositive: {
     color: FEEDBACK_POSITIVE_BOLD,

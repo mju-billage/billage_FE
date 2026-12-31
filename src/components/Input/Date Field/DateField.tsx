@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
   dividerWrapper: {
-    marginBottom: 20,
+    marginBottom: 15,
   },
   row: {
     flexDirection: 'row',
@@ -58,12 +58,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   label: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.overline,
     color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginBottom: 8,
   },
   value: {
-    ...TYPOGRAPHY.h2,
+    ...TYPOGRAPHY.subtitle1,
     color: FOREGROUND_SECONDARY,
   },
 });

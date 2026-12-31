@@ -91,6 +91,7 @@ function Dialog({
                     suffix={textFieldSuffix}
                     autoFocus={autoFocusTextField}
                     onClear={onChangeTextField ? () => onChangeTextField('') : undefined}
+                    containerStyle={styles.textField}
                   />
                 </View>
               )}
@@ -101,6 +102,7 @@ function Dialog({
                   label={cancelLabel}
                   hierarchy="tertiary"
                   onPress={onCancel ?? onConfirm}
+                  style={styles.action}
                 />
               )}
               <TextButton
@@ -108,6 +110,7 @@ function Dialog({
                 hierarchy={destructive ? 'negative' : 'secondary'}
                 onPress={onConfirm}
                 disabled={confirmDisabled}
+                style={styles.action}
               />
             </View>
           </View>
@@ -123,7 +126,8 @@ const styles = StyleSheet.create({
     backgroundColor: OVERLAY_SCRIM,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
+    paddingHorizontal: 20,
+    paddingVertical: 24,
   },
   overlayDocked: {
     justifyContent: 'flex-end',
@@ -151,7 +155,10 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   textFieldWrapper: {
-    marginTop: 16,
+    marginTop: 8,
+  },
+  textField: {
+    marginBottom: 0,
   },
   footer: {
     flexDirection: 'row',
@@ -159,6 +166,11 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingBottom: 16,
+  },
+  action: {
+    height: 40,
+    paddingHorizontal: 12,
+    paddingVertical: 0,
   },
 });
 

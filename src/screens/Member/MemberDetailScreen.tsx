@@ -41,7 +41,9 @@ import {
 import {
   FILL_NEUTRAL_SUBTLE,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -198,12 +200,10 @@ function MemberDetailScreen() {
           style={styles.summaryCard}
           onPress={() => navigation.navigate('MemberPaymentHistory', { memberId })}
         >
-          <View>
+          <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>{MEMBER_DETAIL_TOTAL_PAID_LABEL}</Text>
-            <Text style={styles.summaryValue}>
-              {formatWon(member.totalPaidAmount)}
-              {MEMBER_DETAIL_TOTAL_PAID_SUFFIX}
-            </Text>
+            <Text style={styles.summaryAmount}>{formatWon(member.totalPaidAmount)}</Text>
+            <Text style={styles.summaryUnit}>{MEMBER_DETAIL_TOTAL_PAID_SUFFIX}</Text>
           </View>
           <Image source={CHEVRON_RIGHT_ICON} style={styles.chevron} />
         </Pressable>
@@ -245,7 +245,7 @@ function MemberDetailScreen() {
 const styles = StyleSheet.create({
   body: {
     paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingTop: 16,
     paddingBottom: 24,
     gap: 16,
   },
@@ -263,22 +263,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: 12,
-    padding: 16,
+    height: 69,
+    borderRadius: 8,
+    paddingHorizontal: 16,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
   },
+  summaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   summaryLabel: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle1,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
-  summaryValue: {
+  summaryAmount: {
+    ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
+    marginLeft: 4,
+  },
+  summaryUnit: {
     ...TYPOGRAPHY.subtitle1,
-    marginTop: 4,
+    color: FOREGROUND_PRIMARY,
+    marginLeft: 2,
   },
   chevron: {
     width: 20,
     height: 20,
-    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
 });
 

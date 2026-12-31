@@ -9,6 +9,7 @@ import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import IconButton from '../../components/Input/Button/IconButton';
 import Chip from '../../components/Data Display/Chips/Chip';
+import CountRow from '../../components/Data Display/Lists/CountRow';
 import ReceiptGrid from './ReceiptGrid';
 import ReceiptFilterSheet from './ReceiptFilterSheet';
 import { getActiveGroup } from '../../types/group';
@@ -41,7 +42,7 @@ import {
   FILTER_TYPE_EXPENSE,
   FILTER_TYPE_INCOME,
 } from '../../constants/ledgerScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_NORMAL } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   SNACKBAR_LEDGER_OPTIONS_LOAD_FAILED,
@@ -239,8 +240,18 @@ function ReceiptAlbumScreen() {
 
       <View style={styles.body}>
         <View style={styles.iconRow}>
-          <IconButton icon={FILTER_ICON} onPress={() => setFilterSheetVisible(true)} />
-          <IconButton icon={SEARCH_ICON} onPress={() => navigation.navigate('ReceiptSearch')} />
+          <IconButton
+            icon={FILTER_ICON}
+            iconSize={20}
+            iconColor={FOREGROUND_NEUTRAL_NORMAL}
+            onPress={() => setFilterSheetVisible(true)}
+          />
+          <IconButton
+            icon={SEARCH_ICON}
+            iconSize={20}
+            iconColor={FOREGROUND_NEUTRAL_NORMAL}
+            onPress={() => navigation.navigate('ReceiptSearch')}
+          />
         </View>
 
         {filterChips.length > 0 && (
@@ -271,10 +282,9 @@ function ReceiptAlbumScreen() {
 
         {loadState === 'ready' && (
           <>
-            <Text style={styles.countText}>
-              {receipts.length}
-              {RECEIPT_ALBUM_COUNT_SUFFIX}
-            </Text>
+            <View style={styles.countSection}>
+              <CountRow text={`${receipts.length}${RECEIPT_ALBUM_COUNT_SUFFIX}`} />
+            </View>
             <ReceiptGrid
               items={receipts}
               emptyText={RECEIPT_ALBUM_EMPTY}
@@ -301,12 +311,13 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 8,
   },
   iconRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    height: 44,
+    marginHorizontal: -8,
   },
   chipRow: {
     flexDirection: 'row',
@@ -323,9 +334,8 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_DISABLED,
   },
-  countText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+  countSection: {
+    marginHorizontal: -20,
   },
 });
 

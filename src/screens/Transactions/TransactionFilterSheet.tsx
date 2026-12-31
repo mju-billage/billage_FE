@@ -37,6 +37,7 @@ import {
   LEDGER_SELECT_PREVIOUS_LABEL,
 } from '../../constants/transactionScreenText';
 import { TYPOGRAPHY } from '../../constants/typography';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 
 type LedgerOption = { id: string; name: string };
 
@@ -218,7 +219,7 @@ function TransactionFilterSheet({
             onPress={() => setStep('ledger')}
           />
 
-          <Text style={[styles.sectionLabel, styles.sectionLabelSpaced]}>
+          <Text style={[styles.sectionLabel, styles.sectionLabelSpaced, styles.typeLabel]}>
             {FILTER_TYPE_LABEL}
           </Text>
           <View style={styles.chipRow}>
@@ -346,14 +347,20 @@ function TransactionFilterSheet({
 const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 16,
   },
   sectionLabel: {
     ...TYPOGRAPHY.subtitle2,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 12,
   },
   sectionLabelSpaced: {
     marginTop: 24,
+  },
+  typeLabel: {
+    marginTop: 19,
+    marginBottom: 16,
   },
   chipRow: {
     flexDirection: 'row',
@@ -363,17 +370,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 8,
+    marginBottom: 12,
   },
   chipFlex: {
     flex: 1,
+    height: 44,
     paddingHorizontal: 8,
+    paddingVertical: 0,
   },
   dateRangeFieldWrapper: {
     marginTop: 8,
   },
   ledgerAddChip: {
     alignSelf: 'stretch',
+    height: 44,
+    paddingVertical: 0,
   },
   filterFooter: {
     flexDirection: 'row',
@@ -389,7 +400,7 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 24,
+    marginTop: 36,
   },
   footerPrevious: {
     width: 75,

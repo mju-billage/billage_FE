@@ -16,6 +16,8 @@ type ArchiveSummaryResponse = {
   balance: number;
   ledgerCount: number;
   entryCount: number;
+  // 증빙 파일 용량 합. 목록 응답에만 있다.
+  sizeBytes?: number;
   createdAt: string;
 };
 
@@ -30,6 +32,7 @@ function toArchiveSummary(response: ArchiveSummaryResponse): ArchiveSummary {
     balance: response.balance,
     ledgerCount: response.ledgerCount,
     entryCount: response.entryCount,
+    sizeBytes: response.sizeBytes ?? 0,
     createdAt: response.createdAt,
   };
 }

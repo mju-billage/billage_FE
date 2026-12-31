@@ -27,6 +27,7 @@ import AppBar from '../../components/Navigation/App bar/AppBar';
 import AmountCard from '../../components/Data Display/Card/AmountCard';
 import BudgetCard from '../../components/Data Display/Card/BudgetCard';
 import Divider from '../../components/Data Display/Divider/Divider';
+import CountRow from '../../components/Data Display/Lists/CountRow';
 import TransactionListItem from '../../components/Data Display/Lists/TransactionListItem';
 import CarouselIndicator from '../../components/Navigation/Carousel Indicator/CarouselIndicator';
 import Button from '../../components/Input/Button/Button';
@@ -54,6 +55,7 @@ import {
   API_NETWORK_ERROR_MESSAGE,
   NO_ACTIVE_GROUP_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
   toUserErrorMessage,
 } from '../../constants/apiErrorMessages';
@@ -132,7 +134,7 @@ function getFilterSummary(filter: LedgerFilterValue): string {
     filter.period === 'all'
       ? [typeLabel, sortLabel]
       : [FILTER_PERIOD_LABEL_BY_VALUE[filter.period], typeLabel, sortLabel];
-  return parts.join(' · ');
+  return parts.join('・');
 }
 
 function LedgerDetailScreen() {
@@ -193,7 +195,7 @@ function LedgerDetailScreen() {
   const fieldOrGeneralError = (error: unknown, field: string): string => {
     if (error instanceof ApiError) {
       const fieldError = error.fieldErrors.find(fe => fe.field === field);
-      return fieldError?.reason ?? getApiErrorMessage(error.code, error.message);
+      return getKoreanReason(fieldError?.reason) ?? getApiErrorMessage(error.code, error.message);
     }
     return toErrorMessage(error);
   };
@@ -472,41 +474,33 @@ function LedgerDetailScreen() {
               </View>
             </View>
 
-            <View style={styles.listHeader}>
-              <View style={styles.toolRow}>
-                <View style={styles.filterGroup}>
-                  {isFilterActive && (
-                    <Pressable onPress={() => setFilterSheetVisible(true)}>
-                      <Text style={styles.filterSummaryText} numberOfLines={1}>
-                        {filterSummary}
-                      </Text>
-                    </Pressable>
-                  )}
-                  <Pressable
-                    onPress={() => setFilterSheetVisible(true)}
-                    hitSlop={8}
-                    accessibilityLabel="필터"
-                  >
-                    <Image source={FILTER_ICON} style={styles.toolIcon} />
+            <View style={styles.toolRow}>
+              <View style={styles.filterGroup}>
+                {isFilterActive && (
+                  <Pressable onPress={() => setFilterSheetVisible(true)}>
+                    <Text style={styles.filterSummaryText} numberOfLines={1}>
+                      {filterSummary}
+                    </Text>
                   </Pressable>
-                </View>
+                )}
                 <Pressable
-                  onPress={() => navigation.navigate('LedgerSearch', { ledgerId, ledgerName: ledger.name })}
+                  onPress={() => setFilterSheetVisible(true)}
                   hitSlop={8}
-                  accessibilityLabel="검색"
+                  accessibilityLabel="필터"
                 >
-                  <Image source={SEARCH_ICON} style={styles.toolIcon} />
+                  <Image source={FILTER_ICON} style={styles.toolIcon} />
                 </Pressable>
               </View>
-
-              <Text style={styles.countText}>
-                {entryTotal}
-                {LEDGER_COUNT_SUFFIX}
-              </Text>
+              <Pressable
+                onPress={() => navigation.navigate('LedgerSearch', { ledgerId, ledgerName: ledger.name })}
+                hitSlop={8}
+                accessibilityLabel="검색"
+              >
+                <Image source={SEARCH_ICON} style={styles.toolIcon} />
+              </Pressable>
             </View>
-            <View style={styles.listDividerWrapper}>
-              <Divider />
-            </View>
+            <CountRow text={`${entryTotal}${LEDGER_COUNT_SUFFIX}`} />
+            <Divider />
           </>
         }
         ListEmptyComponent={
@@ -579,6 +573,7 @@ function LedgerDetailScreen() {
         visible={activeDialog === 'budget'}
         ledgerName={ledger.name}
         value={dialogInputValue}
+        initialValue={ledger.budget ? String(ledger.budget) : ''}
         error={dialogError}
         isSaving={isSubmittingDialog}
         onChangeValue={(next, error) => {
@@ -638,12 +633,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 0,
+    height: 44,
+    paddingHorizontal: 20,
   },
   filterGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 4,
   },
   filterSummaryText: {
     ...TYPOGRAPHY.caption,
@@ -654,11 +650,6 @@ const styles = StyleSheet.create({
     height: 20,
     tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
-  countText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_NORMAL,
-    marginBottom: 0,
-  },
   listContent: {
     flexGrow: 1,
     backgroundColor: BACKGROUND_SECONDARY,
@@ -666,23 +657,14 @@ const styles = StyleSheet.create({
   cardBlock: {
     backgroundColor: BACKGROUND_PRIMARY,
   },
-  listHeader: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-  },
-  // listHeader 의 좌우 패딩(20)을 상쇄해서 Divider 가 화면 끝까지 꽉 차게(Full-Width) 한다.
-  listDividerWrapper: {
-    marginHorizontal: -20,
-  },
   itemWrapper: {
     paddingHorizontal: 20,
   },
   sectionHeader: {
     ...TYPOGRAPHY.body3,
-    fontWeight: 'bold',
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginTop: 12,
-    marginBottom: 6,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+    marginTop: 16,
+    marginBottom: 10,
     paddingHorizontal: 20,
   },
   stateContainer: {
@@ -697,14 +679,15 @@ const styles = StyleSheet.create({
   },
   emptyState: {
     alignItems: 'center',
-    paddingTop: 80,
+    paddingTop: 56,
   },
   emptyTitle: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   emptySubtitle: {
-    marginTop: 6,
-    ...TYPOGRAPHY.body2,
+    marginTop: 8,
+    ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   loadingMoreText: {

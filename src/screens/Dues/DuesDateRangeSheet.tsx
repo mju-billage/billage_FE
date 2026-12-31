@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 24,
+    marginTop: 36,
   },
   cancelButton: {
     width: 75,

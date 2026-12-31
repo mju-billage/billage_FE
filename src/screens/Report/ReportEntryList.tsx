@@ -4,6 +4,7 @@ import { SectionList, StyleSheet, Text, View } from 'react-native';
 import Tabs from '../../components/Navigation/Tabs/Tabs';
 import TransactionListItem from '../../components/Data Display/Lists/TransactionListItem';
 import Divider from '../../components/Data Display/Divider/Divider';
+import CountRow from '../../components/Data Display/Lists/CountRow';
 import type { ReportEntrySnapshot } from '../../types/report';
 import { formatDateHeader } from '../../utils/dateHeader';
 import {
@@ -85,12 +86,9 @@ function ReportEntryList({
   return (
     <View style={[styles.container, sheet && styles.containerSheet]}>
       <Tabs items={TABS} value={tab} onChange={setTab} showIcon={false} fullWidth={sheet} />
-      <Divider />
 
-      <Text style={[styles.countText, inset]}>
-        {filtered.length}
-        {REPORT_ENTRY_LIST_COUNT_SUFFIX}
-      </Text>
+      <CountRow text={`${filtered.length}${REPORT_ENTRY_LIST_COUNT_SUFFIX}`} />
+      <Divider />
 
       {filtered.length === 0 ? (
         <View style={styles.emptyState}>
@@ -135,11 +133,6 @@ const styles = StyleSheet.create({
   sheetInset: {
     paddingHorizontal: 20,
   },
-  countText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginTop: 4,
-  },
   emptyState: {
     flex: 1,
     alignItems: 'center',
@@ -155,8 +148,8 @@ const styles = StyleSheet.create({
   sectionHeader: {
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_NORMAL,
-    marginTop: 12,
-    marginBottom: 4,
+    marginTop: 16,
+    marginBottom: 10,
   },
 });
 

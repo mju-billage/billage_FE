@@ -37,7 +37,7 @@ function DuesRequestScreen() {
           value={message}
           onChangeText={setMessage}
           placeholder={DUES_REQUEST_PLACEHOLDER}
-          rows={10}
+          rows={9}
           autoFocus
           filled
         />

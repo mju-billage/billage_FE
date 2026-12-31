@@ -136,7 +136,7 @@ function WithdrawGuideScreen() {
         <>
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={styles.heading}>{WITHDRAW_GUIDE_HEADING}</Text>
-            <CardBase>
+            <CardBase style={styles.bulletCard}>
               {WITHDRAW_GUIDE_BULLETS.map(bullet => (
                 <View key={bullet} style={styles.bulletRow}>
                   <Text style={styles.bulletDot}>{'•'}</Text>
@@ -170,14 +170,17 @@ const styles = StyleSheet.create({
     color: FOREGROUND_PRIMARY,
     marginBottom: 16,
   },
+  bulletCard: {
+    gap: 8,
+  },
   bulletRow: {
     flexDirection: 'row',
-    gap: 6,
-    marginBottom: 10,
   },
   bulletDot: {
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_NORMAL,
+    width: 18,
+    textAlign: 'center',
   },
   bulletText: {
     ...TYPOGRAPHY.body3,

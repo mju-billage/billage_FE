@@ -49,9 +49,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 56,
     right: 24,
-    padding: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 0,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
-    borderRadius: 12,
+    borderRadius: 8,
     overflow: 'hidden',
   },
 });

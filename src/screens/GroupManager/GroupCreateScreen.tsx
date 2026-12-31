@@ -15,6 +15,7 @@ import {
   API_ERROR_DEFAULT_MESSAGE,
   API_NETWORK_ERROR_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -26,7 +27,7 @@ import {
   GROUP_PROFILE_EDIT_NAME_MAX_LENGTH,
   SNACKBAR_GROUP_CREATED_SUFFIX,
 } from '../../constants/groupManagerScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_NEUTRAL_SUBTLE, FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type GroupCreateNavigationProp = NativeStackNavigationProp<
@@ -62,7 +63,7 @@ function GroupCreateScreen() {
           const nameFieldError = error.fieldErrors.find(
             fieldError => fieldError.field === 'name',
           );
-          setNameError(nameFieldError?.reason ?? getApiErrorMessage(error.code, error.message));
+          setNameError(getKoreanReason(nameFieldError?.reason) ?? getApiErrorMessage(error.code, error.message));
         } else {
           setNameError(API_ERROR_DEFAULT_MESSAGE);
         }
@@ -72,7 +73,7 @@ function GroupCreateScreen() {
   };
 
   return (
-    <ScreenContainer background="secondary" edges={['bottom']} style={styles.container}>
+    <ScreenContainer background="secondary" edges={['top', 'bottom']} style={styles.container}>
       <View style={styles.headerRow}>
         <BackButton onPress={() => navigation.goBack()} />
       </View>
@@ -110,17 +111,18 @@ function GroupCreateScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 48,
+    paddingTop: 16,
     paddingHorizontal: 20,
   },
   headerRow: {
-    marginBottom: 8,
+    marginBottom: 62,
   },
   title: {
     ...TYPOGRAPHY.h1,
+    color: FOREGROUND_PRIMARY,
   },
   subtitle: {
-    marginTop: 6,
+    marginTop: 8,
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },

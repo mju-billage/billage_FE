@@ -7,7 +7,7 @@ import {
   FEEDBACK_WARNING_BOLD,
   FEEDBACK_WARNING_SUBTLE,
   FILL_NEUTRAL_NORMAL,
-  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -30,7 +30,7 @@ const TEXT_COLOR_BY_STATUS: Record<BadgeStatus, string> = {
   positive: FEEDBACK_POSITIVE_BOLD,
   warning: FEEDBACK_WARNING_BOLD,
   destructive: FEEDBACK_NEGATIVE_BOLD,
-  neutral: FOREGROUND_NEUTRAL_NORMAL,
+  neutral: FOREGROUND_NEUTRAL_SUBTLE,
 };
 
 function Badge({ label, status = 'neutral', icon }: BadgeProps) {

@@ -1,5 +1,5 @@
 export const RECEIPT_ALBUM_TITLE = '증빙자료 앨범';
-export const RECEIPT_ALBUM_COUNT_SUFFIX = '건';
+export const RECEIPT_ALBUM_COUNT_SUFFIX = ' 건';
 export const RECEIPT_ALBUM_EMPTY = '등록된 증빙자료 사진이 없어요.';
 export const RECEIPT_ALBUM_LOADING = '증빙자료를 불러오는 중이에요.';
 export const RECEIPT_ALBUM_LOADING_MORE = '불러오는 중이에요.';

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import Config from 'react-native-config';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -7,6 +8,7 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import CardBase from '../../components/Data Display/Card/CardBase';
 import Avatar from '../../components/Data Display/Avatar/Avatar';
+import GraphicIcon from '../../components/Data Display/Graphic Icon/GraphicIcon';
 import Button from '../../components/Input/Button/Button';
 import ToolsMenu from '../../components/Navigation/Menu/ToolsMenu';
 import * as authService from '../../services/authService';
@@ -31,11 +33,13 @@ import {
 } from '../../constants/settingsScreenText';
 import {
   FOREGROUND_DISABLED,
-  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
-const { version: APP_VERSION } = require('../../../package.json');
+const { version: PACKAGE_VERSION } = require('../../../package.json');
+// 안드로이드는 빌드의 versionName 을 그대로 보여준다. 값이 없을 때만 package.json 으로 대신한다.
+const APP_VERSION: string = Config.VERSION_NAME || PACKAGE_VERSION;
 
 const BELL_ICON = require('../../assets/icons/communication/Bell.png');
 const CHEVRON_RIGHT_ICON = require('../../assets/icons/nav/Chevron Right.png');
@@ -114,9 +118,9 @@ function SettingsScreen() {
             style={styles.profileRow}
           >
             {profile.profileImageUrl ? (
-              <Avatar type="image" imageUri={profile.profileImageUrl} />
+              <Avatar type="image" imageUri={profile.profileImageUrl} size="lg" />
             ) : (
-              <Avatar type="icon" style="neutral" />
+              <Avatar type="icon" style="neutral" size="lg" />
             )}
             <View style={styles.profileTextColumn}>
               <Text style={styles.profileName}>{profile.name}</Text>
@@ -126,12 +130,15 @@ function SettingsScreen() {
             </View>
           </CardBase>
 
-          <CardBase onPress={() => navigation.navigate('NotificationSettings')}>
-            <Pressable style={styles.menuRow}>
-              <Image source={BELL_ICON} style={styles.menuIcon} />
+          <CardBase
+            onPress={() => navigation.navigate('NotificationSettings')}
+            style={styles.notificationCard}
+          >
+            <View style={styles.menuRow}>
+              <GraphicIcon icon={BELL_ICON} />
               <Text style={styles.menuLabel}>{SETTINGS_NOTIFICATION_LABEL}</Text>
               <Image source={CHEVRON_RIGHT_ICON} style={styles.menuChevron} />
-            </Pressable>
+            </View>
           </CardBase>
 
           <CardBase style={styles.supportCard}>
@@ -181,47 +188,46 @@ function SettingsScreen() {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 12,
+    paddingTop: 18,
+    gap: 16,
   },
   profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
   },
   profileTextColumn: {
-    gap: 2,
+    gap: 6,
   },
   profileName: {
-    ...TYPOGRAPHY.subtitle2,
+    ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   profileEmail: {
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
+  notificationCard: {
+    paddingVertical: 12,
+  },
   supportCard: {
-    paddingTop: 16,
-    paddingBottom: 4,
-    paddingHorizontal: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 0,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-  },
-  menuIcon: {
-    width: 24,
-    height: 24,
-    tintColor: FOREGROUND_NEUTRAL_NORMAL,
+    gap: 8,
   },
   menuLabel: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
     flex: 1,
   },
   menuChevron: {
     width: 16,
     height: 16,
-    tintColor: FOREGROUND_DISABLED,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   stateContainer: {
     flex: 1,

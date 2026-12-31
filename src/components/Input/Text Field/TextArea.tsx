@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import {
+  BORDER_NEUTRAL_NORMAL,
   FEEDBACK_NEGATIVE_BOLD,
   FILL_NEUTRAL_SUBTLE,
-  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -30,13 +33,15 @@ function TextArea({
   autoFocus,
   filled = false,
 }: TextAreaProps) {
-  const borderColor = error ? FEEDBACK_NEGATIVE_BOLD : FOREGROUND_NEUTRAL_SUBTLE;
+  const [isFocused, setIsFocused] = useState(false);
+  const borderColor = error ? FEEDBACK_NEGATIVE_BOLD : BORDER_NEUTRAL_NORMAL;
 
   return (
     <View style={styles.container}>
       <TextInput
         style={[
           styles.input,
+          isFocused && styles.inputFocused,
           filled && styles.inputFilled,
           { borderColor },
           { height: rows * 24 },
@@ -44,7 +49,9 @@ function TextArea({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={FOREGROUND_DISABLED}
+        placeholderTextColor={FOREGROUND_NEUTRAL_SUBTLE}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
         maxLength={maxLength}
         multiline
         textAlignVertical="top"
@@ -64,23 +71,27 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   input: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.body3,
     borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
+    borderRadius: 12,
+    padding: 15,
+    color: FOREGROUND_PRIMARY,
     outlineWidth: 0,
     ...({ outlineStyle: 'none' } as any),
+  },
+  inputFocused: {
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   inputFilled: {
     backgroundColor: FILL_NEUTRAL_SUBTLE,
   },
   helperText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     marginTop: 6,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   errorText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     marginTop: 6,
     color: FEEDBACK_NEGATIVE_BOLD,
   },

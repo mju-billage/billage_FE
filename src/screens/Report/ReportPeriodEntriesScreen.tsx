@@ -16,7 +16,6 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import AmountCard from '../../components/Data Display/Card/AmountCard';
 import CarouselIndicator from '../../components/Navigation/Carousel Indicator/CarouselIndicator';
-import Divider from '../../components/Data Display/Divider/Divider';
 import ReportEntryList from './ReportEntryList';
 import { formatDateDot } from '../../utils/dueDate';
 import { REPORT_DETAIL_PERIOD_LABEL } from '../../constants/reportScreenText';
@@ -43,7 +42,7 @@ function ReportPeriodEntriesScreen() {
   );
 
   return (
-    <ScreenContainer background="primary">
+    <ScreenContainer background="primary" edges={['top']}>
       <AppBar type="sub" title={reportTitle} onBackPress={() => navigation.goBack()} />
 
       <View style={styles.body}>
@@ -79,17 +78,15 @@ function ReportPeriodEntriesScreen() {
           <CarouselIndicator count={2} selectedIndex={cardIndex} />
         </View>
 
-        <View style={styles.dividerWrapper}>
-          <Divider />
+        <View style={styles.entryList}>
+          <ReportEntryList
+            sheet
+            entries={entries}
+            onPressEntry={entry =>
+              navigation.navigate('ReportEntryDetail', { ledgerName: entry.ledgerName, entry })
+            }
+          />
         </View>
-
-        <ReportEntryList
-          sheet
-          entries={entries}
-          onPressEntry={entry =>
-            navigation.navigate('ReportEntryDetail', { ledgerName: entry.ledgerName, entry })
-          }
-        />
       </View>
     </ScreenContainer>
   );
@@ -99,10 +96,10 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingTop: 16,
   },
   periodText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   carousel: {
@@ -116,9 +113,10 @@ const styles = StyleSheet.create({
   indicatorRow: {
     alignItems: 'center',
     marginTop: 12,
-    marginBottom: 8,
+    marginBottom: 16,
   },
-  dividerWrapper: {
+  entryList: {
+    flex: 1,
     marginHorizontal: -20,
   },
 });

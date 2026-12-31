@@ -35,6 +35,7 @@ import {
   LOGIN_FIND_PASSWORD_LABEL,
   LOGIN_GO_TO_SIGNUP_LABEL,
   LOGIN_INVALID_CREDENTIALS_ERROR,
+  LOGIN_EMAIL_FORMAT_ERROR,
   LOGIN_USER_NOT_FOUND_ERROR,
   LOGIN_INVALID_PASSWORD_ERROR,
   LOGIN_GENERIC_ERROR,
@@ -42,6 +43,7 @@ import {
   LOGIN_SOCIAL_NETWORK_ERROR,
   LOGIN_SOCIAL_PARSE_ERROR,
 } from '../constants/loginScreenText';
+import { isValidEmail } from '../utils/validators';
 
 type LoginNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -157,7 +159,14 @@ function LoginScreen() {
     }, { keepLockedOnSuccess: true });
   };
 
-  const handleLogin = () => performLogin({ email, password });
+  const handleLogin = () => {
+    if (!isValidEmail(email)) {
+      setLoginError(undefined);
+      setEmailError(LOGIN_EMAIL_FORMAT_ERROR);
+      return;
+    }
+    performLogin({ email, password });
+  };
 
   const handleSocialLogin = (provider: SocialType) => {
     setLoginError(undefined);
@@ -224,7 +233,7 @@ function LoginScreen() {
   return (
     <ScreenContainer
       background="secondary"
-      edges={['bottom']}
+      edges={['top', 'bottom']}
       style={styles.container}
       snackbar={
         <Snackbar
@@ -258,10 +267,11 @@ function LoginScreen() {
             }}
             placeholder={LOGIN_EMAIL_PLACEHOLDER}
             autoCapitalize="none"
+            autoCorrect={false}
             keyboardType="email-address"
             error={emailError}
+            containerStyle={styles.emailField}
           />
-          <View id="hv" style={{ height: 8}} />
           <TextField
             value={password}
             onChangeText={text => {
@@ -273,18 +283,18 @@ function LoginScreen() {
               setLoginError(undefined);
             }}
             placeholder={LOGIN_PASSWORD_PLACEHOLDER}
+            autoCorrect={false}
             secureToggle
             error={loginError}
+            containerStyle={styles.passwordField}
           />
         </View>
-        <View id="hv" style={{ height: 16}} />
         <Button
           label={LOGIN_SUBMIT_LABEL}
           onPress={handleLogin}
           disabled={isSubmitting || !email.trim() || !password.trim()}
           fullWidth
         />
-        <View id="hv" style={{ height: 16}} />
         <View style={styles.linkRow}>
           <TextButton
             label={LOGIN_FIND_PASSWORD_LABEL}
@@ -326,7 +336,7 @@ function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 80,
+    paddingTop: 88,
     paddingHorizontal: 20,
   },
   scroll: {
@@ -340,7 +350,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 9,
-    marginBottom: 48,
+    height: 34,
+    marginBottom: 32,
   },
   logoSymbol: {
     width: 29,
@@ -352,18 +363,26 @@ const styles = StyleSheet.create({
   },
   form: {
     width: '100%',
+    marginBottom: 32,
+  },
+  // 입력칸 48 + 16 = 다음 칸까지 64
+  emailField: {
+    marginBottom: 16,
+  },
+  passwordField: {
+    marginBottom: 0,
   },
   linkRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 16,
-    marginTop: 4,
+    marginTop: 28,
   },
   socialRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 16,
-    marginTop: 40,
+    marginTop: 28,
   },
 });
 

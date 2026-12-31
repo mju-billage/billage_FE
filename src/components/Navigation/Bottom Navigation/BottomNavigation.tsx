@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingVertical: 12,
-    paddingHorizontal: 8,
     paddingBottom: 24,
     boxShadow: SHADOW_GNB,
   },

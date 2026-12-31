@@ -30,90 +30,86 @@ Swagger 의 요청 형식과 같다(`src/services/authService.ts` socialLogin).
 - 같이 확인해 달라고 한 것: (1) 카카오 로그인 동의 항목에서 이메일이 필수인지
   (2) 앱의 네이티브 앱 키와 서버에 등록된 카카오 앱이 같은지 — 카카오
   디벨로퍼스 콘솔에서 확인.
+- v18부터 앱 ID(`com.kimdullbonglee.billage`)와 서명 키가 바뀌었다. 카카오
+  콘솔에 새 패키지명과 키 해시가 등록돼 있는지도 함께 확인한다.
 - 재현되면 이 항목에 다시 적고, 안 되면 지운다.
 
 ---
 
-## 2. 모임원 납부 내역 조회 API — 장부/정렬 쿼리 파라미터 없음
+## 2. 모임원 납부 내역 조회 API — 장부 필터(ledgerId) 없음
 
 **현상/생긴 경위**
 
-`GET /api/v1/groups/{groupId}/members/{memberId}/payments` (`memberService.getMemberPayments`)
-가 지금 `from`/`to`(기간)만 받는다. 디자인 QA 실측(더보기#200)으로
-`MemberPaymentHistoryScreen`에 필터바를 추가하면서 장부 선택 + 정렬순서(최신/과거)
-필터도 같이 넣었는데, 서버 파라미터가 없어서 **기간만 서버로 넘기고 장부
-필터링·정렬은 클라이언트(`MemberPaymentHistoryScreen.tsx`)에서 임시로 처리**했다.
-지금은 이 엔드포인트가 페이지네이션 없이 전체 목록을 한 번에 주기 때문에 클라이언트
-처리가 당장 깨지진 않지만, 모임원 1명의 납부 건수가 많아지면(장기 운영) 매번 전체
-목록을 받아 클라이언트에서 거르는 구조라 비효율적이고, 서버가 나중에 페이지네이션을
-넣으면 클라이언트 필터링 자체가 깨진다.
+`GET /api/v1/groups/{groupId}/members/{memberId}/payments` 에 `keyword`, `sort`,
+`page`, `size` 는 추가됐고 `ledgerId` 만 없다(2026-12-31 운영 API 문서 확인).
+`page`·`size` 를 보내지 않으면 서버가 전체를 내려주므로, 장부 필터와 정렬을
+앱에서 처리하는 지금 방식은 문제없이 동작한다. 급하지 않다.
 
 **물어볼 것**
 
-이 엔드포인트에 `ledgerId`(단일 장부 필터), `sort`(예: `paidAt,desc` /
-`paidAt,asc`) 쿼리 파라미터를 추가해줄 수 있는지.
+페이지 단위로 받게 될 때를 위해 `ledgerId` 를 추가해줄 수 있는지.
 
 **답이 오면 할 일**
 
-파라미터 추가되면 `memberService.ts`의 `MemberPaymentParams`에 `ledgerId`/`sort`
-추가하고, `MemberPaymentHistoryScreen.tsx`의 클라이언트 측 필터링·정렬 로직을
-제거하고 서버 호출로 옮긴다.
+`memberService.ts` 의 `MemberPaymentParams` 에 `ledgerId`/`sort`/`page` 를 추가하고
+`MemberPaymentHistoryScreen.tsx` 의 필터링·정렬·합계를 서버 값으로 옮긴다.
 
 ---
 
-## 3. 보관함 — 용량(byte) 필드 없음
+## 4. 입력값 검증 오류 — 사유 일부가 영어
 
 **현상/생긴 경위**
 
-디자인 QA 기대값: 보관함(`ArchiveListScreen`/`ArchiveDetailScreen`)에 각 보관 기록의
-데이터 용량을 표기해야 한다. 근데 `GET /api/v1/groups/{groupId}/archives`,
-`GET /api/v1/archives/{archiveId}` 응답(`ArchiveSummary`/`ArchiveDetail`,
-`src/types/archive.ts`, `src/services/archiveService.ts`)엔 `ledgerCount`/
-`entryCount`(개수)만 있고 용량 필드 자체가 없다. 참고로 현재 두 화면 다 이 개수
-필드를 실제로 화면에 렌더링하지도 않는 상태(죽은 데이터) — 용량 필드가 추가되면
-그 자리에 새로 표기하면 된다.
+`INVALID_REQUEST` 응답의 `fieldErrors[].reason` 이 요청 DTO 에 문구를 적지 않은
+항목은 영어로 온다. 예: `POST /api/v1/auth/login` 에 잘못된 이메일을 보내면
+`must be a well-formed email address`, 빈 비밀번호는 `must not be blank`
+(2026-12-31 운영 서버 확인). 앱은 한글이 든 사유만 보여주고, 없으면 "입력값을 다시
+확인해주세요."로 바꿔 보여준다.
 
 **물어볼 것**
 
-`ArchiveSummary`/`ArchiveDetail` 응답에 보관 기록의 데이터 용량(byte 등 단위)
-필드를 추가해줄 수 있는지.
+나머지 검증 항목에도 한국어 문구를 넣어줄 수 있는지.
 
 **답이 오면 할 일**
 
-필드 추가되면 `types/archive.ts`에 용량 필드 추가하고, `ArchiveListScreen.tsx`
-카드와 `ArchiveDetailScreen.tsx`에 용량 표기(적절한 단위로 포맷, 예: KB/MB)
-추가한다.
+앱 수정 없이 서버 문구가 그대로 보인다.
 
 ---
 
-## 4. 로그인 실패 — 코드 미분기 + 영문 메시지 추정
+## 5. 폴더 목록 — 장부 수정일(updatedAt) 필드 없음
 
 **현상/생긴 경위**
 
-디자인 QA(2026-11-14): 로그인 화면에서 아이디(이메일) 틀림/비밀번호 틀림
-구분 없이 같은 실패 메시지가 뜨고, 그 메시지가 영어로 보인다는 제보.
-
-`POST /api/v1/auth/login` 실패 시 프론트(`LoginScreen.tsx` performLogin)는
-이미 `USER_NOT_FOUND`/`INVALID_PASSWORD`/`INVALID_CREDENTIALS` 세 코드를
-각각 다른 한국어 메시지로 분기하도록 구현돼 있다(`loginScreenText.ts`,
-`apiErrorMessages.ts`). 세 코드 매칭 시엔 백엔드 `message` 값을 쓰지 않고
-프론트 상수를 쓰므로, 매칭되면 영어가 나올 수 없다.
-
-같은 메시지만 뜬다 → 백엔드가 이메일 미가입/비밀번호 불일치를 구분하지 않고
-같은 코드(아마 `INVALID_CREDENTIALS`) 하나만 내려주는 것으로 보인다.
-영어가 보인다 → 유일하게 백엔드 원문을 그대로 노출하는 경로는
-`toUserErrorMessage`의 `fieldErrors[0].reason`(`apiErrorMessages.ts`)이다.
-백엔드가 이 필드에 영문 텍스트를 채워 보내고 있을 가능성이 있다.
+디자인 QA 4차 기대값: 폴더 화면 장부 캡션에 처음엔 생성 날짜, 이후엔 최근 수정
+날짜를 보여준다. `GET /api/v1/groups/{groupId}/folder-items` 응답에는 `createdAt`
+만 있고 `updatedAt` 이 없어서(`src/services/folderService.ts`) 지금은 생성 날짜만
+표시한다. (2026-12-31 운영 API 문서에서 아직 없음 확인. 장부 상세 응답에는 있지만
+장부 이름·예산·폴더가 바뀔 때만 갱신되고 내역을 추가·수정해도 그대로다.)
 
 **물어볼 것**
 
-- 로그인 실패 시 이메일 미가입(`USER_NOT_FOUND`)과 비밀번호 불일치
-  (`INVALID_PASSWORD`)를 구분해서 코드를 내려줄 수 있는지.
-- `fieldErrors[].reason`(또는 `message`)에 영문 텍스트가 들어가는 케이스가
-  있는지, 있다면 한국어로 고쳐줄 수 있는지.
+folder-items 의 장부 항목에 `updatedAt`(내역 추가·수정도 반영되는 값)을 내려줄 수
+있는지.
 
 **답이 오면 할 일**
 
-코드가 분기되면 프론트는 추가 수정 없이 바로 기대 메시지가 뜬다(이미 분기
-구현돼 있음). 영어 원문이 더 나오면 `toUserErrorMessage`의 fieldErrors
-우선순위를 재검토한다.
+`FolderItemEntry` 에 `updatedAt` 을 추가하고 `FolderScreen.tsx`·
+`FolderSelectMoveScreen.tsx` 의 장부 캡션을 수정일 우선으로 바꾼다.
+
+---
+
+## 7. 내 프로필 — 전화번호 없음
+
+**현상/생긴 경위**
+
+시안 76:21275 의 "로그인 계정" 카드에는 이메일 아래에 전화번호가 있다.
+`GET /api/v1/auth/me` 응답에는 전화번호가 없고 가입 때도 받지 않는다(2026-12-31
+운영 API 문서 확인).
+
+**물어볼 것**
+
+회원 전화번호를 저장하고 내려줄 계획이 있는지. 없으면 시안에서 빼야 한다.
+
+**답이 오면 할 일**
+
+필드가 생기면 `MyProfileScreen.tsx` 에 전화번호 줄을 추가한다.

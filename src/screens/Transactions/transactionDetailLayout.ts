@@ -22,8 +22,8 @@ export const transactionDetailLayoutStyles = StyleSheet.create({
     color: FOREGROUND_PRIMARY,
   },
   amountSpacing: {
-    marginTop: 8,
-    marginBottom: 24,
+    marginTop: 4,
+    marginBottom: 28,
   },
   ledgerLockedHint: {
     ...TYPOGRAPHY.body3,
@@ -32,20 +32,38 @@ export const transactionDetailLayoutStyles = StyleSheet.create({
     marginBottom: 4,
   },
   dividerWrapper: {
-    marginTop: 12,
+    marginTop: 10,
   },
   section: {
-    marginTop: 24,
+    marginTop: 18,
+  },
+  receiptDetailSection: {
+    marginTop: 20,
   },
   sectionLabelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 16,
   },
   receiptSectionLabel: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
+  },
+  receiptDetailLabelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  receiptDetailLabel: {
+    ...TYPOGRAPHY.subtitle4,
     color: FOREGROUND_NEUTRAL_SUBTLE,
+  },
+  receiptDetailChevron: {
+    width: 16,
+    height: 16,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   receiptCount: {
     ...TYPOGRAPHY.body3,

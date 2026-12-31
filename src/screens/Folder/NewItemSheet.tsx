@@ -9,7 +9,7 @@ import {
 import { FOREGROUND_PRIMARY } from '../../constants/colors';
 
 const LEDGER_ICON = require('../../assets/icons/content/DocumentAdd.png');
-const FOLDER_ICON = require('../../assets/icons/action/Folder.png');
+const FOLDER_ICON = require('../../assets/icons/content/Folder Add.png');
 
 const NEW_ITEM_MENU_ITEMS: MenuItem[] = [
   { key: 'ledger', label: NEW_ITEM_SHEET_LEDGER_LABEL, icon: LEDGER_ICON },
@@ -47,7 +47,8 @@ const styles = StyleSheet.create({
   // 않게 마진으로 상쇄한다 — 실제 여백은 BottomSheet 쪽 20만 남는다.
   menuItem: {
     marginHorizontal: -20,
-    paddingVertical: 14,
+    paddingVertical: 12,
+    gap: 8,
   },
   menuIcon: {
     width: 24,

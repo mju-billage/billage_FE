@@ -47,6 +47,7 @@ import {
   API_NETWORK_ERROR_MESSAGE,
   NO_ACTIVE_GROUP_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -359,7 +360,7 @@ function FolderScreen() {
   const fieldOrGeneralError = (error: unknown, field: string): string => {
     if (error instanceof ApiError) {
       const fieldError = error.fieldErrors.find(fe => fe.field === field);
-      return fieldError?.reason ?? getApiErrorMessage(error.code, error.message);
+      return getKoreanReason(fieldError?.reason) ?? getApiErrorMessage(error.code, error.message);
     }
     return toErrorMessage(error);
   };
@@ -391,14 +392,12 @@ function FolderScreen() {
       />
 
       <View style={styles.body}>
-        <View style={styles.searchWrapper}>
-          <SearchField
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            onClear={() => setSearchQuery('')}
-            placeholder={FOLDER_SEARCH_PLACEHOLDER}
-          />
-        </View>
+        <SearchField
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onClear={() => setSearchQuery('')}
+          placeholder={FOLDER_SEARCH_PLACEHOLDER}
+        />
 
         {loadState === 'loading' && (
           <View style={styles.stateContainer}>
@@ -417,12 +416,14 @@ function FolderScreen() {
           <>
             <View style={styles.countRow}>
               <Text style={styles.countText}>{filteredItems.length} {FOLDER_COUNT_SUFFIX}</Text>
-              <IconButton
-                icon={PLUS_ICON}
-                iconSize={20}
-                iconColor={FOREGROUND_NEUTRAL_NORMAL}
-                onPress={() => setNewItemSheetVisible(true)}
-              />
+              <View style={styles.addButton}>
+                <IconButton
+                  icon={PLUS_ICON}
+                  iconSize={20}
+                  iconColor={FOREGROUND_NEUTRAL_NORMAL}
+                  onPress={() => setNewItemSheetVisible(true)}
+                />
+              </View>
             </View>
 
             {filteredItems.length === 0 ? (
@@ -443,6 +444,7 @@ function FolderScreen() {
             ) : (
               <FlatList
                 key={viewMode}
+                style={viewMode === 'list' ? styles.listFullWidth : undefined}
                 data={filteredItems}
                 keyExtractor={item => item.id}
                 numColumns={viewMode === 'grid' ? FOLDER_GRID_COLUMNS : 1}
@@ -568,21 +570,26 @@ function getDialogConfig(activeDialog: ActiveDialog) {
 const styles = StyleSheet.create({
   body: {
     flex: 1,
-    paddingTop: 16,
+    paddingTop: 8,
     paddingHorizontal: 20,
-  },
-  searchWrapper: {
-    marginBottom: 16,
   },
   countRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    height: 39,
+    marginTop: 2,
+    marginBottom: 3,
+  },
+  addButton: {
+    marginRight: -8,
   },
   countText: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_NORMAL,
+  },
+  listFullWidth: {
+    marginHorizontal: -20,
   },
   listContent: {
     paddingBottom: BOTTOM_NAVIGATION_HEIGHT + 24,
@@ -590,6 +597,7 @@ const styles = StyleSheet.create({
   gridRow: {
     justifyContent: 'flex-start',
     gap: FOLDER_GRID_COLUMN_GAP,
+    marginBottom: 4,
   },
   stateContainer: {
     flex: 1,
@@ -604,14 +612,14 @@ const styles = StyleSheet.create({
   emptyState: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 80,
+    paddingTop: 56,
   },
   emptyTitle: {
     ...TYPOGRAPHY.subtitle3,
     color: FOREGROUND_NEUTRAL_NORMAL,
   },
   emptySubtitle: {
-    marginTop: 6,
+    marginTop: 8,
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
