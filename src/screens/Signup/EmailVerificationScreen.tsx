@@ -115,13 +115,6 @@ function EmailVerificationScreen() {
     }
   };
 
-  const toConfirmErrorMessage = (error: unknown): string => {
-    if (error instanceof ApiError && error.fieldErrors.length > 0) {
-      return error.fieldErrors[0].reason;
-    }
-    return toUserErrorMessage(error, SIGNUP_GENERIC_ERROR);
-  };
-
   const handleNext = async () => {
     if (code.length !== CODE_LENGTH || confirmingRef.current) {
       return;
@@ -167,7 +160,7 @@ function EmailVerificationScreen() {
       if (error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED') {
         verifiedRef.current = false;
       }
-      setCodeError(toConfirmErrorMessage(error));
+      setCodeError(toUserErrorMessage(error, SIGNUP_GENERIC_ERROR));
     } finally {
       confirmingRef.current = false;
       setIsConfirming(false);

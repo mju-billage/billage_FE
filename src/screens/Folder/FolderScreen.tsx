@@ -47,6 +47,7 @@ import {
   API_NETWORK_ERROR_MESSAGE,
   NO_ACTIVE_GROUP_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -359,7 +360,7 @@ function FolderScreen() {
   const fieldOrGeneralError = (error: unknown, field: string): string => {
     if (error instanceof ApiError) {
       const fieldError = error.fieldErrors.find(fe => fe.field === field);
-      return fieldError?.reason ?? getApiErrorMessage(error.code, error.message);
+      return getKoreanReason(fieldError?.reason) ?? getApiErrorMessage(error.code, error.message);
     }
     return toErrorMessage(error);
   };

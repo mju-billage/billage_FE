@@ -102,6 +102,8 @@ export type EntryOcrItem = {
 
 export type EntryOcr = {
   items: EntryOcrItem[];
+  /** 영수증에 적힌 합계. 내역 금액과 다를 수 있다. */
+  totalAmount: number;
 };
 
 export type EntryDetail = {

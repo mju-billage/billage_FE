@@ -20,6 +20,7 @@ import {
   API_ERROR_DEFAULT_MESSAGE,
   API_NETWORK_ERROR_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -145,7 +146,10 @@ function ReportCreateByLedgerScreen() {
         if (error instanceof ApiError) {
           const titleFieldError = error.fieldErrors.find(fe => fe.field === 'title');
           if (titleFieldError) {
-            setTitleError(titleFieldError.reason);
+            setTitleError(
+              getKoreanReason(titleFieldError.reason) ??
+                getApiErrorMessage(error.code, error.message),
+            );
           } else {
             setFormError(getApiErrorMessage(error.code, error.message));
           }

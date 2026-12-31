@@ -14,6 +14,7 @@ type MembershipResponse = {
   membershipId: number;
   userId: number;
   name: string;
+  email: string | null;
   role: GroupRole;
   joinedAt: string;
   profileImageUrl?: string | null;
@@ -36,6 +37,7 @@ function toGroupMembership(
     groupId,
     userId: String(response.userId),
     name: response.name,
+    email: response.email,
     role: response.role,
     joinedAt: response.joinedAt,
     profileImageUrl:

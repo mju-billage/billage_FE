@@ -20,6 +20,7 @@ import {
   API_NETWORK_ERROR_MESSAGE,
   NO_ACTIVE_GROUP_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -189,8 +190,9 @@ function MemberEditScreen() {
             fe => fe.field === 'phoneNumber',
           );
           if (nameFieldError || phoneFieldError) {
-            setNameError(nameFieldError?.reason);
-            setPhoneError(phoneFieldError?.reason);
+            const codeMessage = getApiErrorMessage(error.code, error.message);
+            setNameError(nameFieldError && (getKoreanReason(nameFieldError.reason) ?? codeMessage));
+            setPhoneError(phoneFieldError && (getKoreanReason(phoneFieldError.reason) ?? codeMessage));
           } else {
             setFormError(getApiErrorMessage(error.code, error.message));
           }

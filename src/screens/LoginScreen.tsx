@@ -35,6 +35,7 @@ import {
   LOGIN_FIND_PASSWORD_LABEL,
   LOGIN_GO_TO_SIGNUP_LABEL,
   LOGIN_INVALID_CREDENTIALS_ERROR,
+  LOGIN_EMAIL_FORMAT_ERROR,
   LOGIN_USER_NOT_FOUND_ERROR,
   LOGIN_INVALID_PASSWORD_ERROR,
   LOGIN_GENERIC_ERROR,
@@ -42,6 +43,7 @@ import {
   LOGIN_SOCIAL_NETWORK_ERROR,
   LOGIN_SOCIAL_PARSE_ERROR,
 } from '../constants/loginScreenText';
+import { isValidEmail } from '../utils/validators';
 
 type LoginNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -157,7 +159,14 @@ function LoginScreen() {
     }, { keepLockedOnSuccess: true });
   };
 
-  const handleLogin = () => performLogin({ email, password });
+  const handleLogin = () => {
+    if (!isValidEmail(email)) {
+      setLoginError(undefined);
+      setEmailError(LOGIN_EMAIL_FORMAT_ERROR);
+      return;
+    }
+    performLogin({ email, password });
+  };
 
   const handleSocialLogin = (provider: SocialType) => {
     setLoginError(undefined);

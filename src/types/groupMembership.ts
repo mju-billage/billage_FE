@@ -5,6 +5,7 @@ export type GroupMembership = {
   groupId: string;
   userId: string;
   name: string;
+  email: string | null;
   role: GroupRole;
   joinedAt: string;
   profileImageUrl: string | null;

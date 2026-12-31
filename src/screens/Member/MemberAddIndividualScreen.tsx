@@ -18,6 +18,7 @@ import {
   API_ERROR_DEFAULT_MESSAGE,
   API_NETWORK_ERROR_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -113,8 +114,9 @@ function MemberAddIndividualScreen() {
             fe => fe.field === 'phoneNumber',
           );
           if (nameFieldError || phoneFieldError) {
-            setNameError(nameFieldError?.reason);
-            setPhoneError(phoneFieldError?.reason);
+            const codeMessage = getApiErrorMessage(error.code, error.message);
+            setNameError(nameFieldError && (getKoreanReason(nameFieldError.reason) ?? codeMessage));
+            setPhoneError(phoneFieldError && (getKoreanReason(phoneFieldError.reason) ?? codeMessage));
           } else {
             setFormError(getApiErrorMessage(error.code, error.message));
           }

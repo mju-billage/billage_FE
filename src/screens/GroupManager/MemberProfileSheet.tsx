@@ -91,6 +91,7 @@ function MemberProfileSheet({
   }
 
   const viewerIsOwner = getActiveGroup()?.myRole === 'OWNER';
+  const email = member.email || (member.isMe ? getCurrentUser()?.email : null);
 
   const closeAll = () => {
     setConfirmKind('none');
@@ -192,9 +193,11 @@ function MemberProfileSheet({
                 <Chip label={ALL_GROUPS_ROLE_TREASURER} removable={false} variant="badge" />
               )}
             </View>
-            {member.isMe && getCurrentUser()?.email && (
-              <Text style={styles.email}>{getCurrentUser()?.email}</Text>
-            )}
+            {email ? (
+              <Text style={styles.email} numberOfLines={1}>
+                {email}
+              </Text>
+            ) : null}
           </View>
         </View>
 
@@ -314,6 +317,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -4,
   },
   profileTextColumn: {
+    flexShrink: 1,
     gap: 6,
   },
   nameRow: {

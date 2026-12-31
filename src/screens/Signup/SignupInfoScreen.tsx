@@ -12,7 +12,11 @@ import ScreenContainer from '../../components/Layout/ScreenContainer';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import * as authService from '../../services/authService';
 import { ApiError } from '../../services/apiClient';
-import { toUserErrorMessage } from '../../constants/apiErrorMessages';
+import {
+  getApiErrorMessage,
+  getKoreanReason,
+  toUserErrorMessage,
+} from '../../constants/apiErrorMessages';
 import { EMAIL_VERIFICATION_SEND_FAILED_ERROR } from '../../constants/emailVerificationScreenText';
 import { isValidEmail, isValidPassword } from '../../utils/validators';
 import { FOREGROUND_PRIMARY } from '../../constants/colors';
@@ -106,7 +110,10 @@ function SignupInfoScreen() {
       if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
         setEmailServerError(SIGNUP_EMAIL_ALREADY_EXISTS_ERROR);
       } else if (error instanceof ApiError && error.fieldErrors.some(fe => fe.field === 'email')) {
-        setEmailServerError(error.fieldErrors.find(fe => fe.field === 'email')?.reason);
+        setEmailServerError(
+          getKoreanReason(error.fieldErrors.find(fe => fe.field === 'email')?.reason) ??
+            getApiErrorMessage(error.code, error.message),
+        );
       } else {
         showSnackbar(toUserErrorMessage(error, EMAIL_VERIFICATION_SEND_FAILED_ERROR));
       }

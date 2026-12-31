@@ -652,7 +652,7 @@ function TransactionDetailScreen() {
             </Pressable>
             {receiptDetailExpanded && (
               entry.ocr && entry.ocr.items.length > 0 ? (
-                <Receipt items={entry.ocr.items} total={entry.amount} />
+                <Receipt items={entry.ocr.items} total={entry.ocr.totalAmount} />
               ) : (
                 <Text style={styles.ocrEmptyText}>{TRANSACTION_RECEIPT_ITEMS_EMPTY_LABEL}</Text>
               )

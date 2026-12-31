@@ -36,6 +36,7 @@ import {
   API_NETWORK_ERROR_MESSAGE,
   NO_ACTIVE_GROUP_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -210,7 +211,7 @@ function FolderSelectMoveScreen() {
       } catch (error) {
         if (error instanceof ApiError) {
           const fieldError = error.fieldErrors.find(fe => fe.field === 'name');
-          setNewFolderError(fieldError?.reason ?? getApiErrorMessage(error.code, error.message));
+          setNewFolderError(getKoreanReason(fieldError?.reason) ?? getApiErrorMessage(error.code, error.message));
         } else {
           setNewFolderError(toErrorMessage(error));
         }

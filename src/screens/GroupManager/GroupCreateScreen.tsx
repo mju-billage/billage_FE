@@ -15,6 +15,7 @@ import {
   API_ERROR_DEFAULT_MESSAGE,
   API_NETWORK_ERROR_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -62,7 +63,7 @@ function GroupCreateScreen() {
           const nameFieldError = error.fieldErrors.find(
             fieldError => fieldError.field === 'name',
           );
-          setNameError(nameFieldError?.reason ?? getApiErrorMessage(error.code, error.message));
+          setNameError(getKoreanReason(nameFieldError?.reason) ?? getApiErrorMessage(error.code, error.message));
         } else {
           setNameError(API_ERROR_DEFAULT_MESSAGE);
         }

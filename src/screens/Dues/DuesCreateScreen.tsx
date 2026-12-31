@@ -39,6 +39,7 @@ import {
   API_ERROR_DEFAULT_MESSAGE,
   API_NETWORK_ERROR_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
   toUserErrorMessage,
 } from '../../constants/apiErrorMessages';
@@ -330,7 +331,10 @@ function DuesCreateScreen() {
           fe => fe.field === 'startDate' || fe.field === 'dueDate',
         );
         if (periodFieldError) {
-          setPeriodError(periodFieldError.reason);
+          setPeriodError(
+            getKoreanReason(periodFieldError.reason) ??
+              getApiErrorMessage(error.code, error.message),
+          );
           setStep('basic');
           return false;
         }

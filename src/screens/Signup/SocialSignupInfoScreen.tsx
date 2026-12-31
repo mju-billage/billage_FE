@@ -72,8 +72,6 @@ function SocialSignupInfoScreen() {
     } catch (error) {
       if (error instanceof ApiError && error.code === 'EMAIL_ALREADY_EXISTS') {
         setSignupError(SIGNUP_EMAIL_ALREADY_EXISTS_ERROR);
-      } else if (error instanceof ApiError && error.fieldErrors.length > 0) {
-        setSignupError(error.fieldErrors[0].reason);
       } else {
         setSignupError(toUserErrorMessage(error, SOCIAL_SIGNUP_GENERIC_ERROR));
       }

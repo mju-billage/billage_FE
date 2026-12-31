@@ -18,6 +18,7 @@ import {
   API_NETWORK_ERROR_MESSAGE,
   NO_ACTIVE_GROUP_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -44,7 +45,7 @@ import {
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
-import { formatDateDot } from '../../utils/dueDate';
+import { formatFileSize } from '../../utils/fileSize';
 
 const EDIT_ICON = require('../../assets/icons/action/Edit.png');
 const CLOSE_ICON = require('../../assets/icons/action/Close.png');
@@ -138,7 +139,7 @@ function ArchiveListScreen() {
         } catch (error) {
           if (error instanceof ApiError) {
             const fieldError = error.fieldErrors.find(fe => fe.field === 'title');
-            setDialogError(fieldError?.reason ?? getApiErrorMessage(error.code, error.message));
+            setDialogError(getKoreanReason(fieldError?.reason) ?? getApiErrorMessage(error.code, error.message));
           } else {
             setDialogError(toErrorMessage(error));
           }
@@ -233,9 +234,7 @@ function ArchiveListScreen() {
                     </Pressable>
                   </View>
                   <Text style={styles.cardMeta}>{formatArchivedAt(item.createdAt)}</Text>
-                  <Text style={styles.cardLedgerCount}>
-                    {formatDateDot(item.startDate)} - {formatDateDot(item.endDate)}
-                  </Text>
+                  <Text style={styles.cardSize}>{formatFileSize(item.sizeBytes)}</Text>
                   <Button
                     label={ARCHIVE_CARD_VIEW_LABEL}
                     hierarchy="secondary"
@@ -367,7 +366,7 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
-  cardLedgerCount: {
+  cardSize: {
     ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
     marginTop: 16,

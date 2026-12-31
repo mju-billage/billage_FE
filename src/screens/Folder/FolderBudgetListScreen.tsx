@@ -20,6 +20,7 @@ import {
   API_NETWORK_ERROR_MESSAGE,
   NO_ACTIVE_GROUP_MESSAGE,
   getApiErrorMessage,
+  getKoreanReason,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
@@ -123,7 +124,7 @@ function FolderBudgetListScreen() {
       } catch (error) {
         if (error instanceof ApiError) {
           const fieldError = error.fieldErrors.find(fe => fe.field === 'budget');
-          setBudgetError(fieldError?.reason ?? getApiErrorMessage(error.code, error.message));
+          setBudgetError(getKoreanReason(fieldError?.reason) ?? getApiErrorMessage(error.code, error.message));
         } else {
           setBudgetError(toErrorMessage(error));
         }
