@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
-import Avatar, { getSquircleRadius } from './Avatar';
+import Avatar, { RADIUS_BY_KEY } from './Avatar';
 import {
   BORDER_SECONDARY_SUBTLE,
-  FILL_SECONDARY_SUBTLER,
+  FILL_SECONDARY_SUBTLE,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
@@ -19,8 +19,8 @@ type AvatarListProps = {
   showIndicator?: boolean;
 };
 
-const AVATAR_SIZE = 28;
-const CORNER_RADIUS = getSquircleRadius(AVATAR_SIZE);
+const AVATAR_SIZE = 24;
+const CORNER_RADIUS = RADIUS_BY_KEY.sm;
 
 function AvatarList({
   members,
@@ -66,13 +66,13 @@ const styles = StyleSheet.create({
     borderRadius: CORNER_RADIUS,
   },
   avatarOverlap: {
-    marginLeft: -10,
+    marginLeft: -6,
   },
   overflow: {
     width: AVATAR_SIZE,
     height: AVATAR_SIZE,
     borderRadius: CORNER_RADIUS,
-    backgroundColor: FILL_SECONDARY_SUBTLER,
+    backgroundColor: FILL_SECONDARY_SUBTLE,
     borderWidth: 1,
     borderColor: BORDER_SECONDARY_SUBTLE,
     alignItems: 'center',

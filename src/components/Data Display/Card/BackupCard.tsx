@@ -1,7 +1,7 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Button from '../../Input/Button/Button';
 import CardBase from './CardBase';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../../constants/colors';
+import { FOREGROUND_NEUTRAL_SUBTLE, FOREGROUND_PRIMARY } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
 const EDIT_ICON = require('../../../assets/icons/action/Edit.png');
@@ -68,6 +68,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   smallIcon: {
     width: 16,

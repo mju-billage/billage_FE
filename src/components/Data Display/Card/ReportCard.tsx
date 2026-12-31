@@ -8,6 +8,7 @@ import {
   FILL_NEUTRAL_SUBTLE,
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -67,6 +68,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   dateRange: {
     ...TYPOGRAPHY.caption,
@@ -97,6 +99,7 @@ const styles = StyleSheet.create({
   },
   expense: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
     fontWeight: 'bold',
   },
 });

@@ -43,7 +43,9 @@ import {
   FEEDBACK_POSITIVE_BOLD,
   FILL_NEUTRAL_SUBTLE,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -206,20 +208,21 @@ function ReportByPeriodDetailScreen() {
             <Text style={styles.periodText}>
               {formatDateDot(report.startDate)} - {formatDateDot(report.endDate)}
             </Text>
-            <View style={styles.amountRow}>
-              <Text style={styles.amountLabel}>{REPORT_DETAIL_INCOME_LABEL}</Text>
-              <Text style={styles.headerIncome}>{formatWon(report.summary.totalIncome)}원</Text>
+            <View style={styles.cardDivider}>
+              <Divider />
             </View>
-            <View style={styles.amountRow}>
-              <Text style={styles.amountLabel}>{REPORT_DETAIL_EXPENSE_LABEL}</Text>
-              <Text style={styles.headerExpense}>{formatExpense(report.summary.totalExpense)}</Text>
+            <View style={styles.amountGroup}>
+              <View style={styles.amountRow}>
+                <Text style={styles.amountLabel}>{REPORT_DETAIL_INCOME_LABEL}</Text>
+                <Text style={styles.headerIncome}>{formatWon(report.summary.totalIncome)}원</Text>
+              </View>
+              <View style={styles.amountRow}>
+                <Text style={styles.amountLabel}>{REPORT_DETAIL_EXPENSE_LABEL}</Text>
+                <Text style={styles.headerExpense}>{formatExpense(report.summary.totalExpense)}</Text>
+              </View>
             </View>
           </CardBase>
         </Pressable>
-
-        <View style={styles.dividerWrapper}>
-          <Divider />
-        </View>
 
         {report.ledgers.length === 0 ? (
           <View style={styles.emptyState}>
@@ -274,8 +277,7 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 8,
+    paddingTop: 16,
   },
   stateContainer: {
     flex: 1,
@@ -293,11 +295,14 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   headerCard: {
-    marginTop: 24,
-    gap: 4,
+    marginTop: 29,
+    paddingVertical: 20,
   },
-  dividerWrapper: {
-    marginTop: 8,
+  cardDivider: {
+    marginVertical: 12,
+  },
+  amountGroup: {
+    gap: 4,
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -306,15 +311,17 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     flex: 1,
   },
   periodText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   amountRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
   amountLabel: {
     ...TYPOGRAPHY.subtitle3,
@@ -326,6 +333,7 @@ const styles = StyleSheet.create({
   },
   headerExpense: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   emptyState: {
     flex: 1,
@@ -337,22 +345,25 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   listContent: {
-    paddingTop: 8,
+    paddingTop: 16,
     paddingBottom: 24,
-    gap: 12,
+    gap: 8,
   },
   ledgerCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingVertical: 20,
+    paddingHorizontal: 16,
   },
   ledgerName: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   chevron: {
-    width: 20,
-    height: 20,
-    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
+    width: 24,
+    height: 24,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
 });
 

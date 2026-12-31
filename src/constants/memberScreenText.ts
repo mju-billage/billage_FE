@@ -1,6 +1,6 @@
 export const MEMBER_MANAGE_TITLE = '모임원 관리';
 export const MEMBER_MANAGE_SEARCH_PLACEHOLDER = '검색어를 입력해주세요.';
-export const MEMBER_MANAGE_COUNT_SUFFIX = '명';
+export const MEMBER_MANAGE_COUNT_SUFFIX = ' 명';
 export const MEMBER_MANAGE_EMPTY = '모임원을 추가하여 관리해보세요.';
 export const MEMBER_MANAGE_SEARCH_EMPTY = '검색 결과가 없어요.';
 export const MEMBER_MANAGE_ADD_MENU_LABEL = '모임원 추가';
@@ -48,7 +48,7 @@ export const SNACKBAR_MEMBER_BULK_ADDED_DESCRIPTION =
 
 export const MEMBER_MANAGE_DELETE_MENU_LABEL = '모임원 삭제';
 export const MEMBER_MANAGE_SELECT_ALL_LABEL = '전체 선택';
-export const MEMBER_MANAGE_SELECT_COUNT_SUFFIX = '명';
+export const MEMBER_MANAGE_SELECT_COUNT_SUFFIX = ' 명';
 export const MEMBER_MANAGE_DELETE_SUBMIT_SUFFIX = '명 삭제하기';
 
 export const MEMBER_DETAIL_TOTAL_PAID_LABEL = '총 납부 금액';
@@ -69,9 +69,9 @@ export const MEMBER_DELETE_CONFIRM_LABEL = '삭제';
 export const SNACKBAR_MEMBER_DELETED_SUFFIX = '명의 모임원이 삭제되었어요.';
 
 export const MEMBER_PAYMENT_HISTORY_TITLE = '납부 내역';
-export const MEMBER_PAYMENT_COUNT_SUFFIX = '건';
+export const MEMBER_PAYMENT_COUNT_SUFFIX = ' 건';
 export const MEMBER_PAYMENT_EMPTY = '납부 내역이 없어요.';
 export const MEMBER_PAYMENT_LOADING = '납부 내역을 불러오는 중이에요.';
 export const MEMBER_PAYMENT_LOADING_MORE = '불러오는 중이에요.';
-export const MEMBER_PAYMENT_FILTER_LEDGER_ADD_LABEL = '장부 선택하기';
+export const MEMBER_PAYMENT_FILTER_LEDGER_ADD_LABEL = '선택하기';
 export const MEMBER_PAYMENT_SEARCH_PLACEHOLDER = '내역명, 장부명을 입력해주세요.';

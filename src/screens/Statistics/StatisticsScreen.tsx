@@ -1,15 +1,14 @@
 import { useCallback, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
-import CardBase from '../../components/Data Display/Card/CardBase';
 import ProgressBar from '../../components/Feedback/Progress Bar/ProgressBar';
-import FolderItem from '../../components/Data Display/Folder/FolderItem';
 import Divider from '../../components/Data Display/Divider/Divider';
+import { FolderGraphic } from '../../components/Data Display/Folder/FolderItem';
 import { formatExpense, formatWon } from '../../utils/currency';
 import type {
   StatisticsBudgetUsageItem,
@@ -48,21 +47,23 @@ import {
   statisticsExpenseShareTitle,
 } from '../../constants/statisticsScreenText';
 import {
+  BACKGROUND_PRIMARY,
   BLUE_300,
   BLUE_500,
-  FILL_SECONDARY_SUBTLE,
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
   FOREGROUND_SECONDARY,
   GREY_300,
-  NAVY_800,
+  NAVY_500,
   YELLOW_500,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const CHEVRON_RIGHT_ICON = require('../../assets/icons/nav/Chevron Right.png');
+const CHEVRON_DOWN_ICON = require('../../assets/icons/nav/Chevron Down.png');
+const CHEVRON_UP_ICON = require('../../assets/icons/nav/Chevron Up.png');
 
 type StatisticsScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -70,7 +71,7 @@ type StatisticsScreenNavigationProp = NativeStackNavigationProp<
 >;
 type LoadState = 'loading' | 'error' | 'ready';
 
-const EXPENSE_SHARE_COLORS = [NAVY_800, YELLOW_500, BLUE_500, BLUE_300];
+const EXPENSE_SHARE_COLORS = [NAVY_500, YELLOW_500, BLUE_500, BLUE_300];
 
 function isEmptyOverview(overview: StatisticsOverview): boolean {
   return (
@@ -156,105 +157,114 @@ function StatisticsScreen() {
     return (
       <>
         {mostActiveLedger && (
-          <CardBase style={styles.card}>
-            <Text style={styles.cardTitle}>
-              {statisticsActiveTitle(mostActiveLedger.name)}
-            </Text>
-            <Text style={styles.cardSubtitle}>
-              {STATISTICS_ACTIVE_SUBTITLE_PREFIX}
-              {mostActiveLedger.recentEntryCount}
-              {STATISTICS_ACTIVE_SUBTITLE_SUFFIX}
-            </Text>
-
-            <View style={styles.ledgerRow}>
-              <View style={styles.ledgerRowItem}>
-                <FolderItem
-                  kind="ledger"
-                  iconVariant="folder"
-                  name={mostActiveLedger.name}
-                  subtitle=""
-                  layout="list"
-                  onPress={() =>
-                    navigation.navigate('LedgerDetail', {
-                      ledgerId: mostActiveLedger.ledgerId,
-                    })
-                  }
-                />
-              </View>
-              <Image source={CHEVRON_RIGHT_ICON} style={styles.ledgerRowChevron} />
-            </View>
-
-            <View style={styles.amountRow}>
-              <Text style={styles.amountLabel}>{STATISTICS_ACTIVE_INCOME_LABEL}</Text>
-              <Text style={[styles.amountValue, styles.incomeValue]}>
-                {mostActiveLedger.totalIncome > 0 ? '+' : ''}
-                {formatWon(mostActiveLedger.totalIncome)}원
+          <View style={styles.section}>
+            <View style={styles.sectionHeading}>
+              <Text style={styles.cardTitle}>
+                {statisticsActiveTitle(mostActiveLedger.name)}
               </Text>
-            </View>
-            <View style={styles.amountRow}>
-              <Text style={styles.amountLabel}>{STATISTICS_ACTIVE_EXPENSE_LABEL}</Text>
-              <Text style={[styles.amountValue, styles.expenseValue]}>
-                {formatExpense(mostActiveLedger.totalExpense)}
-              </Text>
-            </View>
-            <View style={styles.amountRow}>
-              <Text style={styles.amountLabel}>{STATISTICS_ACTIVE_BUDGET_LABEL}</Text>
-              <Text style={styles.amountValue}>
-                {mostActiveLedger.budget != null
-                  ? `${formatWon(mostActiveLedger.budget)}원`
-                  : STATISTICS_ACTIVE_BUDGET_UNSET}
+              <Text style={styles.cardSubtitle}>
+                {STATISTICS_ACTIVE_SUBTITLE_PREFIX}
+                {mostActiveLedger.recentEntryCount}
+                {STATISTICS_ACTIVE_SUBTITLE_SUFFIX}
               </Text>
             </View>
 
-            {mostActiveLedger.budget != null && (
-              <View style={styles.activeBudgetBar}>
-                <Text style={styles.activeBudgetPercent}>
-                  {Math.round(mostActiveLedger.budgetUsageRate ?? 0)}%
+            <View style={styles.activeData}>
+              <Pressable
+                style={styles.ledgerRow}
+                onPress={() =>
+                  navigation.navigate('LedgerDetail', {
+                    ledgerId: mostActiveLedger.ledgerId,
+                  })
+                }
+              >
+                <FolderGraphic hasItems />
+                <Text style={styles.ledgerRowName} numberOfLines={1}>
+                  {mostActiveLedger.name}
                 </Text>
-                <ProgressBar
-                  progress={Math.min(
-                    Math.max((mostActiveLedger.budgetUsageRate ?? 0) / 100, 0),
-                    1,
-                  )}
-                  style="square"
-                />
+                <Image source={CHEVRON_RIGHT_ICON} style={styles.ledgerRowChevron} />
+              </Pressable>
+
+              <View style={styles.amountGroup}>
+                <View style={styles.amountRow}>
+                  <Text style={styles.amountLabel}>{STATISTICS_ACTIVE_INCOME_LABEL}</Text>
+                  <Text style={[styles.amountValue, styles.incomeValue]}>
+                    {mostActiveLedger.totalIncome > 0 ? '+' : ''}
+                    {formatWon(mostActiveLedger.totalIncome)}원
+                  </Text>
+                </View>
+                <View style={styles.amountRow}>
+                  <Text style={styles.amountLabel}>{STATISTICS_ACTIVE_EXPENSE_LABEL}</Text>
+                  <Text style={[styles.amountValue, styles.expenseValue]}>
+                    {formatExpense(mostActiveLedger.totalExpense)}
+                  </Text>
+                </View>
+                <View style={styles.amountRow}>
+                  <Text style={styles.amountLabel}>{STATISTICS_ACTIVE_BUDGET_LABEL}</Text>
+                  <Text style={styles.amountValue}>
+                    {mostActiveLedger.budget != null
+                      ? `${formatWon(mostActiveLedger.budget)}원`
+                      : STATISTICS_ACTIVE_BUDGET_UNSET}
+                  </Text>
+                </View>
+
+                {mostActiveLedger.budget != null && (
+                  <View style={styles.activeBudgetBar}>
+                    <Text style={styles.activeBudgetPercent}>
+                      {Math.round(mostActiveLedger.budgetUsageRate ?? 0)}%
+                    </Text>
+                    <ProgressBar
+                      progress={Math.min(
+                        Math.max((mostActiveLedger.budgetUsageRate ?? 0) / 100, 0),
+                        1,
+                      )}
+                      style="round"
+                    />
+                  </View>
+                )}
               </View>
-            )}
-          </CardBase>
+            </View>
+          </View>
         )}
 
         {mostActiveLedger && budgetUsage.length > 0 && (
-          <View style={styles.dividerWrapper}>
-            <Divider variant="thick" color={FILL_SECONDARY_SUBTLE} />
-          </View>
+          <View style={styles.sectionDivider} />
         )}
 
         {budgetUsage.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{STATISTICS_BUDGET_USAGE_TITLE}</Text>
-            {visibleBudgetUsage.map(item => (
-              <BudgetUsageRow key={item.ledgerId} item={item} />
-            ))}
+            <View style={styles.rowList}>
+              {visibleBudgetUsage.map(item => (
+                <BudgetUsageRow key={item.ledgerId} item={item} />
+              ))}
+            </View>
             {budgetUsage.length > STATISTICS_BUDGET_USAGE_COLLAPSED_COUNT && (
-              <Button
-                label={
-                  budgetUsageExpanded
-                    ? STATISTICS_BUDGET_USAGE_COLLAPSE_LABEL
-                    : STATISTICS_BUDGET_USAGE_EXPAND_LABEL
-                }
-                onPress={() => setBudgetUsageExpanded(prev => !prev)}
-                hierarchy="tertiary"
-                style={styles.expandButton}
-              />
+              <>
+                <Divider />
+                <Pressable
+                  style={styles.expandButton}
+                  hitSlop={16}
+                  onPress={() => setBudgetUsageExpanded(prev => !prev)}
+                >
+                  <Text style={styles.expandLabel}>
+                    {budgetUsageExpanded
+                      ? STATISTICS_BUDGET_USAGE_COLLAPSE_LABEL
+                      : STATISTICS_BUDGET_USAGE_EXPAND_LABEL}
+                  </Text>
+                  <Image
+                    source={budgetUsageExpanded ? CHEVRON_UP_ICON : CHEVRON_DOWN_ICON}
+                    style={styles.expandIcon}
+                  />
+                </Pressable>
+              </>
             )}
           </View>
         )}
 
-        {budgetUsage.length > 0 && expenseShare.items.length > 0 && topExpenseLedgerName && (
-          <View style={styles.dividerWrapper}>
-            <Divider color={FILL_SECONDARY_SUBTLE} />
-          </View>
-        )}
+        {(mostActiveLedger || budgetUsage.length > 0) &&
+          expenseShare.items.length > 0 &&
+          topExpenseLedgerName && <View style={styles.sectionDivider} />}
 
         {expenseShare.items.length > 0 && topExpenseLedgerName && (
           <View style={styles.section}>
@@ -265,32 +275,37 @@ function StatisticsScreen() {
               {expenseShare.items.map((item, index) => (
                 <View
                   key={item.ledgerId ?? STATISTICS_EXPENSE_SHARE_OTHERS_NAME}
-                  style={{
-                    flexGrow: Math.max(item.share, 1),
-                    backgroundColor: expenseShareColor(item, index),
-                  }}
+                  style={[
+                    styles.stackedBarSegment,
+                    {
+                      flexGrow: Math.max(item.share, 1),
+                      backgroundColor: expenseShareColor(item, index),
+                    },
+                  ]}
                 />
               ))}
             </View>
-            {expenseShare.items.map((item, index) => (
-              <View key={item.ledgerId ?? STATISTICS_EXPENSE_SHARE_OTHERS_NAME} style={styles.expenseShareRow}>
-                <View style={styles.expenseShareNameGroup}>
-                  <View
-                    style={[
-                      styles.expenseShareDot,
-                      { backgroundColor: expenseShareColor(item, index) },
-                    ]}
-                  />
-                  <View style={styles.expenseShareNameColumn}>
-                    <Text style={styles.expenseShareName}>{item.name}</Text>
-                    <Text style={styles.expenseSharePercent}>{item.share}%</Text>
+            <View style={styles.rowList}>
+              {expenseShare.items.map((item, index) => (
+                <View key={item.ledgerId ?? STATISTICS_EXPENSE_SHARE_OTHERS_NAME} style={styles.expenseShareRow}>
+                  <View style={styles.expenseShareNameGroup}>
+                    <View
+                      style={[
+                        styles.expenseShareDot,
+                        { backgroundColor: expenseShareColor(item, index) },
+                      ]}
+                    />
+                    <View style={styles.expenseShareNameColumn}>
+                      <Text style={styles.expenseShareName}>{item.name}</Text>
+                      <Text style={styles.expenseSharePercent}>{item.share}%</Text>
+                    </View>
                   </View>
+                  <Text style={styles.expenseShareAmount}>
+                    {formatExpense(item.totalExpense)}
+                  </Text>
                 </View>
-                <Text style={styles.expenseShareAmount}>
-                  {formatExpense(item.totalExpense)}
-                </Text>
-              </View>
-            ))}
+              ))}
+            </View>
           </View>
         )}
       </>
@@ -320,7 +335,7 @@ function StatisticsScreen() {
       )}
 
       {loadState === 'ready' && (
-        <View style={styles.scrollContent}>{renderBody()}</View>
+        <ScrollView contentContainerStyle={styles.scrollContent}>{renderBody()}</ScrollView>
       )}
     </ScreenContainer>
   );
@@ -344,10 +359,7 @@ function BudgetUsageRow({ item }: { item: StatisticsBudgetUsageItem }) {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    gap: 24,
+    flexGrow: 1,
   },
   stateContainer: {
     flex: 1,
@@ -362,7 +374,8 @@ const styles = StyleSheet.create({
   emptyState: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 80,
+    paddingHorizontal: 20,
+    paddingTop: 96,
   },
   emptyTitle: {
     ...TYPOGRAPHY.subtitle3,
@@ -374,9 +387,8 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_SUBTLE,
     textAlign: 'center',
   },
-  card: {
-    gap: 8,
-    padding: 20,
+  sectionHeading: {
+    gap: 2,
   },
   cardTitle: {
     ...TYPOGRAPHY.h3,
@@ -385,23 +397,32 @@ const styles = StyleSheet.create({
   cardSubtitle: {
     ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginBottom: 4,
+  },
+  activeData: {
+    gap: 16,
   },
   ledgerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
   },
-  ledgerRowItem: {
+  ledgerRowName: {
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     flex: 1,
   },
   ledgerRowChevron: {
-    width: 20,
-    height: 20,
-    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
+    width: 24,
+    height: 24,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
+  },
+  amountGroup: {
+    gap: 4,
   },
   amountRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
   amountLabel: {
     ...TYPOGRAPHY.subtitle3,
@@ -417,25 +438,43 @@ const styles = StyleSheet.create({
     color: FOREGROUND_PRIMARY,
   },
   activeBudgetBar: {
-    marginTop: 8,
+    marginTop: 4,
   },
   activeBudgetPercent: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.overline,
     color: FOREGROUND_NEUTRAL_SUBTLE,
     alignSelf: 'flex-end',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   section: {
-    gap: 12,
+    padding: 20,
+    gap: 20,
   },
-  dividerWrapper: {
-    marginVertical: 8,
+  sectionDivider: {
+    height: 16,
+    backgroundColor: BACKGROUND_PRIMARY,
+  },
+  rowList: {
+    gap: 16,
   },
   sectionTitle: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
   },
   expandButton: {
     alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  expandLabel: {
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
+  },
+  expandIcon: {
+    width: 16,
+    height: 16,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   budgetUsageRow: {
     flexDirection: 'row',
@@ -443,18 +482,20 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   budgetUsageName: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle4,
     color: FOREGROUND_NEUTRAL_NORMAL,
-    width: 64,
+    width: 48,
   },
   budgetUsageBar: {
     flex: 1,
   },
   stackedBar: {
     flexDirection: 'row',
-    height: 12,
-    borderRadius: 6,
-    overflow: 'hidden',
+    height: 25,
+    gap: 4,
+  },
+  stackedBarSegment: {
+    borderRadius: 2,
   },
   expenseShareRow: {
     flexDirection: 'row',
@@ -465,7 +506,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 8,
   },
   expenseShareDot: {
     width: 4,
@@ -474,13 +515,15 @@ const styles = StyleSheet.create({
   },
   expenseShareNameColumn: {
     flex: 1,
+    gap: 2,
   },
   expenseShareName: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   expenseSharePercent: {
-    ...TYPOGRAPHY.caption,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    ...TYPOGRAPHY.body2,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   expenseShareAmount: {
     ...TYPOGRAPHY.subtitle3,

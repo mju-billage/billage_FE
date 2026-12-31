@@ -43,7 +43,9 @@ import {
   FEEDBACK_POSITIVE_BOLD,
   FILL_NEUTRAL_SUBTLE,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -213,7 +215,7 @@ function ReportByLedgerDetailScreen() {
                   })
                 }
               >
-                <CardBase>
+                <CardBase style={styles.ledgerCard}>
                   <View style={styles.ledgerTitleRow}>
                     <Text style={styles.ledgerName} numberOfLines={1}>
                       {item.ledgerName}
@@ -258,8 +260,7 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 8,
+    paddingTop: 16,
   },
   stateContainer: {
     flex: 1,
@@ -277,15 +278,16 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   headerCard: {
-    marginTop: 24,
-    gap: 4,
+    marginTop: 29,
+    paddingVertical: 20,
   },
   periodText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   headerTitle: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   emptyState: {
     flex: 1,
@@ -297,9 +299,12 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   listContent: {
-    paddingTop: 8,
+    paddingTop: 16,
     paddingBottom: 24,
-    gap: 12,
+    gap: 8,
+  },
+  ledgerCard: {
+    paddingVertical: 20,
   },
   ledgerTitleRow: {
     flexDirection: 'row',
@@ -313,6 +318,7 @@ const styles = StyleSheet.create({
   amountRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
   amountLabel: {
     ...TYPOGRAPHY.subtitle3,
@@ -320,10 +326,11 @@ const styles = StyleSheet.create({
   },
   ledgerName: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     flex: 1,
   },
   ledgerDivider: {
-    marginVertical: 8,
+    marginVertical: 12,
   },
   ledgerIncome: {
     ...TYPOGRAPHY.subtitle1,
@@ -331,11 +338,12 @@ const styles = StyleSheet.create({
   },
   ledgerExpense: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   chevron: {
-    width: 20,
-    height: 20,
-    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
+    width: 24,
+    height: 24,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
 });
 

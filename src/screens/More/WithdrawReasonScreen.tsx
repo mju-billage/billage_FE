@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   heading: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.h3,
     color: FOREGROUND_PRIMARY,
     marginBottom: 16,
   },
@@ -204,10 +204,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 14,
+    paddingVertical: 12,
   },
   reasonLabel: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.body2,
+    color: FOREGROUND_PRIMARY,
   },
   etcFieldWrapper: {
     marginBottom: 8,

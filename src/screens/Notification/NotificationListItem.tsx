@@ -1,16 +1,24 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import type { NotificationItem } from '../../services/supportService';
+import { ImageSourcePropType, Pressable, StyleSheet, Text, View } from 'react-native';
+import GraphicIcon from '../../components/Data Display/Graphic Icon/GraphicIcon';
+import type {
+  NotificationCategory,
+  NotificationItem,
+} from '../../services/supportService';
 import { formatRelativeTime } from '../../utils/relativeTime';
 import {
-  BORDER_NEUTRAL_NORMAL,
-  FILL_NEUTRAL_NORMAL,
-  FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
   NAVY_800,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
-const GRID_ICON = require('../../assets/icons/system/Grid.png');
+const CATEGORY_ICONS: Record<NotificationCategory, ImageSourcePropType> = {
+  APPROVAL: require('../../assets/icons/action/Check.png'),
+  DUES: require('../../assets/icons/action/Dues.png'),
+  GROUP_ACTIVITY: require('../../assets/icons/user/Member Add.png'),
+  NOTICE: require('../../assets/icons/system/Version.png'),
+  MARKETING: require('../../assets/icons/system/Version.png'),
+};
 const BRACKET_PATTERN = /(\[[^\]]+\])/g;
 
 type NotificationListItemProps = {
@@ -23,21 +31,21 @@ function NotificationListItem({ item, onPress }: NotificationListItemProps) {
 
   return (
     <Pressable style={styles.container} onPress={onPress}>
-      <View style={styles.iconBadge}>
-        <Image source={GRID_ICON} style={styles.icon} />
-      </View>
+      <GraphicIcon icon={CATEGORY_ICONS[item.category]} variant="secondary" size={32} />
       <View style={styles.content}>
-        <View style={styles.titleRow}>
+        <View style={styles.textColumn}>
           <Text style={[styles.title, !item.readAt && styles.titleUnread]}>
             {item.title}
           </Text>
-          <Text style={styles.time}>{formatRelativeTime(item.createdAt)}</Text>
+          <View>
+            {lines.map((line, index) => (
+              <Text key={index} style={styles.description}>
+                {renderHighlightedLine(line)}
+              </Text>
+            ))}
+          </View>
         </View>
-        {lines.map((line, index) => (
-          <Text key={index} style={styles.description}>
-            {renderHighlightedLine(line)}
-          </Text>
-        ))}
+        <Text style={styles.time}>{formatRelativeTime(item.createdAt)}</Text>
       </View>
     </Pressable>
   );
@@ -57,42 +65,31 @@ function renderHighlightedLine(line: string) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: BORDER_NEUTRAL_NORMAL,
-    gap: 12,
-  },
-  iconBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: FILL_NEUTRAL_NORMAL,
     alignItems: 'center',
-    justifyContent: 'center',
-  },
-  icon: {
-    width: 18,
-    height: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    gap: 12,
   },
   content: {
     flex: 1,
-  },
-  titleRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 4,
+    alignItems: 'flex-start',
+    gap: 2,
+  },
+  textColumn: {
+    flex: 1,
+    gap: 2,
   },
   title: {
     ...TYPOGRAPHY.subtitle3,
-    flexShrink: 1,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   titleUnread: {
     fontWeight: 'bold',
   },
   time: {
-    ...TYPOGRAPHY.body3,
-    color: FOREGROUND_DISABLED,
+    ...TYPOGRAPHY.caption,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   description: {
     ...TYPOGRAPHY.body3,

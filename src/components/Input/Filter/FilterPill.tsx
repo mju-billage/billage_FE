@@ -1,7 +1,7 @@
 import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
 import {
   BORDER_NEUTRAL_NORMAL,
-  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_SECONDARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
@@ -28,6 +28,8 @@ function FilterPill({ label, active, onPress, style }: FilterPillProps) {
 
 const styles = StyleSheet.create({
   pill: {
+    alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: BORDER_NEUTRAL_NORMAL,
     borderRadius: 12,
@@ -39,7 +41,7 @@ const styles = StyleSheet.create({
   },
   pillLabel: {
     ...TYPOGRAPHY.button,
-    color: FOREGROUND_NEUTRAL_NORMAL,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   pillLabelActive: {
     color: FOREGROUND_SECONDARY,

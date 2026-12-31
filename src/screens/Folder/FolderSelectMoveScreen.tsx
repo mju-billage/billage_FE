@@ -39,7 +39,6 @@ import {
   isNetworkError,
 } from '../../constants/apiErrorMessages';
 import {
-  FOLDER_COUNT_SUFFIX,
   FOLDER_EMPTY_SUBTITLE,
   FOLDER_NAME_MAX_LENGTH,
   FOLDER_SEARCH_PLACEHOLDER,
@@ -48,6 +47,7 @@ import {
   NEW_FOLDER_NAME_PLACEHOLDER,
   SELECT_MOVE_CONFIRM_LABEL,
   SELECT_MOVE_CONFIRM_SUFFIX,
+  SELECT_MOVE_COUNT_SUFFIX,
   SELECT_MOVE_EMPTY_TITLE,
   SELECT_MOVE_LOADING,
   SELECT_MOVE_RETRY_LABEL,
@@ -253,7 +253,7 @@ function FolderSelectMoveScreen() {
         </View>
 
         {loadState === 'ready' && filteredItems.length > 0 && (
-          <CountRow text={`${filteredItems.length}${FOLDER_COUNT_SUFFIX}`} />
+          <CountRow text={`${filteredItems.length}${SELECT_MOVE_COUNT_SUFFIX}`} />
         )}
 
         {loadState === 'loading' && (
@@ -344,14 +344,13 @@ function FolderSelectMoveScreen() {
 const styles = StyleSheet.create({
   body: {
     flex: 1,
-    paddingTop: 16,
+    paddingTop: 8,
   },
   searchWrapper: {
-    marginBottom: 16,
     paddingHorizontal: 20,
   },
   // 그리드는 화면 좌우 20 안쪽에 들어가지만, 리스트는 선택 시 배경이 화면 끝까지
-  // 꽉 차야 해서(마진 없음) FolderItem 자체의 좌우 패딩(24)만으로 여백을 준다.
+  // 꽉 차야 해서(마진 없음) FolderItem 자체의 좌우 패딩(20)만으로 여백을 준다.
   listContentGrid: {
     paddingHorizontal: 20,
     paddingBottom: 24,
@@ -362,6 +361,7 @@ const styles = StyleSheet.create({
   gridRow: {
     justifyContent: 'flex-start',
     gap: FOLDER_GRID_COLUMN_GAP,
+    marginBottom: 4,
   },
   stateContainer: {
     flex: 1,

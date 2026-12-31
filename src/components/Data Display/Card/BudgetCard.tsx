@@ -73,17 +73,18 @@ const styles = StyleSheet.create({
   },
   remainingLabel: {
     ...TYPOGRAPHY.subtitle1,
-    color: FOREGROUND_PRIMARY,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
+  // 카드 높이가 디자인의 140 이 되는 간격
   statRow: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    marginTop: 12,
-    marginBottom: 12,
+    marginTop: 8,
+    marginBottom: 8,
   },
   statColumn: {
     flex: 1,
-    gap: 4,
+    gap: 2,
   },
   statDividerWrapper: {
     marginHorizontal: 16,
@@ -94,6 +95,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
 });
 

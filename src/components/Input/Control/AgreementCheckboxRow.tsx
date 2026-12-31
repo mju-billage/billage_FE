@@ -1,6 +1,10 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import CheckBox from './CheckBox';
-import { FOREGROUND_NEUTRAL_SUBTLE, FOREGROUND_SECONDARY } from '../../../constants/colors';
+import {
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_SECONDARY,
+  FOREGROUND_PRIMARY,
+} from '../../../constants/colors';
 import {
   AGREEMENT_TAG_REQUIRED,
   AGREEMENT_TAG_OPTIONAL,
@@ -53,7 +57,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 12,
+    paddingVertical: 16,
   },
   tapArea: {
     flexDirection: 'row',
@@ -61,22 +65,27 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   checkboxSlot: {
-    marginRight: 12,
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
   },
   label: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_PRIMARY,
   },
   labelEmphasized: {
-    ...TYPOGRAPHY.subtitle1,
+    ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   tagRequired: {
     color: FOREGROUND_SECONDARY,
   },
   chevron: {
-    width: 16,
-    height: 16,
+    width: 20,
+    height: 20,
     tintColor: FOREGROUND_NEUTRAL_SUBTLE,
-    marginHorizontal: 4,
   },
 });
 

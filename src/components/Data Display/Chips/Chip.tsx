@@ -2,6 +2,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   FILL_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -11,12 +12,15 @@ type ChipProps = {
   label: string;
   removable?: boolean;
   onRemove?: () => void;
+  /** 'badge'면 Other/Badge 모양(34x20, 흐린 글자)으로 그린다(옵트인). */
+  variant?: 'default' | 'badge';
 };
 
-function Chip({ label, removable = true, onRemove }: ChipProps) {
+function Chip({ label, removable = true, onRemove, variant = 'default' }: ChipProps) {
+  const isBadge = variant === 'badge';
   return (
-    <View style={styles.chip}>
-      <Text style={styles.label}>{label}</Text>
+    <View style={[styles.chip, isBadge && styles.badge]}>
+      <Text style={[styles.label, isBadge && styles.badgeLabel]}>{label}</Text>
       {removable && (
         <Pressable onPress={onRemove} hitSlop={8}>
           <Image source={CLOSE_ICON} style={styles.icon} />
@@ -37,9 +41,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     height: 22,
   },
+  badge: {
+    justifyContent: 'center',
+    minWidth: 34,
+    height: 20,
+    paddingVertical: 2,
+  },
   label: {
     ...TYPOGRAPHY.chips,
     color: FOREGROUND_NEUTRAL_NORMAL,
+  },
+  badgeLabel: {
+    ...TYPOGRAPHY.badge,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   icon: {
     width: 12,

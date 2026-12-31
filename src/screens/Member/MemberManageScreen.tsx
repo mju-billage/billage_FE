@@ -15,6 +15,7 @@ import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import MemberMoreMenu from './MemberMoreMenu';
 import MemberAddSheet from './MemberAddSheet';
 import Divider from '../../components/Data Display/Divider/Divider';
+import CountRow from '../../components/Data Display/Lists/CountRow';
 import { getActiveGroup } from '../../types/group';
 import type { Member } from '../../types/member';
 import * as memberService from '../../services/memberService';
@@ -46,7 +47,12 @@ import {
   MEMBER_MANAGE_TITLE,
   SNACKBAR_MEMBER_DELETED_SUFFIX,
 } from '../../constants/memberScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const MENU_ICON = require('../../assets/icons/action/Menu Vertical.png');
@@ -257,15 +263,10 @@ function MemberManageScreen() {
         {loadState === 'ready' && (
           <>
             {mode === 'view' && (
-              <>
-                <Text style={styles.countText}>
-                  {members.length}
-                  {MEMBER_MANAGE_COUNT_SUFFIX}
-                </Text>
-                <View style={styles.dividerWrapper}>
-                  <Divider />
-                </View>
-              </>
+              <View style={styles.countSection}>
+                <CountRow text={`${members.length}${MEMBER_MANAGE_COUNT_SUFFIX}`} />
+                <Divider />
+              </View>
             )}
 
             {members.length === 0 ? (
@@ -278,14 +279,19 @@ function MemberManageScreen() {
               <FlatList
                 data={members}
                 keyExtractor={item => item.memberId}
-                contentContainerStyle={styles.listContent}
+                style={styles.deleteList}
+                contentContainerStyle={[styles.listContent, styles.deleteListContent]}
                 ListHeaderComponent={
                   <>
                     <View style={styles.selectAllRow}>
-                      <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
-                      <Text style={styles.selectAllLabel}>
-                        {MEMBER_MANAGE_SELECT_ALL_LABEL}
-                      </Text>
+                      <Pressable style={styles.selectAllToggle} onPress={toggleSelectAll}>
+                        <View style={styles.selectAllCheckBox}>
+                          <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
+                        </View>
+                        <Text style={styles.selectAllLabel}>
+                          {MEMBER_MANAGE_SELECT_ALL_LABEL}
+                        </Text>
+                      </Pressable>
                       <Text style={styles.selectAllCount}>
                         {members.length}
                         {MEMBER_MANAGE_SELECT_COUNT_SUFFIX}
@@ -378,15 +384,14 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 8,
+    paddingTop: 16,
   },
-  countText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginTop: 8,
+  countSection: {
+    marginTop: 16,
+    marginHorizontal: -20,
   },
   dividerWrapper: {
+    marginTop: 4,
     marginHorizontal: -20,
   },
   stateContainer: {
@@ -400,37 +405,59 @@ const styles = StyleSheet.create({
     color: FOREGROUND_DISABLED,
   },
   emptyState: {
-    flex: 1,
+    height: 117,
+    marginTop: 16,
     alignItems: 'center',
-    paddingTop: 80,
+    justifyContent: 'center',
   },
   emptyText: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   listContent: {
     paddingBottom: 24,
   },
+  deleteList: {
+    marginHorizontal: -20,
+  },
+  deleteListContent: {
+    paddingHorizontal: 20,
+  },
   row: {
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 8,
   },
   rowText: {
-    ...TYPOGRAPHY.body1,
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_PRIMARY,
   },
   selectAllRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 12,
+    height: 40,
+    marginTop: 20,
+  },
+  selectAllToggle: {
+    flex: 1,
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  selectAllCheckBox: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   selectAllLabel: {
-    ...TYPOGRAPHY.body2,
-    flex: 1,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   selectAllCount: {
     ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   footer: {
     paddingHorizontal: 20,

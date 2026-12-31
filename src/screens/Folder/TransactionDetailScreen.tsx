@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -62,6 +62,7 @@ import {
   ITEM_NAME_MAX_LENGTH,
   ITEM_NAME_SHEET_PLACEHOLDER,
   ITEM_NAME_SHEET_TITLE,
+  LEDGER_SELECT_SHEET_TITLE,
   MANAGER_SELECT_SHEET_TITLE,
   MEMO_MAX_LENGTH,
   MEMO_SHEET_PLACEHOLDER,
@@ -75,7 +76,11 @@ import {
   TEXT_INPUT_SHEET_EDIT_LABEL,
   TRANSACTION_REGISTER_RECEIPT_MAX,
 } from '../../constants/transactionScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_PRIMARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import Divider from '../../components/Data Display/Divider/Divider';
 import Receipt from '../../components/Data Display/Receipt/Receipt';
@@ -438,6 +443,27 @@ function TransactionDetailScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attachments.items, attachments.isUploading, editable]);
 
+  const { isFullScreen, returnToForm } = attachments;
+
+  // 촬영·스캔·갤러리 화면이 떠 있는 동안의 뒤로가기는 상세로 돌아온다. 평소에는 리스너를 안 건다.
+  useFocusEffect(
+    useCallback(() => {
+      if (!isFullScreen) {
+        return;
+      }
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        returnToForm();
+        return true;
+      });
+      return () => subscription.remove();
+    }, [isFullScreen, returnToForm]),
+  );
+
+  // 불러오기 분기보다 앞이어야 한다 — 뒤에서 load() 가 돌아도 스캔·갤러리 화면이 다시 마운트되지 않게.
+  if (attachments.stageView) {
+    return attachments.stageView;
+  }
+
   if (loadState === 'loading' || loadState === 'error') {
     return (
       <ScreenContainer background="secondary">
@@ -469,6 +495,10 @@ function TransactionDetailScreen() {
   const isDuesLinked = entry.duesExists;
   const canEdit = canEditDelete && !isDuesLinked && !isPending;
   const duesId = entry.duesId;
+  // 납부 마감으로 생긴 내역의 시안에는 담당자·증빙 자료가 없다. 고칠 수 있는 상태(승인 대기)거나
+  // 붙은 증빙이 있으면 잃는 게 생기므로 그대로 보여준다.
+  const showManagerRow = !isDuesLinked || editable;
+  const showReceiptSection = !isDuesLinked || editable || entry.receiptFiles.length > 0;
 
   return (
     <ScreenContainer
@@ -529,11 +559,13 @@ function TransactionDetailScreen() {
           value={itemNameValue}
           onPress={editable ? () => setActiveSheet('itemName') : undefined}
         />
-        <DetailFieldRow
-          label={TRANSACTION_MANAGER_LABEL}
-          value={managerValue}
-          onPress={editable ? handlePressManager : undefined}
-        />
+        {showManagerRow && (
+          <DetailFieldRow
+            label={TRANSACTION_MANAGER_LABEL}
+            value={managerValue}
+            onPress={editable ? handlePressManager : undefined}
+          />
+        )}
         <DetailFieldRow
           label={TRANSACTION_LEDGER_LABEL}
           value={ledgerNameValue}
@@ -551,69 +583,71 @@ function TransactionDetailScreen() {
           <Divider />
         </View>
 
-        <View style={layoutStyles.section}>
-          <View style={layoutStyles.sectionLabelRow}>
-            <Text style={layoutStyles.receiptSectionLabel}>{TRANSACTION_RECEIPT_LABEL}</Text>
-            <Text style={layoutStyles.receiptCount}>
-              <Text style={layoutStyles.receiptCountCurrent}>
-                {editable ? attachments.items.length : entry.receiptFiles.length}
+        {showReceiptSection && (
+          <View style={layoutStyles.section}>
+            <View style={layoutStyles.sectionLabelRow}>
+              <Text style={layoutStyles.receiptSectionLabel}>{TRANSACTION_RECEIPT_LABEL}</Text>
+              <Text style={layoutStyles.receiptCount}>
+                <Text style={layoutStyles.receiptCountCurrent}>
+                  {editable ? attachments.items.length : entry.receiptFiles.length}
+                </Text>
+                /{editable ? attachments.maxCount : TRANSACTION_REGISTER_RECEIPT_MAX}
               </Text>
-              /{editable ? attachments.maxCount : TRANSACTION_REGISTER_RECEIPT_MAX}
-            </Text>
-          </View>
-          {editable ? (
-            <View style={layoutStyles.thumbnailRow}>
-              <AttachmentAddButton
-                onPress={attachments.openAttachMenu}
-                disabled={attachments.items.length >= attachments.maxCount}
-              />
-              {attachments.items.map(item => (
-                <Pressable
-                  key={item.key}
-                  disabled={!item.sourceUrl}
-                  onPress={() =>
-                    item.sourceUrl &&
-                    navigation.navigate('TransactionReceiptDetail', { fileUrl: item.sourceUrl })
-                  }
-                >
-                  <Thumbnail
-                    size={ATTACHMENT_SIZE}
-                    imageUri={item.previewUri || undefined}
-                    imageUrl={item.previewUri ? undefined : item.sourceUrl}
-                    uploading={item.uploading}
-                    onRemove={() => attachments.requestRemove(item.key)}
-                  />
-                </Pressable>
-              ))}
             </View>
-          ) : (
-            entry.receiptFiles.length > 0 && (
+            {editable ? (
               <View style={layoutStyles.thumbnailRow}>
-                {entry.receiptFiles.map(file => (
+                <AttachmentAddButton
+                  onPress={attachments.openAttachMenu}
+                  disabled={attachments.items.length >= attachments.maxCount}
+                />
+                {attachments.items.map(item => (
                   <Pressable
-                    key={file.id}
+                    key={item.key}
+                    disabled={!item.sourceUrl}
                     onPress={() =>
-                      navigation.navigate('TransactionReceiptDetail', { fileUrl: file.url })
+                      item.sourceUrl &&
+                      navigation.navigate('TransactionReceiptDetail', { fileUrl: item.sourceUrl })
                     }
                   >
-                    <Thumbnail size={ATTACHMENT_SIZE} imageUrl={file.url} />
+                    <Thumbnail
+                      size={ATTACHMENT_SIZE}
+                      imageUri={item.previewUri || undefined}
+                      imageUrl={item.previewUri ? undefined : item.sourceUrl}
+                      uploading={item.uploading}
+                      onRemove={() => attachments.requestRemove(item.key)}
+                    />
                   </Pressable>
                 ))}
               </View>
-            )
-          )}
-        </View>
+            ) : (
+              entry.receiptFiles.length > 0 && (
+                <View style={layoutStyles.thumbnailRow}>
+                  {entry.receiptFiles.map(file => (
+                    <Pressable
+                      key={file.id}
+                      onPress={() =>
+                        navigation.navigate('TransactionReceiptDetail', { fileUrl: file.url })
+                      }
+                    >
+                      <Thumbnail size={ATTACHMENT_SIZE} imageUrl={file.url} />
+                    </Pressable>
+                  ))}
+                </View>
+              )
+            )}
+          </View>
+        )}
 
         {entry.receiptFiles.length > 0 && (
-          <View style={layoutStyles.section}>
+          <View style={layoutStyles.receiptDetailSection}>
             <Pressable
-              style={layoutStyles.sectionLabelRow}
+              style={layoutStyles.receiptDetailLabelRow}
               onPress={() => setReceiptDetailExpanded(expanded => !expanded)}
             >
-              <Text style={layoutStyles.receiptSectionLabel}>{TRANSACTION_RECEIPT_DETAIL_LABEL}</Text>
+              <Text style={layoutStyles.receiptDetailLabel}>{TRANSACTION_RECEIPT_DETAIL_LABEL}</Text>
               <Image
                 source={receiptDetailExpanded ? CHEVRON_UP_ICON : CHEVRON_DOWN_ICON}
-                style={styles.receiptDetailChevron}
+                style={layoutStyles.receiptDetailChevron}
               />
             </Pressable>
             {receiptDetailExpanded && (
@@ -627,11 +661,13 @@ function TransactionDetailScreen() {
         )}
 
         {isDuesLinked && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>
-              {entry.payerCount}
-              {TRANSACTION_PAYER_COUNT_SUFFIX}
-            </Text>
+          <View
+            style={[styles.section, !showReceiptSection && styles.payerSectionAfterDivider]}
+          >
+            <View style={styles.payerCountRow}>
+              <Text style={styles.payerCountText}>{entry.payerCount}</Text>
+              <Text style={styles.payerCountText}>{TRANSACTION_PAYER_COUNT_SUFFIX}</Text>
+            </View>
             {entry.payers.map(payer => (
               <View key={payer.memberId} style={styles.payerRow}>
                 <Text style={styles.payerName}>{payer.name}</Text>
@@ -702,14 +738,17 @@ function TransactionDetailScreen() {
             selectedKey={entry.manager.userId}
             onClose={() => setActiveSheet('none')}
             onSelect={handleSelectManager}
+            emptyGuide={null}
+            confirmLabel={TEXT_INPUT_SHEET_EDIT_LABEL}
           />
           <TransactionSingleSelectSheet
             visible={activeSheet === 'ledger'}
-            title={TRANSACTION_LEDGER_LABEL}
+            title={LEDGER_SELECT_SHEET_TITLE}
             options={ledgerOptions}
             selectedKey={entry.ledgerId}
             onClose={() => setActiveSheet('none')}
             onSelect={handleSelectLedger}
+            emptyGuide={null}
           />
           {attachments.sheetsAndDialogs}
           <Dialog
@@ -718,6 +757,8 @@ function TransactionDetailScreen() {
             description={SCAN_APPLY_CONFIRM_DESCRIPTION}
             cancelLabel={SCAN_APPLY_CANCEL_LABEL}
             confirmLabel={SCAN_APPLY_CONFIRM_LABEL}
+            // 증빙 PATCH 가 도는 중에 누르면 잠금에 걸려 날짜 수정이 말없이 버려진다.
+            confirmDisabled={isPatching}
             onCancel={handleCancelScanApply}
             onConfirm={handleConfirmScanApply}
           />
@@ -752,20 +793,30 @@ const styles = StyleSheet.create({
   section: {
     marginTop: 24,
   },
-  sectionLabel: {
-    ...TYPOGRAPHY.subtitle4,
+  payerSectionAfterDivider: {
+    marginTop: 22,
+  },
+  payerCountRow: {
+    flexDirection: 'row',
+    gap: 2,
     marginBottom: 12,
+  },
+  payerCountText: {
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   payerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    paddingVertical: 18,
   },
   payerName: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_PRIMARY,
   },
   payerAmount: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_PRIMARY,
   },
   footer: {
     paddingHorizontal: 20,
@@ -774,11 +825,6 @@ const styles = StyleSheet.create({
   ocrEmptyText: {
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_DISABLED,
-  },
-  receiptDetailChevron: {
-    width: 20,
-    height: 20,
-    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
 });
 

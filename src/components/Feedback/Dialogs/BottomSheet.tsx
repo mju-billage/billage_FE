@@ -1,4 +1,11 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {
   SafeAreaProvider,
   initialWindowMetrics,
@@ -19,13 +26,29 @@ type BottomSheetProps = {
 
 function BottomSheetInner({ onClose, children }: Omit<BottomSheetProps, 'visible'>) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   return (
     <View style={styles.root}>
       <Pressable style={styles.backdrop} onPress={onClose} />
       <KeyboardStickyView style={styles.stickyWrapper}>
-        <View style={[styles.sheet, { paddingBottom: 32 + insets.bottom }]}>
+        <View
+          style={[
+            styles.sheet,
+            { maxHeight: height - insets.top, paddingBottom: 16 + insets.bottom },
+          ]}
+        >
           <View style={styles.handle} />
-          {children}
+          {/* 화면보다 긴 시트만 스크롤된다. 좌우 여백은 여기 둬야 음수 마진 자식이 안 잘린다. */}
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            bounces={false}
+            overScrollMode="never"
+            showsVerticalScrollIndicator={false}
+          >
+            {children}
+          </ScrollView>
         </View>
       </KeyboardStickyView>
     </View>
@@ -65,8 +88,13 @@ const styles = StyleSheet.create({
     backgroundColor: FILL_NEUTRAL_SUBTLE,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    paddingHorizontal: 20,
     paddingTop: 12,
+  },
+  scroll: {
+    flexGrow: 0,
+  },
+  content: {
+    paddingHorizontal: 20,
   },
   handle: {
     alignSelf: 'center',

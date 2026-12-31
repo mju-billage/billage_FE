@@ -192,6 +192,7 @@ function FolderBudgetListScreen() {
         visible={editingLedger !== null}
         ledgerName={editingLedger?.name ?? ''}
         value={budgetInput}
+        initialValue={editingLedger?.budget != null ? String(editingLedger.budget) : ''}
         error={budgetError}
         isSaving={isSaving}
         onChangeValue={(next, error) => {
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 24,
-    gap: 12,
+    gap: 8,
   },
   card: {
     padding: 16,
@@ -221,7 +222,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   cardName: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle4,
     color: FOREGROUND_PRIMARY,
     flexShrink: 1,
   },
@@ -231,8 +232,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   cardValue: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_NORMAL,
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_PRIMARY,
   },
   cardChevron: {
     width: 16,
@@ -252,7 +253,7 @@ const styles = StyleSheet.create({
   emptyState: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 80,
+    paddingTop: 72,
     paddingHorizontal: 20,
   },
   emptyTitle: {
@@ -260,7 +261,7 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_NORMAL,
   },
   emptySubtitle: {
-    marginTop: 6,
+    marginTop: 8,
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },

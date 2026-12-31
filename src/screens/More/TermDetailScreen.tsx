@@ -70,9 +70,7 @@ function TermDetailScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.appBarClip}>
-        <AppBar type="sub" title={route.params.title} onBackPress={() => navigation.goBack()} />
-      </View>
+      <AppBar type="sub" title={route.params.title} onBackPress={() => navigation.goBack()} />
       <View style={styles.stateContainer}>
         <Text style={styles.stateText}>
           {loadState === 'loading' ? TERM_DETAIL_LOADING : errorMessage}
@@ -93,11 +91,6 @@ function TermDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  appBarClip: {
-    height: 48,
-    overflow: 'hidden',
-    justifyContent: 'center',
   },
   stateContainer: {
     flex: 1,

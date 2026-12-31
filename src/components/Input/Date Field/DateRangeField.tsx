@@ -48,8 +48,9 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
-    borderWidth: 1.5,
+    paddingHorizontal: 15,
+    paddingVertical: 15,
+    borderWidth: 1,
     borderRadius: 12,
     borderColor: BORDER_NEUTRAL_NORMAL,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
@@ -73,6 +74,7 @@ const styles = StyleSheet.create({
   icon: {
     width: 16,
     height: 16,
+    marginLeft: 8,
     tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
 });

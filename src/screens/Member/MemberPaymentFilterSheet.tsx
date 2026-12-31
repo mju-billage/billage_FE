@@ -177,24 +177,28 @@ function MemberPaymentFilterSheet({
             <FilterChip
               label={FILTER_PERIOD_1MONTH}
               showIcon={false}
+              style={styles.periodChip}
               active={draft.period === '1month'}
               onPress={() => togglePeriod('1month')}
             />
             <FilterChip
               label={FILTER_PERIOD_3MONTH}
               showIcon={false}
+              style={styles.periodChip}
               active={draft.period === '3month'}
               onPress={() => togglePeriod('3month')}
             />
             <FilterChip
               label={FILTER_PERIOD_6MONTH}
               showIcon={false}
+              style={styles.periodChip}
               active={draft.period === '6month'}
               onPress={() => togglePeriod('6month')}
             />
             <FilterChip
               label={FILTER_PERIOD_CUSTOM}
               showIcon={false}
+              style={styles.periodChip}
               active={draft.period === 'custom'}
               onPress={() => togglePeriod('custom')}
             />
@@ -321,6 +325,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     ...TYPOGRAPHY.subtitle2,
+    lineHeight: 19,
     color: FOREGROUND_PRIMARY,
     marginBottom: 12,
   },
@@ -340,9 +345,19 @@ const styles = StyleSheet.create({
   },
   ledgerAddChip: {
     alignSelf: 'stretch',
+    height: 44,
+    paddingVertical: 0,
+  },
+  periodChip: {
+    flex: 1,
+    height: 44,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
   },
   pillFill: {
     flex: 1,
+    height: 44,
+    paddingVertical: 0,
   },
   dateRangeFieldWrapper: {
     marginTop: 8,
@@ -350,7 +365,7 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 24,
+    marginTop: 36,
   },
   resetButton: {
     width: 75,

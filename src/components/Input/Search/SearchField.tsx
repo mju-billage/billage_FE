@@ -56,7 +56,7 @@ function SearchField({
     >
       <TextInput
         ref={inputRef}
-        style={styles.input}
+        style={[styles.input, isFocused && styles.inputFocused]}
         cursorColor={FOREGROUND_SECONDARY}
         selectionColor={FOREGROUND_SECONDARY}
         value={value}
@@ -107,6 +107,9 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 0,
     color: FOREGROUND_PRIMARY,
+  },
+  inputFocused: {
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   icon: {
     width: 24,

@@ -9,7 +9,11 @@ import {
   LEDGER_SELECT_CREATE_NEW_LABEL,
   LEDGER_SELECT_EMPTY_GUIDE,
 } from '../../constants/transactionScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE, FOREGROUND_SECONDARY } from '../../constants/colors';
+import {
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
+  FOREGROUND_SECONDARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 export type SelectOption = { key: string; label: string };
@@ -21,6 +25,8 @@ type TransactionSingleSelectSheetProps = {
   selectedKey?: string;
   onClose: () => void;
   onSelect: (key: string) => void;
+  /** 목록이 비었을 때 문구(기본은 장부용). 장부가 아닌 시트나 아직 불러오는 중일 수 있는 곳은 null. */
+  emptyGuide?: string | null;
   emptyStateCreateLabel?: string;
   onPressEmptyStateCreate?: () => void;
   cancelLabel?: string;
@@ -34,12 +40,22 @@ function TransactionSingleSelectSheet({
   selectedKey,
   onClose,
   onSelect,
+  emptyGuide = LEDGER_SELECT_EMPTY_GUIDE,
   emptyStateCreateLabel,
   onPressEmptyStateCreate,
   cancelLabel = LEDGER_SELECT_CANCEL_LABEL,
   confirmLabel = LEDGER_SELECT_CONFIRM_LABEL,
 }: TransactionSingleSelectSheetProps) {
   const [draftKey, setDraftKey] = useState(selectedKey);
+
+  // 열 때마다 지금 적용된 값에서 시작한다(취소한 선택은 버린다). 렌더 중에 맞춰야 이전 선택이 한 프레임도 안 보인다.
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) {
+      setDraftKey(selectedKey);
+    }
+  }
 
   const handleConfirm = () => {
     if (draftKey) {
@@ -54,7 +70,7 @@ function TransactionSingleSelectSheet({
 
       {options.length === 0 ? (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyGuide}>{LEDGER_SELECT_EMPTY_GUIDE}</Text>
+          {emptyGuide != null && <Text style={styles.emptyGuide}>{emptyGuide}</Text>}
           {onPressEmptyStateCreate && (
             <Pressable
               onPress={onPressEmptyStateCreate}
@@ -93,7 +109,7 @@ function TransactionSingleSelectSheet({
           <Button
             label={confirmLabel}
             onPress={handleConfirm}
-            disabled={options.length > 0 && !draftKey}
+            disabled={!options.some(option => option.key === draftKey)}
             fullWidth
           />
         </View>
@@ -105,12 +121,13 @@ function TransactionSingleSelectSheet({
 const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.h3,
-    marginBottom: 16,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 8,
   },
   emptyState: {
     alignItems: 'center',
-    paddingTop: 48,
-    paddingBottom: 60,
+    paddingTop: 56,
+    paddingBottom: 56,
   },
   emptyGuide: {
     ...TYPOGRAPHY.body3,
@@ -127,12 +144,12 @@ const styles = StyleSheet.create({
   },
   list: {
     marginHorizontal: -20,
-    gap: 4,
   },
   footerRow: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 24,
+    marginTop: 28,
+    marginBottom: 4, // 시안은 버튼 아래 20 (BottomSheet 는 16)
   },
   cancelButton: {
     width: 75,

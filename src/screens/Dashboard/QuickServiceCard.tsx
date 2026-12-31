@@ -33,19 +33,18 @@ const styles = StyleSheet.create({
     boxShadow: SHADOW_CARD,
   },
   label: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_PRIMARY,
   },
   title: {
     ...TYPOGRAPHY.subtitle3,
-    marginTop: 2,
     color: FOREGROUND_PRIMARY,
   },
   graphic: {
     width: 40,
     height: 36,
     alignSelf: 'flex-end',
-    marginTop: 8,
+    marginTop: 6,
   },
 });
 

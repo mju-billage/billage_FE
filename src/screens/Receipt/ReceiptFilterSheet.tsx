@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import BottomSheet from '../../components/Feedback/Dialogs/BottomSheet';
 import Button from '../../components/Input/Button/Button';
-import TextButton from '../../components/Input/Button/TextButton';
 import FilterPill from '../../components/Input/Filter/FilterPill';
 import FilterChip from '../../components/Input/Filter/FilterChip';
+import DateRangeField from '../../components/Input/Date Field/DateRangeField';
 import Chip from '../../components/Data Display/Chips/Chip';
 import Calendar from '../../components/Data Display/Calendar/Calendar';
 import TransactionLedgerMultiSelectSheet from '../Transactions/TransactionLedgerMultiSelectSheet';
@@ -31,11 +31,9 @@ import {
   LEDGER_SELECT_CONFIRM_LABEL,
   LEDGER_SELECT_PREVIOUS_LABEL,
 } from '../../constants/transactionScreenText';
-import { FOREGROUND_NEUTRAL_NORMAL } from '../../constants/colors';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { nextRangeSelection } from '../../utils/calendarGrid';
-
-const CALENDAR_ICON = require('../../assets/icons/system/Calendar.png');
 
 type LedgerOption = { id: string; name: string };
 
@@ -47,6 +45,10 @@ type ReceiptFilterSheetProps = {
   onApply: (value: EntryListFilterValue) => void;
   onPressCreateNewLedger: () => void;
 };
+
+function toShortDate(dateKey?: string): string | undefined {
+  return dateKey ? dateKey.slice(2) : undefined;
+}
 
 function ReceiptFilterSheet({
   visible,
@@ -97,49 +99,43 @@ function ReceiptFilterSheet({
       <View style={styles.chipRow}>
         <FilterPill
           label={FILTER_PERIOD_1MONTH}
+          style={styles.periodPill}
           active={draft.period === '1month'}
           onPress={() => setDraft({ ...draft, period: '1month' })}
         />
         <FilterPill
           label={FILTER_PERIOD_3MONTH}
+          style={styles.periodPill}
           active={draft.period === '3month'}
           onPress={() => setDraft({ ...draft, period: '3month' })}
         />
         <FilterPill
           label={FILTER_PERIOD_6MONTH}
+          style={styles.periodPill}
           active={draft.period === '6month'}
           onPress={() => setDraft({ ...draft, period: '6month' })}
         />
         <FilterPill
           label={FILTER_PERIOD_CUSTOM}
+          style={styles.periodPill}
           active={draft.period === 'custom'}
           onPress={() => setDraft({ ...draft, period: 'custom' })}
         />
       </View>
 
       {draft.period === 'custom' && (
-        <TextButton
-          label={
-            draft.customStart && draft.customEnd
-              ? `${draft.customStart} ~ ${draft.customEnd}`
-              : FILTER_PERIOD_CUSTOM
-          }
-          hierarchy="secondary"
-          icon={CALENDAR_ICON}
-          onPress={() => setCalendarSheetVisible(true)}
-        />
+        <View style={styles.dateRangeFieldWrapper}>
+          <DateRangeField
+            startDate={toShortDate(draft.customStart)}
+            endDate={toShortDate(draft.customEnd)}
+            onPress={() => setCalendarSheetVisible(true)}
+          />
+        </View>
       )}
 
-      <Text style={styles.sectionLabel}>{FILTER_LEDGER_LABEL}</Text>
-      <View style={styles.chipRow}>
-        <FilterChip
-          label={FILTER_LEDGER_ADD_LABEL}
-          active={draft.ledgerIds.length > 0}
-          onPress={() => setLedgerSheetVisible(true)}
-        />
-      </View>
+      <Text style={[styles.sectionLabel, styles.sectionLabelSpaced]}>{FILTER_LEDGER_LABEL}</Text>
       {draft.ledgerIds.length > 0 && (
-        <View style={styles.chipRow}>
+        <View style={styles.ledgerChipRow}>
           {draft.ledgerIds.map(id => {
             const option = ledgerOptions.find(item => item.id === id);
             return option ? (
@@ -148,16 +144,24 @@ function ReceiptFilterSheet({
           })}
         </View>
       )}
+      <FilterChip
+        label={FILTER_LEDGER_ADD_LABEL}
+        active={draft.ledgerIds.length > 0}
+        style={styles.ledgerAddChip}
+        onPress={() => setLedgerSheetVisible(true)}
+      />
 
-      <Text style={styles.sectionLabel}>{FILTER_SORT_LABEL}</Text>
+      <Text style={[styles.sectionLabel, styles.sectionLabelSpaced]}>{FILTER_SORT_LABEL}</Text>
       <View style={styles.chipRow}>
         <FilterPill
           label={FILTER_SORT_LATEST}
+          style={styles.pillFill}
           active={draft.sort === 'latest'}
           onPress={() => setDraft({ ...draft, sort: 'latest' })}
         />
         <FilterPill
           label={FILTER_SORT_OLDEST}
+          style={styles.pillFill}
           active={draft.sort === 'oldest'}
           onPress={() => setDraft({ ...draft, sort: 'oldest' })}
         />
@@ -223,23 +227,49 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sectionLabel: {
-    ...TYPOGRAPHY.body3,
-    fontWeight: 'bold',
-    color: FOREGROUND_NEUTRAL_NORMAL,
-    marginTop: 16,
-    marginBottom: 10,
+    ...TYPOGRAPHY.subtitle2,
+    lineHeight: 19,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 12,
+  },
+  sectionLabelSpaced: {
+    marginTop: 24,
   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+  },
+  ledgerChipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
     marginBottom: 8,
+  },
+  ledgerAddChip: {
+    alignSelf: 'stretch',
+    height: 44,
+    paddingVertical: 0,
+  },
+  periodPill: {
+    flex: 1,
+    height: 44,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+  },
+  pillFill: {
+    flex: 1,
+    height: 44,
+    paddingVertical: 0,
+  },
+  dateRangeFieldWrapper: {
+    marginTop: 8,
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 24,
+    marginTop: 36,
   },
   resetButton: {
     width: 75,

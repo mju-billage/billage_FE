@@ -37,7 +37,11 @@ import {
   DUES_TAB_ALL,
   DUES_TAB_IN_PROGRESS,
 } from '../../constants/duesScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { BOTTOM_NAVIGATION_HEIGHT } from '../../components/Navigation/Bottom Navigation/BottomNavigation';
 
@@ -49,6 +53,13 @@ type LoadState = 'loading' | 'error' | 'ready';
 
 type DuesNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type DuesRouteProp = RouteProp<MainTabParamList, 'Dues'>;
+
+function statusRank(dues: DuesSummary): number {
+  if (dues.status === 'SCHEDULED') {
+    return 2;
+  }
+  return dues.status === 'CLOSED' || daysUntil(dues.dueDate) < 0 ? 1 : 0;
+}
 
 function toCardProps(dues: DuesSummary) {
   const daysLeft = daysUntil(dues.dueDate);
@@ -132,14 +143,9 @@ function DuesScreen() {
           });
         }
       }
-      const sorted = [...result].sort((a, b) => {
-        const aScheduled = a.status === 'SCHEDULED' ? 1 : 0;
-        const bScheduled = b.status === 'SCHEDULED' ? 1 : 0;
-        if (aScheduled !== bScheduled) {
-          return aScheduled - bScheduled;
-        }
-        return daysUntil(a.dueDate) - daysUntil(b.dueDate);
-      });
+      const sorted = [...result].sort(
+        (a, b) => statusRank(a) - statusRank(b) || daysUntil(a.dueDate) - daysUntil(b.dueDate),
+      );
       setDues(sorted);
       setLoadState('ready');
     } catch (error) {
@@ -206,15 +212,17 @@ function DuesScreen() {
       />
 
       <View style={styles.body}>
-        <Tabs
-          items={[
-            { label: DUES_TAB_ALL, value: 'all' },
-            { label: DUES_TAB_IN_PROGRESS, value: 'inProgress' },
-          ]}
-          value={filter}
-          onChange={setFilter}
-          showIcon={false}
-        />
+        <View style={styles.tabsWrapper}>
+          <Tabs
+            items={[
+              { label: DUES_TAB_ALL, value: 'all' },
+              { label: DUES_TAB_IN_PROGRESS, value: 'inProgress' },
+            ]}
+            value={filter}
+            onChange={setFilter}
+            showIcon={false}
+          />
+        </View>
 
         {loadState === 'loading' && (
           <View style={styles.stateContainer}>
@@ -268,12 +276,14 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 8,
+  },
+  tabsWrapper: {
+    marginHorizontal: -20,
   },
   countText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginTop: 8,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+    marginTop: 12,
     marginBottom: 12,
   },
   stateContainer: {

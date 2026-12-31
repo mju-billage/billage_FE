@@ -2,7 +2,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   FILL_NEUTRAL_NORMAL,
   FILL_NEUTRAL_SUBTLE,
-  FOREGROUND_DISABLED,
   FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
@@ -33,9 +32,7 @@ function SegmentedControl<T extends string>({
             style={[styles.segment, selected && styles.segmentSelected]}
             onPress={() => onChange(option.value)}
           >
-            <Text style={[styles.label, selected && styles.labelSelected]}>
-              {option.label}
-            </Text>
+            <Text style={styles.label}>{option.label}</Text>
           </Pressable>
         );
       })}
@@ -48,23 +45,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: FILL_NEUTRAL_NORMAL,
     borderRadius: 8,
-    padding: 2,
+    padding: 4,
   },
   segment: {
     flex: 1,
     alignItems: 'center',
     paddingVertical: 6,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   segmentSelected: {
     backgroundColor: FILL_NEUTRAL_SUBTLE,
   },
   label: {
     ...TYPOGRAPHY.button,
-    color: FOREGROUND_DISABLED,
-  },
-  labelSelected: {
-    fontWeight: 'bold',
     color: FOREGROUND_PRIMARY,
   },
 });

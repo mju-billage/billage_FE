@@ -11,6 +11,7 @@ import { isValidEmail } from '../../utils/validators';
 import * as authService from '../../services/authService';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
 import { toUserErrorMessage } from '../../constants/apiErrorMessages';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   PASSWORD_RESET_TITLE,
@@ -67,6 +68,7 @@ function PasswordResetScreen() {
           error={error}
           keyboardType="email-address"
           autoCapitalize="none"
+          containerStyle={styles.emailField}
         />
 
         <Button
@@ -87,6 +89,10 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 32,
+  },
+  emailField: {
     marginBottom: 32,
   },
 });

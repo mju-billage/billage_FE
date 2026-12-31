@@ -7,6 +7,7 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import SearchField from '../../components/Input/Search/SearchField';
 import Button from '../../components/Input/Button/Button';
+import CountRow from '../../components/Data Display/Lists/CountRow';
 import ReceiptGrid from './ReceiptGrid';
 import { getActiveGroup } from '../../types/group';
 import type { Receipt } from '../../types/receipt';
@@ -147,7 +148,6 @@ function ReceiptSearchScreen() {
         <SearchField
           value={keyword}
           onChangeText={setKeyword}
-          onClear={() => setKeyword('')}
           placeholder={RECEIPT_SEARCH_PLACEHOLDER}
           variant="outline"
         />
@@ -168,10 +168,9 @@ function ReceiptSearchScreen() {
           </View>
         ) : (
           <>
-            <Text style={styles.countText}>
-              {receipts.length}
-              {RECEIPT_ALBUM_COUNT_SUFFIX}
-            </Text>
+            <View style={styles.countSection}>
+              <CountRow text={`${receipts.length}${RECEIPT_ALBUM_COUNT_SUFFIX}`} />
+            </View>
             <ReceiptGrid
               items={receipts}
               emptyText={RECEIPT_SEARCH_EMPTY}
@@ -192,9 +191,8 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     gap: 8,
   },
-  countText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+  countSection: {
+    marginHorizontal: -20,
   },
   stateContainer: {
     flex: 1,

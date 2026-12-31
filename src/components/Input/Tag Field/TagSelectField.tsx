@@ -4,6 +4,7 @@ import {
   BORDER_NEUTRAL_NORMAL,
   FILL_NEUTRAL_SUBTLE,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -25,7 +26,7 @@ function TagSelectField({
   addLabel = '추가하기',
 }: TagSelectFieldProps) {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, tags.length === 0 && styles.containerEmpty]}>
       <Text style={styles.label}>{label}</Text>
       {tags.length > 0 && (
         <View style={styles.tagRow}>
@@ -44,11 +45,15 @@ function TagSelectField({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 20,
+    marginBottom: 24,
     gap: 12,
+  },
+  containerEmpty: {
+    gap: 6,
   },
   label: {
     ...TYPOGRAPHY.subtitle2,
+    color: FOREGROUND_PRIMARY,
   },
   tagRow: {
     flexDirection: 'row',

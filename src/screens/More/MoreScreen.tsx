@@ -44,8 +44,9 @@ import {
 import { SETTINGS_TITLE } from '../../constants/settingsScreenText';
 import {
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
-  FOREGROUND_SECONDARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import { BOTTOM_NAVIGATION_HEIGHT } from '../../components/Navigation/Bottom Navigation/BottomNavigation';
@@ -54,6 +55,7 @@ type LoadState = 'loading' | 'error' | 'ready';
 type MoreRouteProp = RouteProp<MainTabParamList, 'More'>;
 
 const CHEVRON_DOWN_ICON = require('../../assets/icons/nav/Chevron Down.png');
+const CHEVRON_RIGHT_ICON = require('../../assets/icons/nav/Chevron Right.png');
 const GROUP_ICON = require('../../assets/icons/user/Group.png');
 const REPORT_ICON = require('../../assets/icons/content/Report.png');
 const ALBUM_ICON = require('../../assets/icons/content/Image.png');
@@ -205,12 +207,13 @@ function MoreScreen() {
               onPress={() => navigation.navigate('GroupManager')}
             >
               <Text style={styles.viewAllText}>{MORE_MEMBER_CARD_VIEW_ALL}</Text>
+              <Image source={CHEVRON_RIGHT_ICON} style={styles.viewAllChevron} />
             </Pressable>
           </View>
           <AvatarList members={adminAvatars} maxVisible={4} />
         </CardBase>
 
-        <CardBase style={styles.menuCard}>
+        <CardBase style={[styles.menuCard, styles.singleRowCard]}>
           <ToolsMenu
             showTitle={false}
             flush
@@ -299,14 +302,14 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
-    paddingTop: 16,
     paddingBottom: BOTTOM_NAVIGATION_HEIGHT + 40,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 20,
+    height: 56,
+    marginBottom: 16,
   },
   groupNameRow: {
     flexDirection: 'row',
@@ -334,21 +337,30 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   memberCardTitle: {
-    ...TYPOGRAPHY.subtitle1,
-    color: FOREGROUND_PRIMARY,
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   viewAllRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 2,
   },
   viewAllText: {
-    ...TYPOGRAPHY.body2,
-    color: FOREGROUND_SECONDARY,
+    ...TYPOGRAPHY.caption,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
+  },
+  viewAllChevron: {
+    width: 16,
+    height: 16,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   menuCard: {
-    marginTop: 12,
-    paddingVertical: 4,
-    paddingHorizontal: 12,
+    marginTop: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 0,
+  },
+  singleRowCard: {
+    paddingVertical: 0,
   },
   stateContainer: {
     flex: 1,

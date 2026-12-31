@@ -9,6 +9,7 @@ import ScreenContainer from '../../components/Layout/ScreenContainer';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import CardBase from '../../components/Data Display/Card/CardBase';
+import Divider from '../../components/Data Display/Divider/Divider';
 import FolderTabShape from '../../components/Data Display/Card/FolderTabShape';
 import type { ArchiveDetail } from '../../types/archive';
 import * as archiveService from '../../services/archiveService';
@@ -33,7 +34,9 @@ import {
   FEEDBACK_POSITIVE_BOLD,
   FILL_NEUTRAL_SUBTLE,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -137,13 +140,18 @@ function ArchiveDetailScreen() {
           <Text style={styles.periodText}>
             {formatDateDot(archive.startDate)} - {formatDateDot(archive.endDate)}
           </Text>
-          <View style={styles.amountRow}>
-            <Text style={styles.amountLabel}>{ARCHIVE_DETAIL_INCOME_LABEL}</Text>
-            <Text style={styles.ledgerIncome}>{formatWon(archive.totalIncome)}원</Text>
+          <View style={styles.cardDivider}>
+            <Divider />
           </View>
-          <View style={styles.amountRow}>
-            <Text style={styles.amountLabel}>{ARCHIVE_DETAIL_EXPENSE_LABEL}</Text>
-            <Text style={styles.ledgerExpense}>{formatExpense(archive.totalExpense)}</Text>
+          <View style={styles.amountGroup}>
+            <View style={styles.amountRow}>
+              <Text style={styles.amountLabel}>{ARCHIVE_DETAIL_INCOME_LABEL}</Text>
+              <Text style={styles.ledgerIncome}>{formatWon(archive.totalIncome)}원</Text>
+            </View>
+            <View style={styles.amountRow}>
+              <Text style={styles.amountLabel}>{ARCHIVE_DETAIL_EXPENSE_LABEL}</Text>
+              <Text style={styles.ledgerExpense}>{formatExpense(archive.totalExpense)}</Text>
+            </View>
           </View>
         </CardBase>
 
@@ -188,8 +196,7 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 8,
-    gap: 8,
+    paddingTop: 16,
   },
   stateContainer: {
     flex: 1,
@@ -216,48 +223,61 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   listContent: {
-    paddingTop: 8,
+    paddingTop: 16,
     paddingBottom: 24,
-    gap: 12,
+    gap: 8,
   },
   summaryCard: {
-    marginTop: 8,
+    marginTop: 29,
+    paddingVertical: 20,
+  },
+  amountGroup: {
     gap: 4,
   },
   summaryTitle: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+  },
+  cardDivider: {
+    marginVertical: 12,
   },
   ledgerCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    paddingVertical: 20,
+    paddingHorizontal: 16,
   },
   ledgerName: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_NEUTRAL_NORMAL,
     flex: 1,
   },
   chevronIcon: {
-    width: 20,
-    height: 20,
+    width: 24,
+    height: 24,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
   periodText: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   amountRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
   },
   amountLabel: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   ledgerIncome: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle1,
     color: FEEDBACK_POSITIVE_BOLD,
   },
   ledgerExpense: {
-    ...TYPOGRAPHY.body2,
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
 });
 

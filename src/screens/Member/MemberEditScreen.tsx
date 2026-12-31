@@ -244,6 +244,7 @@ function MemberEditScreen() {
           <Button
             label={MEMBER_TAG_INPUT_SUBMIT_LABEL}
             fullWidth
+            disabled={draftTags.length === 0 && tags.length === 0}
             onPress={() => {
               setTags(draftTags);
               setStep('form');
@@ -262,29 +263,33 @@ function MemberEditScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <TextField
-          label={MEMBER_NAME_LABEL}
-          required
-          value={name}
-          onChangeText={text => {
-            setName(text);
-            setNameError(undefined);
-          }}
-          placeholder={MEMBER_NAME_PLACEHOLDER}
-          maxLength={MEMBER_NAME_MAX_LENGTH}
-          error={nameError}
-        />
-        <TextField
-          label={MEMBER_PHONE_LABEL}
-          value={phoneNumber}
-          onChangeText={text => {
-            setPhoneNumber(text);
-            setPhoneError(undefined);
-          }}
-          placeholder={MEMBER_PHONE_PLACEHOLDER}
-          keyboardType="phone-pad"
-          error={phoneError}
-        />
+        <View style={styles.fieldSpacing}>
+          <TextField
+            label={MEMBER_NAME_LABEL}
+            required
+            value={name}
+            onChangeText={text => {
+              setName(text);
+              setNameError(undefined);
+            }}
+            placeholder={MEMBER_NAME_PLACEHOLDER}
+            maxLength={MEMBER_NAME_MAX_LENGTH}
+            error={nameError}
+          />
+        </View>
+        <View style={styles.fieldSpacing}>
+          <TextField
+            label={MEMBER_PHONE_LABEL}
+            value={phoneNumber}
+            onChangeText={text => {
+              setPhoneNumber(text);
+              setPhoneError(undefined);
+            }}
+            placeholder={MEMBER_PHONE_PLACEHOLDER}
+            keyboardType="phone-pad"
+            error={phoneError}
+          />
+        </View>
         <TagSelectField
           label={MEMBER_TAG_LABEL}
           tags={tags}
@@ -327,6 +332,9 @@ const styles = StyleSheet.create({
   stateText: {
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_DISABLED,
+  },
+  fieldSpacing: {
+    marginBottom: 4,
   },
   tagHelper: {
     ...TYPOGRAPHY.caption,

@@ -84,9 +84,9 @@ type UseReceiptAttachmentsOptions = {
   /**
    * 스캔 인식에 성공했을 때 호출된다. `attached.attached` 가 false 면 증빙 자리가
    * 꽉 차 사진은 못 붙었지만 인식값은 여전히 쓸모 있다는 뜻이다(원본 동작 그대로:
-   * 이 경우엔 충돌 검사 없이 바로 반영해야 한다).
+   * 이 경우엔 충돌 검사 없이 바로 반영해야 한다). `meta.key` 는 붙은 증빙의 key.
    */
-  onScanRecognized?: (values: ScanApplyValues, meta: { attached: boolean }) => void;
+  onScanRecognized?: (values: ScanApplyValues, meta: { attached: boolean; key?: string }) => void;
   maxCount?: number;
   /**
    * 증빙 삭제 모달에서 "삭제하기"를 눌러 실제로 목록에서 빠진 직후 호출된다(QA-044).
@@ -128,12 +128,13 @@ export function useReceiptAttachments({
   };
 
   /**
-   * X 버튼이 호출하는 진입점. 스캔(OCR)으로 붙은 증빙만 확인 모달을 띄우고(QA-044),
-   * 촬영·갤러리로 붙은 증빙은 바로 지운다.
+   * X 버튼이 호출하는 진입점. 스캔(OCR)으로 붙은 증빙(QA-044)과 서버에서 불러온 저장된
+   * 증빙은 확인 모달을 띄우고, 이번에 촬영·갤러리로 붙인 증빙은 바로 지운다.
    */
   const requestRemove = (key: string) => {
     const item = itemsRef.current.find(current => current.key === key);
-    if (item?.fromScan) {
+    // previewUri 가 비어 있으면 서버에서 불러온 증빙이다.
+    if (item?.fromScan || item?.previewUri === '') {
       setPendingRemoveKey(key);
       setDialog('removeConfirm');
       return;
@@ -233,7 +234,17 @@ export function useReceiptAttachments({
       showSnackbar(SNACKBAR_RECEIPT_MAX_LIMIT);
       return;
     }
-    const image = await captureWithFeedback(showSnackbar, () => setDialog('cameraPermission'));
+    // 스캔 실패 화면의 "다시 찍기"에는 스낵바·확인창 자리가 없어, 알릴 게 생기면 폼으로 돌아간다.
+    const image = await captureWithFeedback(
+      message => {
+        returnToForm();
+        showSnackbar(message);
+      },
+      () => {
+        returnToForm();
+        setDialog('cameraPermission');
+      },
+    );
     if (!image) {
       return;
     }
@@ -276,19 +287,20 @@ export function useReceiptAttachments({
     fileId: number,
     previewUri: string,
     sourceUrl: string,
-  ): boolean => {
+  ): string | null => {
     if (itemsRef.current.length >= maxCount) {
       // 인식하는 동안 다른 경로로 증빙이 다 찼다. 그냥 버리면 올린 파일이 어디에도 연결되지
       // 않은 채 서버에 남는데, 그건 업로더 본인만 지울 수 있어 사실상 아무도 손대지 못한다.
       fileService.deleteFile(String(fileId)).catch(() => {
         // 지우기까지 실패하면 남겨 두는 수밖에 없다. 사용자에게 또 알릴 일은 아니다.
       });
-      return false;
+      return null;
     }
+    const key = `scan-${Date.now()}`;
     setItems(current => [
       ...current,
       {
-        key: `scan-${Date.now()}`,
+        key,
         previewUri,
         uploading: false,
         fileId,
@@ -296,7 +308,7 @@ export function useReceiptAttachments({
         fromScan: true,
       },
     ]);
-    return true;
+    return key;
   };
 
   const handleScanComplete = (outcome: ScanOutcome) => {
@@ -328,8 +340,12 @@ export function useReceiptAttachments({
       return;
     }
 
-    const attached = attachScannedReceipt(outcome.fileId, outcome.previewUri, outcome.sourceUrl);
-    if (!attached) {
+    const attachedKey = attachScannedReceipt(
+      outcome.fileId,
+      outcome.previewUri,
+      outcome.sourceUrl,
+    );
+    if (attachedKey === null) {
       // 인식값은 여전히 쓸모가 있으므로 화면에는 반영하되, 증빙이 안 붙은 것은 분명히 알린다.
       setStage({ kind: 'form' });
       setDialog('none');
@@ -364,9 +380,25 @@ export function useReceiptAttachments({
         merchantName: outcome.result.merchantName,
         items: outcome.result.items,
       },
-      { attached: true },
+      { attached: true, key: attachedKey },
     );
   };
+
+  // 갤러리 화면 위에서도 떠야 해서(그 안의 카메라 타일) 두 곳에서 쓰려고 따로 뺐다.
+  const cameraPermissionDialog = (
+    <Dialog
+      visible={dialog === 'cameraPermission'}
+      title={CAMERA_PERMISSION_DIALOG_TITLE}
+      description={CAMERA_PERMISSION_DIALOG_DESCRIPTION}
+      cancelLabel={PERMISSION_DIALOG_CANCEL_LABEL}
+      confirmLabel={PERMISSION_SETTINGS_BUTTON_LABEL}
+      onCancel={() => setDialog('none')}
+      onConfirm={() => {
+        setDialog('none');
+        Linking.openSettings();
+      }}
+    />
+  );
 
   let stageView = null;
   if (stage.kind === 'scanning') {
@@ -383,16 +415,20 @@ export function useReceiptAttachments({
     );
   } else if (stage.kind === 'gallery') {
     stageView = (
-      <ReceiptGalleryPickerScreen
-        remainingSlots={maxCount - items.length}
-        onPicked={images => {
-          setStage({ kind: 'form' });
-          addPickedImages(images);
-        }}
-        onBack={() => setStage({ kind: 'form' })}
-        onMessage={showSnackbar}
-        onPermanentlyDenied={() => setDialog('galleryPermission')}
-      />
+      <>
+        <ReceiptGalleryPickerScreen
+          remainingSlots={maxCount - items.length}
+          onPicked={images => {
+            setStage({ kind: 'form' });
+            addPickedImages(images);
+          }}
+          onBack={() => setStage({ kind: 'form' })}
+          onMessage={showSnackbar}
+          onPermanentlyDenied={() => setDialog('galleryPermission')}
+          onCameraPermanentlyDenied={() => setDialog('cameraPermission')}
+        />
+        {cameraPermissionDialog}
+      </>
     );
   }
 
@@ -423,18 +459,7 @@ export function useReceiptAttachments({
         onCancel={cancelRemove}
         onConfirm={confirmRemove}
       />
-      <Dialog
-        visible={dialog === 'cameraPermission'}
-        title={CAMERA_PERMISSION_DIALOG_TITLE}
-        description={CAMERA_PERMISSION_DIALOG_DESCRIPTION}
-        cancelLabel={PERMISSION_DIALOG_CANCEL_LABEL}
-        confirmLabel={PERMISSION_SETTINGS_BUTTON_LABEL}
-        onCancel={() => setDialog('none')}
-        onConfirm={() => {
-          setDialog('none');
-          Linking.openSettings();
-        }}
-      />
+      {cameraPermissionDialog}
       <Dialog
         visible={dialog === 'galleryPermission'}
         title={GALLERY_PERMISSION_DIALOG_TITLE}

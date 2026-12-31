@@ -8,6 +8,7 @@ import AppBar from '../../components/Navigation/App bar/AppBar';
 import CardBase from '../../components/Data Display/Card/CardBase';
 import Button from '../../components/Input/Button/Button';
 import * as supportService from '../../services/supportService';
+import { formatDateDot } from '../../utils/dueDate';
 import type { NoticeSummary } from '../../services/supportService';
 import { ApiError } from '../../services/apiClient';
 import {
@@ -22,7 +23,11 @@ import {
   NOTICE_LIST_RETRY_LABEL,
   NOTICE_LIST_TITLE,
 } from '../../constants/settingsScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type NoticeListNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NoticeList'>;
@@ -96,7 +101,7 @@ function NoticeListScreen() {
               onPress={() => navigation.navigate('NoticeDetail', { noticeId: item.id })}
             >
               <Text style={styles.noticeTitle}>{item.title}</Text>
-              <Text style={styles.noticeDate}>{item.createdAt}</Text>
+              <Text style={styles.noticeDate}>{formatDateDot(item.createdAt)}</Text>
             </CardBase>
           )}
         />
@@ -108,14 +113,15 @@ function NoticeListScreen() {
 const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 16,
     gap: 12,
   },
   noticeTitle: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   noticeDate: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
     marginTop: 4,
   },

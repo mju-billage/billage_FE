@@ -23,6 +23,7 @@ import CheckBox from '../../components/Input/Control/CheckBox';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
+import DateRangeField from '../../components/Input/Date Field/DateRangeField';
 import DuesDateRangeSheet from './DuesDateRangeSheet';
 import TransactionSingleSelectSheet from '../Transactions/TransactionSingleSelectSheet';
 import { getActiveGroup } from '../../types/group';
@@ -43,7 +44,6 @@ import {
 } from '../../constants/apiErrorMessages';
 import {
   DUES_CREATE_AMOUNT_LABEL,
-  DUES_CREATE_AMOUNT_HELPER,
   DUES_CREATE_AMOUNT_PLACEHOLDER,
   DUES_CREATE_LEAVE_CANCEL_LABEL,
   DUES_CREATE_LEAVE_CONFIRM_LABEL,
@@ -51,9 +51,9 @@ import {
   DUES_CREATE_LEAVE_TITLE,
   DUES_CREATE_LEDGER_LABEL,
   DUES_CREATE_LEDGER_PLACEHOLDER,
+  DUES_CREATE_LEDGER_SHEET_TITLE,
   DUES_CREATE_NEXT_LABEL,
   DUES_CREATE_PERIOD_LABEL,
-  DUES_CREATE_PERIOD_PLACEHOLDER,
   DUES_CREATE_TITLE,
   DUES_CREATE_TITLE_FIELD_LABEL,
   DUES_CREATE_TITLE_PLACEHOLDER,
@@ -75,6 +75,7 @@ import {
   BORDER_NEUTRAL_NORMAL,
   FEEDBACK_NEGATIVE_BOLD,
   FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
 } from '../../constants/colors';
@@ -84,7 +85,6 @@ import {
 } from '../../constants/commonText';
 
 const CLOSE_ICON = require('../../assets/icons/action/Close.png');
-const CALENDAR_ICON = require('../../assets/icons/system/Calendar.png');
 const PLUS_ICON = require('../../assets/icons/action/Plus.png');
 
 const DUES_AMOUNT_MAX_DIGITS = 9;
@@ -257,6 +257,7 @@ function DuesCreateScreen() {
     if (!canProceed) {
       return;
     }
+    setSearchQuery('');
     setStep('members');
     if (memberLoadState === 'loading' && members.length === 0) {
       loadMembers();
@@ -361,7 +362,7 @@ function DuesCreateScreen() {
           rightIcons={[{ icon: CLOSE_ICON, onPress: handleClose, accessibilityLabel: 'close' }]}
         />
 
-        <View style={styles.body}>
+        <View style={styles.memberBody}>
           <SearchField
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -389,12 +390,16 @@ function DuesCreateScreen() {
           )}
 
           {memberLoadState === 'ready' && (
-            <ScrollView contentContainerStyle={styles.memberListContent}>
+            <ScrollView style={styles.memberScroll} contentContainerStyle={styles.memberListContent}>
               <View style={styles.selectAllRow}>
-                <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
-                <Text style={styles.selectAllLabel}>{DUES_MEMBER_SELECT_ALL_LABEL}</Text>
+                <Pressable style={styles.selectAllToggle} onPress={toggleSelectAll}>
+                  <View style={styles.selectAllCheckBox}>
+                    <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
+                  </View>
+                  <Text style={styles.selectAllLabel}>{DUES_MEMBER_SELECT_ALL_LABEL}</Text>
+                </Pressable>
                 <Text style={styles.selectAllCount}>
-                  {selectedMemberIds.length}{DUES_MEMBER_SELECT_COUNT_SUFFIX}
+                  {filteredMembers.length}{DUES_MEMBER_SELECT_COUNT_SUFFIX}
                 </Text>
               </View>
               <View style={styles.dividerWrapper}>
@@ -490,7 +495,6 @@ function DuesCreateScreen() {
           onChangeText={handleAmountChange}
           onBlur={() => setAmountError(undefined)}
           placeholder={DUES_CREATE_AMOUNT_PLACEHOLDER}
-          helperText={DUES_CREATE_AMOUNT_HELPER}
           keyboardType="number-pad"
           suffix="원"
           error={amountError}
@@ -507,12 +511,11 @@ function DuesCreateScreen() {
 
         <View style={styles.fieldGroup}>
           <Text style={styles.fieldLabel}>{DUES_CREATE_PERIOD_LABEL}</Text>
-          <Pressable style={styles.periodBox} onPress={() => setActiveSheet('period')}>
-            <Text style={startDate && dueDate ? styles.periodValue : styles.periodPlaceholder}>
-              {startDate && dueDate ? `${startDate} ~ ${dueDate}` : DUES_CREATE_PERIOD_PLACEHOLDER}
-            </Text>
-            <Image source={CALENDAR_ICON} style={styles.periodIcon} />
-          </Pressable>
+          <DateRangeField
+            startDate={startDate}
+            endDate={dueDate}
+            onPress={() => setActiveSheet('period')}
+          />
           {periodError && <Text style={styles.periodError}>{periodError}</Text>}
         </View>
       </ScrollView>
@@ -528,7 +531,7 @@ function DuesCreateScreen() {
 
       <TransactionSingleSelectSheet
         visible={activeSheet === 'ledger'}
-        title={DUES_CREATE_LEDGER_LABEL}
+        title={DUES_CREATE_LEDGER_SHEET_TITLE}
         options={ledgerOptions.map(option => ({ key: option.id, label: option.name }))}
         selectedKey={ledgerId || undefined}
         onClose={() => setActiveSheet('none')}
@@ -573,59 +576,44 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 20,
     paddingTop: 16,
+    gap: 4,
+  },
+  memberBody: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 16,
     gap: 20,
   },
   fieldGroup: {
-    gap: 8,
+    gap: 6,
+    marginBottom: 20,
   },
   fieldLabel: {
-    ...TYPOGRAPHY.subtitle3,
+    ...TYPOGRAPHY.subtitle2,
+    color: FOREGROUND_PRIMARY,
   },
   ledgerBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
+    gap: 6,
     borderWidth: 1,
     borderColor: BORDER_NEUTRAL_NORMAL,
-    borderRadius: 8,
-    paddingVertical: 12,
+    borderRadius: 12,
+    paddingVertical: 11,
   },
   ledgerPlaceholderIcon: {
     width: 20,
     height: 20,
-    tintColor: FOREGROUND_DISABLED,
+    tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   ledgerPlaceholder: {
     ...TYPOGRAPHY.button,
-    color: FOREGROUND_DISABLED,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   ledgerValue: {
-    ...TYPOGRAPHY.body1,
-    color: FOREGROUND_PRIMARY,
-  },
-  periodBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: BORDER_NEUTRAL_NORMAL,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  periodPlaceholder: {
-    ...TYPOGRAPHY.body1,
-    color: FOREGROUND_DISABLED,
-  },
-  periodValue: {
-    ...TYPOGRAPHY.body1,
-    color: FOREGROUND_PRIMARY,
-  },
-  periodIcon: {
-    width: 20,
-    height: 20,
-    tintColor: FOREGROUND_DISABLED,
+    ...TYPOGRAPHY.button,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   periodError: {
     ...TYPOGRAPHY.body3,
@@ -657,8 +645,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   searchEmpty: {
-    height: 96,
-    marginVertical: 16,
+    height: 117,
+    marginTop: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -666,26 +654,43 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
+  memberScroll: {
+    marginHorizontal: -20,
+  },
   memberListContent: {
-    paddingTop: 8,
+    paddingHorizontal: 20,
     paddingBottom: 8,
   },
   selectAllRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 12,
+    height: 40,
+  },
+  selectAllToggle: {
+    flex: 1,
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  selectAllCheckBox: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dividerWrapper: {
-    marginVertical: 4,
+    marginTop: 4,
+    marginHorizontal: -20,
   },
   selectAllLabel: {
-    ...TYPOGRAPHY.body2,
-    flex: 1,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   selectAllCount: {
     ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
 });
 

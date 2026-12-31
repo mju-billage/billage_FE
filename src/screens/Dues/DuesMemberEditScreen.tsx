@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
@@ -31,6 +31,7 @@ import {
   DUES_DETAIL_RETRY_LABEL,
   DUES_MEMBER_EDIT_LEAVE_TITLE,
   DUES_MEMBER_EDIT_SUBMIT_LABEL,
+  DUES_MEMBER_SEARCH_EMPTY,
   DUES_MEMBER_SELECT_ALL_LABEL,
   DUES_MEMBER_SELECT_COUNT_SUFFIX,
   DUES_MEMBER_SELECT_EMPTY,
@@ -39,7 +40,7 @@ import {
   DUES_MEMBER_SELECT_TITLE,
   SNACKBAR_DUES_MEMBERS_UPDATED,
 } from '../../constants/duesScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_NEUTRAL_NORMAL, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type LoadState = 'loading' | 'error' | 'ready';
@@ -239,28 +240,34 @@ function DuesMemberEditScreen() {
             <Text style={styles.emptyText}>{DUES_MEMBER_SELECT_EMPTY}</Text>
           </View>
         ) : (
-          <ScrollView contentContainerStyle={styles.memberListContent}>
+          <ScrollView style={styles.memberScroll} contentContainerStyle={styles.memberListContent}>
             <View style={styles.selectAllRow}>
-              <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
-              <Text style={styles.selectAllLabel}>{DUES_MEMBER_SELECT_ALL_LABEL}</Text>
+              <Pressable style={styles.selectAllToggle} onPress={toggleSelectAll}>
+                <View style={styles.selectAllCheckBox}>
+                  <CheckBox checked={allSelected} onToggle={toggleSelectAll} />
+                </View>
+                <Text style={styles.selectAllLabel}>{DUES_MEMBER_SELECT_ALL_LABEL}</Text>
+              </Pressable>
               <Text style={styles.selectAllCount}>
-                {selectedMemberIds.length}{DUES_MEMBER_SELECT_COUNT_SUFFIX}
+                {filteredMembers.length}{DUES_MEMBER_SELECT_COUNT_SUFFIX}
               </Text>
             </View>
-            {filteredMembers.map((member, index) => (
-              <View key={member.memberId}>
-                {index > 0 && (
-                  <View style={styles.dividerWrapper}>
-                    <Divider />
-                  </View>
-                )}
-                <MemberListItem
-                  name={member.name}
-                  showAmount={false}
-                  selected={selectedMemberIds.includes(member.memberId)}
-                  onPress={() => toggleMember(member.memberId)}
-                />
+            <View style={styles.dividerWrapper}>
+              <Divider />
+            </View>
+            {filteredMembers.length === 0 && (
+              <View style={styles.searchEmpty}>
+                <Text style={styles.searchEmptyText}>{DUES_MEMBER_SEARCH_EMPTY}</Text>
               </View>
+            )}
+            {filteredMembers.map(member => (
+              <MemberListItem
+                key={member.memberId}
+                name={member.name}
+                showAmount={false}
+                selected={selectedMemberIds.includes(member.memberId)}
+                onPress={() => toggleMember(member.memberId)}
+              />
             ))}
           </ScrollView>
         )}
@@ -313,26 +320,54 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.subtitle3,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
+  searchEmpty: {
+    height: 117,
+    marginTop: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchEmptyText: {
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
+  },
+  memberScroll: {
+    marginHorizontal: -20,
+  },
   memberListContent: {
-    paddingTop: 8,
+    paddingHorizontal: 20,
+    paddingTop: 20,
     paddingBottom: 8,
   },
   selectAllRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 12,
+    height: 40,
+  },
+  selectAllToggle: {
+    flex: 1,
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  selectAllCheckBox: {
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dividerWrapper: {
-    marginVertical: 4,
+    marginTop: 4,
+    marginHorizontal: -20,
   },
   selectAllLabel: {
-    ...TYPOGRAPHY.body2,
-    flex: 1,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   selectAllCount: {
     ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   footer: {
     paddingBottom: 16,

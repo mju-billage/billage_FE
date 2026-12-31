@@ -10,7 +10,11 @@ import {
   LEDGER_SELECT_PREVIOUS_LABEL,
   LEDGER_SELECT_SHEET_TITLE,
 } from '../../constants/transactionScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE, FOREGROUND_SECONDARY } from '../../constants/colors';
+import {
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
+  FOREGROUND_SECONDARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type LedgerOption = { id: string; name: string };
@@ -112,12 +116,13 @@ function LedgerMultiSelectContent({
 const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.h3,
-    marginBottom: 16,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 8,
   },
   emptyState: {
     alignItems: 'center',
-    paddingTop: 48,
-    paddingBottom: 60,
+    paddingTop: 56,
+    paddingBottom: 56,
   },
   emptyGuide: {
     ...TYPOGRAPHY.body3,
@@ -136,6 +141,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
+    marginTop: 4,
     marginBottom: 8,
   },
   list: {
@@ -145,7 +151,8 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 24,
+    marginTop: 28,
+    marginBottom: 4, // 시안은 버튼 아래 20 (BottomSheet 는 16)
   },
   footerPrevious: {
     width: 75,

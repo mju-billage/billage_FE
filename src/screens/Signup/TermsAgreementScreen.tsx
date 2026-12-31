@@ -9,6 +9,7 @@ import AgreementCheckboxRow from '../../components/Input/Control/AgreementCheckb
 import Divider from '../../components/Data Display/Divider/Divider';
 import Button from '../../components/Input/Button/Button';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   TERMS_AGREEMENT_TITLE,
@@ -82,7 +83,7 @@ function TermsAgreementScreen() {
   };
 
   return (
-    <ScreenContainer background="secondary" edges={['bottom']} style={styles.container}>
+    <ScreenContainer background="secondary" edges={['top', 'bottom']} style={styles.container}>
       <View style={styles.backRow}>
         <BackButton onPress={() => navigation.goBack()} />
       </View>
@@ -142,21 +143,22 @@ function TermsAgreementScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 60,
+    paddingTop: 16,
     paddingHorizontal: 20,
   },
   backRow: {
-    marginBottom: 32,
+    marginBottom: 48,
   },
   title: {
     ...TYPOGRAPHY.h1,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 32,
   },
   list: {
     flex: 1,
   },
   dividerWrapper: {
-    marginVertical: 8,
+    marginVertical: 0,
   },
   footer: {
     paddingBottom: 24,

@@ -28,7 +28,10 @@ import {
   getApiErrorMessage,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type LedgerSearchNavigationProp = NativeStackNavigationProp<
@@ -130,12 +133,10 @@ function LedgerSearchScreen() {
         </View>
 
         {!searchError && (
-          <>
+          <View style={styles.countBlock}>
             <CountRow text={`${totalElements}${LEDGER_COUNT_SUFFIX}`} />
-            <View style={styles.countDividerWrapper}>
-              <Divider />
-            </View>
-          </>
+            <Divider />
+          </View>
         )}
 
         {searchError ? (
@@ -196,21 +197,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   searchWrapper: {
-    marginTop: 8,
-    marginBottom: 12,
+    marginTop: 16,
+    marginBottom: 16,
   },
-  countDividerWrapper: {
-    marginBottom: 8,
+  countBlock: {
+    marginHorizontal: -20,
   },
   listContent: {
     paddingBottom: 24,
   },
   sectionHeader: {
     ...TYPOGRAPHY.body3,
-    fontWeight: 'bold',
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginTop: 12,
-    marginBottom: 6,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+    marginTop: 16,
+    marginBottom: 10,
   },
   loadingMoreText: {
     ...TYPOGRAPHY.body3,
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
   emptyState: {
     flex: 1,
     alignItems: 'center',
-    paddingTop: 80,
+    paddingTop: 56,
     gap: 12,
   },
   emptyTitle: {

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Image, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Image, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -9,6 +10,8 @@ import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import SearchField from '../../components/Input/Search/SearchField';
 import TransactionListItem from '../../components/Data Display/Lists/TransactionListItem';
+import CountRow from '../../components/Data Display/Lists/CountRow';
+import Divider from '../../components/Data Display/Divider/Divider';
 import MemberPaymentFilterSheet, {
   DEFAULT_MEMBER_PAYMENT_FILTER,
   getMemberPaymentFilterDateRange,
@@ -53,10 +56,12 @@ import {
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const FILTER_ICON = require('../../assets/icons/system/Filter.png');
+const SEARCH_ICON = require('../../assets/icons/system/Search.png');
 
 type LoadState = 'loading' | 'error' | 'ready';
 type MemberPaymentHistoryRouteProp = RouteProp<RootStackParamList, 'MemberPaymentHistory'>;
@@ -109,6 +114,7 @@ function getFilterSummary(
 function MemberPaymentHistoryScreen() {
   const navigation = useNavigation<MemberPaymentHistoryNavigationProp>();
   const route = useRoute<MemberPaymentHistoryRouteProp>();
+  const insets = useSafeAreaInsets();
   const memberId = route.params.memberId;
 
   const [loadState, setLoadState] = useState<LoadState>('loading');
@@ -119,6 +125,7 @@ function MemberPaymentHistoryScreen() {
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
   const [ledgerOptions, setLedgerOptions] = useState<{ id: string; name: string }[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const toErrorMessage = (error: unknown): string => {
     if (isNetworkError(error)) {
@@ -184,6 +191,24 @@ function MemberPaymentHistoryScreen() {
     }, [loadLedgerOptions]),
   );
 
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    setSearchQuery('');
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (searchOpen) {
+          closeSearch();
+          return true;
+        }
+        return false;
+      });
+      return () => subscription.remove();
+    }, [searchOpen, closeSearch]),
+  );
+
   if (loadState === 'loading' || loadState === 'error') {
     return (
       <ScreenContainer background="primary">
@@ -229,21 +254,14 @@ function MemberPaymentHistoryScreen() {
   }));
 
   return (
-    <ScreenContainer background="primary">
+    <ScreenContainer background={searchOpen ? 'secondary' : 'primary'} edges={['top']}>
       <AppBar
         type="sub"
         title={MEMBER_PAYMENT_HISTORY_TITLE}
-        onBackPress={() => navigation.goBack()}
+        onBackPress={searchOpen ? closeSearch : () => navigation.goBack()}
       />
 
-      <View style={styles.header}>
-        <View style={styles.summaryCard}>
-          <Text style={styles.summaryLabel}>{MEMBER_DETAIL_TOTAL_PAID_LABEL}</Text>
-          <Text style={styles.summaryValue}>
-            {formatWon(totalPaidAmount)}
-            {MEMBER_DETAIL_TOTAL_PAID_SUFFIX}
-          </Text>
-        </View>
+      {searchOpen ? (
         <View style={styles.searchWrapper}>
           <SearchField
             value={searchQuery}
@@ -251,32 +269,50 @@ function MemberPaymentHistoryScreen() {
             onClear={() => setSearchQuery('')}
             placeholder={MEMBER_PAYMENT_SEARCH_PLACEHOLDER}
             variant="outline"
-            size="sm"
+            autoFocus
           />
         </View>
-        <View style={styles.toolRow}>
-          {isFilterActive && (
-            <Pressable onPress={() => setFilterSheetVisible(true)}>
-              <Text style={styles.filterSummaryText} numberOfLines={1}>
-                {filterSummary}
-              </Text>
-            </Pressable>
-          )}
-          <Pressable
-            onPress={() => setFilterSheetVisible(true)}
-            hitSlop={8}
-            accessibilityLabel="필터"
-          >
-            <Image source={FILTER_ICON} style={styles.toolIcon} />
-          </Pressable>
+      ) : (
+        <View style={styles.header}>
+          <View style={styles.summaryCard}>
+            <Text style={styles.summaryLabel}>{MEMBER_DETAIL_TOTAL_PAID_LABEL}</Text>
+            <Text style={styles.summaryAmount}>{formatWon(totalPaidAmount)}</Text>
+            <Text style={styles.summaryUnit}>{MEMBER_DETAIL_TOTAL_PAID_SUFFIX}</Text>
+          </View>
         </View>
-      </View>
+      )}
 
       <View style={styles.listSection}>
-        <Text style={styles.countText}>
-          {filteredPayments.length}
-          {MEMBER_PAYMENT_COUNT_SUFFIX}
-        </Text>
+        {!searchOpen && (
+          <>
+            <View style={styles.filterBar}>
+              <View style={styles.filterGroup}>
+                {isFilterActive && (
+                  <Pressable
+                    style={styles.filterSummary}
+                    onPress={() => setFilterSheetVisible(true)}
+                  >
+                    <Text style={styles.filterSummaryText} numberOfLines={1}>
+                      {filterSummary}
+                    </Text>
+                  </Pressable>
+                )}
+                <Pressable
+                  onPress={() => setFilterSheetVisible(true)}
+                  hitSlop={8}
+                  accessibilityLabel="필터"
+                >
+                  <Image source={FILTER_ICON} style={styles.toolIcon} />
+                </Pressable>
+              </View>
+              <Pressable onPress={() => setSearchOpen(true)} hitSlop={8} accessibilityLabel="검색">
+                <Image source={SEARCH_ICON} style={styles.toolIcon} />
+              </Pressable>
+            </View>
+            <CountRow text={`${filteredPayments.length}${MEMBER_PAYMENT_COUNT_SUFFIX}`} />
+            <Divider color={FILL_NEUTRAL_NORMAL} />
+          </>
+        )}
 
         {filteredPayments.length === 0 ? (
           <View style={styles.emptyState}>
@@ -288,7 +324,7 @@ function MemberPaymentHistoryScreen() {
           <SectionList
             sections={sections}
             keyExtractor={(item, index) => `${item.duesId}-${index}`}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={[styles.listContent, { paddingBottom: 24 + insets.bottom }]}
             renderSectionHeader={({ section }) => (
               <Text style={styles.sectionHeader}>{section.title}</Text>
             )}
@@ -317,14 +353,12 @@ function MemberPaymentHistoryScreen() {
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingTop: 16,
   },
   listSection: {
     flex: 1,
     marginTop: 16,
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    backgroundColor: FILL_NEUTRAL_NORMAL,
+    backgroundColor: FILL_NEUTRAL_SUBTLE,
   },
   stateContainer: {
     flex: 1,
@@ -337,40 +371,56 @@ const styles = StyleSheet.create({
     color: FOREGROUND_DISABLED,
   },
   summaryCard: {
-    borderRadius: 12,
-    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 69,
+    borderRadius: 8,
+    paddingHorizontal: 16,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
   },
   summaryLabel: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.subtitle1,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
-  summaryValue: {
+  summaryAmount: {
+    ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
+    marginLeft: 4,
+  },
+  summaryUnit: {
     ...TYPOGRAPHY.subtitle1,
-    marginTop: 4,
+    color: FOREGROUND_PRIMARY,
+    marginLeft: 2,
   },
-  searchWrapper: {
-    marginTop: 12,
-  },
-  toolRow: {
+  filterBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     gap: 8,
-    marginTop: 12,
+    height: 44,
+    paddingHorizontal: 20,
+  },
+  filterGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 1,
+  },
+  filterSummary: {
+    flexShrink: 1,
   },
   filterSummaryText: {
     ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_NORMAL,
-    flexShrink: 1,
   },
   toolIcon: {
-    width: 24,
-    height: 24,
+    width: 20,
+    height: 20,
+    tintColor: FOREGROUND_NEUTRAL_NORMAL,
   },
-  countText: {
-    ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+  searchWrapper: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
   },
   emptyState: {
     flex: 1,
@@ -382,13 +432,13 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   listContent: {
-    paddingBottom: 24,
+    paddingHorizontal: 20,
   },
   sectionHeader: {
     ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginTop: 12,
-    marginBottom: 4,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+    marginTop: 16,
+    marginBottom: 10,
   },
 });
 

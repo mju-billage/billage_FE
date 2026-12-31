@@ -5,16 +5,19 @@ import {
   BASIC_0,
   BORDER_NEUTRAL_NORMAL,
   FILL_NEUTRAL_SUBTLE,
+  FILL_NEUTRAL_NORMAL,
   FILL_SECONDARY_BOLD,
   FOLDER_BACKGROUND,
   FOLDER_FRONT,
+  FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 import Svg, { Path } from 'react-native-svg';
 
 export const FOLDER_GRID_COLUMNS = 3;
-export const FOLDER_GRID_COLUMN_GAP = 16;
+export const FOLDER_GRID_COLUMN_GAP = 8;
 const GRID_SCREEN_HORIZONTAL_PADDING = 20;
 function getGridItemWidth(windowWidth: number): number {
   return (
@@ -60,7 +63,7 @@ const TabShape = ({ fill, scale }: { fill: string; scale: number }) => (
   </Svg>
 );
 
-function FolderGraphic({ hasItems, scale = 1 }: { hasItems: boolean; scale?: number }) {
+export function FolderGraphic({ hasItems, scale = 1 }: { hasItems: boolean; scale?: number }) {
   return (
     <View style={{ width: 65 * scale, height: 51 * scale, position: 'relative' }}>
       <TabShape fill={FOLDER_BACKGROUND} scale={scale} />
@@ -130,7 +133,7 @@ function FolderItem({
         styles.container,
         layout === 'list' ? styles.listLayout : [styles.gridLayout, { width: gridItemWidth }],
         selected && styles.selected,
-        layout === 'list' && selected && styles.selectedList,
+        layout === 'list' && (selected || disabled) && styles.selectedList,
         disabled && styles.disabled,
       ]}
       onPress={disabled ? undefined : onPress}
@@ -154,10 +157,10 @@ function FolderItem({
           layout === 'list' ? styles.listTextColumn : styles.gridTextColumn
         }
       >
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={[styles.name, disabled && styles.textDisabled]} numberOfLines={1}>
           {name}
         </Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        <Text style={[styles.subtitle, disabled && styles.textDisabled]}>{subtitle}</Text>
       </View>
     </Pressable>
   );
@@ -218,7 +221,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     width: '100%',
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingVertical: 12,
   },
   iconSlot: {
@@ -232,7 +235,10 @@ const styles = StyleSheet.create({
     borderRadius: 0,
   },
   disabled: {
-    opacity: 0.4,
+    backgroundColor: FILL_NEUTRAL_NORMAL,
+  },
+  textDisabled: {
+    color: FOREGROUND_DISABLED,
   },
   gridTextColumn: {
     alignItems: 'center',
@@ -243,10 +249,10 @@ const styles = StyleSheet.create({
   },
   name: {
     ...TYPOGRAPHY.body2,
+    color: FOREGROUND_PRIMARY,
   },
   subtitle: {
     ...TYPOGRAPHY.overline,
-    marginTop: 2,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
 });

@@ -42,22 +42,23 @@ function MemberAddSheet({
 const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.subtitle1,
-    marginBottom: 8,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 12,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 14,
+    gap: 8,
+    paddingVertical: 12,
   },
   icon: {
-    width: 20,
-    height: 20,
+    width: 24,
+    height: 24,
     tintColor: FOREGROUND_PRIMARY,
   },
   label: {
-    fontSize: 15,
-    fontWeight: 'bold',
+    ...TYPOGRAPHY.subtitle4,
+    color: FOREGROUND_PRIMARY,
   },
 });
 

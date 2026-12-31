@@ -28,10 +28,8 @@ function Receipt({ items, total }: ReceiptProps) {
         <Text style={[styles.headerCell, styles.quantityCell]}>수량</Text>
         <Text style={[styles.headerCell, styles.amountCell]}>금액</Text>
       </View>
-      <View style={styles.dividerWrap}>
-        <View style={styles.divider} />
-      </View>
       <View style={styles.itemsBox}>
+        <DashedDivider />
         {items.map((item, index) => (
           <View key={`${item.name}-${index}`} style={styles.row}>
             <Text style={[styles.cell, styles.nameCell]}>{item.name}</Text>
@@ -39,18 +37,26 @@ function Receipt({ items, total }: ReceiptProps) {
               {item.quantity ?? ''}
             </Text>
             <Text style={[styles.cell, styles.amountCell]}>
-              {item.amount != null ? formatWon(item.amount) : ''}
+              {item.amount != null ? `${formatWon(item.amount)}원` : ''}
             </Text>
           </View>
         ))}
       </View>
-      <View style={styles.dividerWrap}>
-        <View style={styles.divider} />
-      </View>
       <View style={styles.footerBox}>
+        <DashedDivider />
         <Text style={styles.totalLabel}>합계</Text>
-        <Text style={styles.totalValue}>{formatWon(total)}</Text>
+        <Text style={styles.totalValue}>{formatWon(total)}원</Text>
       </View>
+    </View>
+  );
+}
+
+// 세로 공간을 차지하지 않도록 아래 박스 윗변에 겹쳐 그린다. 안드로이드에서 점선이 확실히 나오게
+// 네 변 테두리를 가진 자식을 1px 창으로 잘라 윗변만 보여준다.
+function DashedDivider() {
+  return (
+    <View style={styles.dividerClip}>
+      <View style={styles.divider} />
     </View>
   );
 }
@@ -66,15 +72,20 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   headerCell: {
-    ...TYPOGRAPHY.body3,
+    ...TYPOGRAPHY.caption,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
-  dividerWrap: {
-    marginHorizontal: 16,
+  dividerClip: {
+    position: 'absolute',
+    top: 0,
+    left: 16,
+    right: 16,
+    height: 1,
+    overflow: 'hidden',
   },
   divider: {
-    height: 0,
-    borderTopWidth: 1,
+    height: 2,
+    borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: BORDER_NEUTRAL_NORMAL,
   },
@@ -92,7 +103,7 @@ const styles = StyleSheet.create({
     color: FOREGROUND_NEUTRAL_NORMAL,
   },
   nameCell: {
-    flex: 2,
+    flex: 1,
   },
   quantityCell: {
     flex: 1,

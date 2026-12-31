@@ -42,7 +42,7 @@ export const PASSWORD_CHANGE_CURRENT_PLACEHOLDER = '현재 비밀번호를 입�
 export const PASSWORD_CHANGE_NEW_LABEL = '새 비밀번호';
 export const PASSWORD_CHANGE_CONFIRM_LABEL = '새 비밀번호 확인';
 export const PASSWORD_CHANGE_NEW_PLACEHOLDER = '영문 대소문자, 숫자, 특수문자 포함 8자 이상';
-export const PASSWORD_CHANGE_SUBMIT_LABEL = '비밀번호 변경';
+export const PASSWORD_CHANGE_SUBMIT_LABEL = '비밀번호 변경하기';
 export const PASSWORD_CHANGE_FORMAT_ERROR = '비밀번호 형식이 올바르지 않습니다.';
 export const PASSWORD_CHANGE_MISMATCH_ERROR = '비밀번호가 동일하지 않아요. 다시 입력해주세요.';
 export const PASSWORD_CHANGE_CURRENT_MISMATCH_ERROR =
@@ -93,10 +93,10 @@ export const WITHDRAW_GUIDE_TITLE = '탈퇴하기';
 export const WITHDRAW_GUIDE_HEADING = '빌리지 탈퇴 전에 꼭 확인해주세요.';
 export const WITHDRAW_GUIDE_BULLETS = [
   '현재 참여 중인 모든 모임에서 나가게 돼요.',
-  '만약 본인이 유일한 총무인 모임이 있다면, 모임의 원활한 운영을 위해 다른 멤버에게 권한을 위임해주셔야 해요.',
+  '만약 본인이 유일한 총무인 모임이 있다면,\n모임의 원활한 운영을 위해 다른 멤버에게 권한을 위임해 주셔야 해요.',
   '모임의 삭제를 원하시면 탈퇴 전에 직접 삭제해주세요.',
-  '작성하신 모임의 내역과 자료는 남은 멤버들이 계속 조회할 수 있어요. 삭제를 원하시면 탈퇴 전에 직접 삭제해주세요.',
-  '작성자로 표시되던 회원님의 닉네임은 익명으로 보호돼요.',
+  '작성하신 모임의 내역과 자료들은 남은 멤버들이 계속\n조회할 수 있어요. 삭제를 원하시면 탈퇴 전에 직접\n삭제해주세요.',
+  '작성자로 표시되던 회원님의 닉네임은 익명으로\n보호돼요.',
   '참여자가 본인 한 명뿐인 모임이라면 탈퇴 즉시 모든 데이터가 삭제되어 다시는 열람할 수 없어요.',
 ];
 export const WITHDRAW_GUIDE_CONFIRM_LABEL = '확인했어요';
@@ -116,7 +116,7 @@ export const WITHDRAW_TRANSFER_RETRY_LABEL = '다시 시도';
 export const WITHDRAW_REASON_TITLE = '탈퇴하기';
 export const WITHDRAW_REASON_HEADING = '빌리지 탈퇴 전에 꼭 확인해주세요.';
 export const WITHDRAW_REASON_USAGE_UNCLEAR_LABEL = '사용 방법을 모르겠어요';
-export const WITHDRAW_REASON_REJOIN_LABEL = '다시 가입할 거예요';
+export const WITHDRAW_REASON_REJOIN_LABEL = '다시 가입 예정이에요';
 export const WITHDRAW_REASON_MISSING_FEATURE_LABEL = '원하는 기능이 없어요';
 export const WITHDRAW_REASON_NO_LONGER_NEEDED_LABEL = '이용할 필요가 없어졌어요';
 export const WITHDRAW_REASON_ETC_LABEL = '직접 입력할게요';

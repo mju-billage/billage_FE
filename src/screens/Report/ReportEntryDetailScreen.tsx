@@ -1,49 +1,39 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import ScreenContainer from '../../components/Layout/ScreenContainer';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
+import DetailFieldRow from '../../components/Data Display/Lists/DetailFieldRow';
+import Divider from '../../components/Data Display/Divider/Divider';
 import Thumbnail from '../../components/Data Display/Image Placeholder/Thumbnail';
 import { ATTACHMENT_SIZE } from '../../components/Input/Button/AttachmentAddButton';
+import { transactionDetailLayoutStyles as layoutStyles } from '../Transactions/transactionDetailLayout';
 import { formatWon } from '../../utils/currency';
-import { formatDateDot } from '../../utils/dueDate';
+import { formatFullDate } from '../../utils/dateHeader';
 import {
-  FILTER_TYPE_EXPENSE,
-  FILTER_TYPE_INCOME,
+  TRANSACTION_DATE_LABEL_EXPENSE,
+  TRANSACTION_DATE_LABEL_INCOME,
 } from '../../constants/ledgerScreenText';
+import { TRANSACTION_REGISTER_RECEIPT_MAX } from '../../constants/transactionScreenText';
 import {
-  REPORT_ENTRY_DETAIL_AMOUNT_LABEL,
-  REPORT_ENTRY_DETAIL_DATE_LABEL,
   REPORT_ENTRY_DETAIL_LEDGER_LABEL,
   REPORT_ENTRY_DETAIL_MEMO_EMPTY_PLACEHOLDER,
   REPORT_ENTRY_DETAIL_MEMO_LABEL,
   REPORT_ENTRY_DETAIL_RECEIPT_LABEL,
-  REPORT_ENTRY_DETAIL_SNAPSHOT_NOTICE,
   REPORT_ENTRY_DETAIL_TITLE,
   REPORT_ENTRY_DETAIL_TITLE_LABEL,
-  REPORT_ENTRY_DETAIL_TYPE_LABEL,
 } from '../../constants/reportScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
-import { TYPOGRAPHY } from '../../constants/typography';
 
 type ReportEntryDetailNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type ReportEntryDetailRouteProp = RouteProp<RootStackParamList, 'ReportEntryDetail'>;
-
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <Text style={styles.fieldValue}>{value}</Text>
-    </View>
-  );
-}
 
 function ReportEntryDetailScreen() {
   const navigation = useNavigation<ReportEntryDetailNavigationProp>();
   const route = useRoute<ReportEntryDetailRouteProp>();
   const { ledgerName, entry } = route.params;
+  const isIncome = entry.type === 'INCOME';
 
   return (
     <ScreenContainer background="secondary">
@@ -53,74 +43,51 @@ function ReportEntryDetailScreen() {
         onBackPress={() => navigation.goBack()}
       />
 
-      <View style={styles.body}>
-        <Field label={REPORT_ENTRY_DETAIL_TITLE_LABEL} value={entry.title} />
-        <Field
-          label={REPORT_ENTRY_DETAIL_AMOUNT_LABEL}
-          value={`${entry.type === 'INCOME' ? '+' : '-'}${formatWon(entry.amount)}원`}
+      <ScrollView contentContainerStyle={layoutStyles.content}>
+        <Text style={[layoutStyles.amountText, layoutStyles.amountSpacing]}>
+          {isIncome ? '' : '-'}
+          {formatWon(entry.amount)}원
+        </Text>
+
+        <DetailFieldRow
+          label={isIncome ? TRANSACTION_DATE_LABEL_INCOME : TRANSACTION_DATE_LABEL_EXPENSE}
+          value={formatFullDate(entry.occurredOn)}
         />
-        <Field
-          label={REPORT_ENTRY_DETAIL_TYPE_LABEL}
-          value={entry.type === 'INCOME' ? FILTER_TYPE_INCOME : FILTER_TYPE_EXPENSE}
-        />
-        <Field label={REPORT_ENTRY_DETAIL_DATE_LABEL} value={formatDateDot(entry.occurredOn)} />
-        <Field label={REPORT_ENTRY_DETAIL_LEDGER_LABEL} value={ledgerName} />
-        <Field
+        <DetailFieldRow label={REPORT_ENTRY_DETAIL_TITLE_LABEL} value={entry.title} />
+        <DetailFieldRow label={REPORT_ENTRY_DETAIL_LEDGER_LABEL} value={ledgerName} />
+        <DetailFieldRow
           label={REPORT_ENTRY_DETAIL_MEMO_LABEL}
-          value={entry.memo || REPORT_ENTRY_DETAIL_MEMO_EMPTY_PLACEHOLDER}
+          value={entry.memo ?? ''}
+          valuePlaceholder={REPORT_ENTRY_DETAIL_MEMO_EMPTY_PLACEHOLDER}
         />
+        <View style={layoutStyles.dividerWrapper}>
+          <Divider />
+        </View>
 
-        {entry.receiptFiles.length > 0 && (
-          <View style={styles.field}>
-            <Text style={styles.fieldLabel}>{REPORT_ENTRY_DETAIL_RECEIPT_LABEL}</Text>
-            <View style={styles.thumbnailRow}>
-              {entry.receiptFiles.map(file => (
-                <Pressable
-                  key={file.fileId}
-                  onPress={() =>
-                    navigation.navigate('TransactionReceiptDetail', { fileUrl: file.fileUrl })
-                  }
-                >
-                  <Thumbnail size={ATTACHMENT_SIZE} imageUrl={file.fileUrl} />
-                </Pressable>
-              ))}
-            </View>
+        <View style={layoutStyles.section}>
+          <View style={layoutStyles.sectionLabelRow}>
+            <Text style={layoutStyles.receiptSectionLabel}>{REPORT_ENTRY_DETAIL_RECEIPT_LABEL}</Text>
+            <Text style={layoutStyles.receiptCount}>
+              <Text style={layoutStyles.receiptCountCurrent}>{entry.receiptFiles.length}</Text>
+              /{TRANSACTION_REGISTER_RECEIPT_MAX}
+            </Text>
           </View>
-        )}
-
-        <Text style={styles.notice}>{REPORT_ENTRY_DETAIL_SNAPSHOT_NOTICE}</Text>
-      </View>
+          <View style={layoutStyles.thumbnailRow}>
+            {entry.receiptFiles.map(file => (
+              <Pressable
+                key={file.fileId}
+                onPress={() =>
+                  navigation.navigate('TransactionReceiptDetail', { fileUrl: file.fileUrl })
+                }
+              >
+                <Thumbnail size={ATTACHMENT_SIZE} imageUrl={file.fileUrl} />
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
     </ScreenContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  body: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    gap: 20,
-  },
-  field: {
-    gap: 4,
-  },
-  fieldLabel: {
-    ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-  },
-  fieldValue: {
-    ...TYPOGRAPHY.subtitle2,
-  },
-  thumbnailRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  notice: {
-    ...TYPOGRAPHY.body3,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
-    marginTop: 12,
-  },
-});
 
 export default ReportEntryDetailScreen;

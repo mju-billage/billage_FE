@@ -1,6 +1,7 @@
 import { StyleSheet, Text } from 'react-native';
 import BottomSheet from '../../components/Feedback/Dialogs/BottomSheet';
 import Menu from '../../components/Navigation/Menu/Menu';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   ADD_GROUP_CREATE_LABEL,
@@ -32,6 +33,8 @@ function AddGroupSheet({ visible, onClose, onSelect }: AddGroupSheetProps) {
         ]}
         onSelect={key => onSelect(key as AddGroupSheetKey)}
         itemStyle={styles.menuItem}
+        iconStyle={styles.menuIcon}
+        labelStyle={styles.menuLabel}
       />
     </BottomSheet>
   );
@@ -40,12 +43,23 @@ function AddGroupSheet({ visible, onClose, onSelect }: AddGroupSheetProps) {
 const styles = StyleSheet.create({
   sheetTitle: {
     ...TYPOGRAPHY.subtitle1,
-    marginBottom: 16,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 12,
   },
   // BottomSheet 가 이미 좌우 20 패딩을 주므로, Menu 항목 자체의 20 패딩과 겹치지
   // 않게 마진으로 상쇄한다 — 실제 여백은 BottomSheet 쪽 20만 남는다.
   menuItem: {
     marginHorizontal: -20,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  menuIcon: {
+    width: 24,
+    height: 24,
+    tintColor: FOREGROUND_PRIMARY,
+  },
+  menuLabel: {
+    color: FOREGROUND_PRIMARY,
   },
 });
 

@@ -8,6 +8,7 @@ import {
   TEXT_INPUT_SHEET_SAVE_LABEL,
 } from '../../constants/transactionScreenText';
 import { TYPOGRAPHY } from '../../constants/typography';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 
 type TransactionTextInputSheetProps = {
   visible: boolean;
@@ -74,12 +75,13 @@ function TransactionTextInputSheet({
 const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.h3,
-    marginBottom: 16,
+    color: FOREGROUND_PRIMARY,
+    marginBottom: 14,
   },
   footerRow: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 24,
+    marginTop: 12,
   },
   cancelButton: {
     width: 75,

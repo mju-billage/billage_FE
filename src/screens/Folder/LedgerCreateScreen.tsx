@@ -39,7 +39,7 @@ import {
   LEDGER_NAME_PLACEHOLDER,
 } from '../../constants/ledgerScreenText';
 import { SNACKBAR_LEDGER_CREATED_SUFFIX } from '../../constants/folderScreenText';
-import { FOREGROUND_NEUTRAL_NORMAL, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_NEUTRAL_SUBTLE, FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type LedgerCreateNavigationProp = NativeStackNavigationProp<
@@ -56,7 +56,6 @@ function LedgerCreateScreen() {
   const parentId = route.params.parentId;
 
   const [name, setName] = useState('');
-  const [hasTypedName, setHasTypedName] = useState(false);
   const [budget, setBudget] = useState('');
   const [nameError, setNameError] = useState<string | undefined>();
   const [budgetError, setBudgetError] = useState<string | undefined>();
@@ -132,7 +131,7 @@ function LedgerCreateScreen() {
   return (
     <ScreenContainer
       background="secondary"
-      edges={['bottom']}
+      edges={['top', 'bottom']}
       style={styles.container}
     >
       <ScrollView
@@ -155,10 +154,9 @@ function LedgerCreateScreen() {
             onChangeText={text => {
               setName(text.slice(0, LEDGER_NAME_MAX_LENGTH));
               setNameError(undefined);
-              setHasTypedName(true);
             }}
             placeholder={LEDGER_NAME_PLACEHOLDER}
-            helperText={hasTypedName && !name ? LEDGER_NAME_HELPER : undefined}
+            helperText={LEDGER_NAME_HELPER}
             error={nameError}
             maxLength={LEDGER_NAME_MAX_LENGTH}
           />
@@ -179,7 +177,6 @@ function LedgerCreateScreen() {
             placeholder={LEDGER_BUDGET_PLACEHOLDER}
             keyboardType="number-pad"
             suffix="원"
-            inputStyle={styles.budgetValue}
             error={budgetError}
           />
         </View>
@@ -214,28 +211,27 @@ function LedgerCreateScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 60,
+    paddingTop: 16,
     paddingHorizontal: 20,
   },
   scroll: {
     flex: 1,
   },
   headerRow: {
-    marginBottom: 32,
+    marginBottom: 48,
   },
   title: {
     ...TYPOGRAPHY.h1,
+    color: FOREGROUND_PRIMARY,
   },
   subtitle: {
-    marginTop: 32,
+    marginTop: 8,
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   form: {
     marginTop: 32,
-  },
-  budgetValue: {
-    color: FOREGROUND_NEUTRAL_NORMAL,
+    gap: 4,
   },
   footer: {
     marginTop: 'auto',

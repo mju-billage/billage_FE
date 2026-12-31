@@ -87,9 +87,9 @@ export const TRANSACTION_RECEIPT_TOTAL_LABEL = '합계';
 export const TRANSACTION_RECEIPT_ITEMS_EMPTY_LABEL = '품목을 읽지 못했어요';
 export const TRANSACTION_PAYER_COUNT_SUFFIX = '명';
 export const TRANSACTION_DUES_DETAIL_CTA_LABEL = '회비 상세보기';
-export const TRANSACTION_DELETE_CONFIRM_TITLE = '내역을 삭제 하시겠습니까?';
+export const TRANSACTION_DELETE_CONFIRM_TITLE = '이 내역을 삭제할까요?';
 export const TRANSACTION_DELETE_CONFIRM_DESCRIPTION =
-  '삭제 이후에는 데이터 복구가 어렵습니다.';
+  '삭제한 내역은 다시 복구할 수 없어요.';
 export const TRANSACTION_DELETE_CONFIRM_LABEL = '삭제하기';
 
 export const TRANSACTION_DETAIL_LOADING = '내역을 불러오는 중이에요.';

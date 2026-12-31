@@ -55,6 +55,7 @@ export const SNACKBAR_BACKUP_DONE_DESCRIPTION =
 export const SELECT_MOVE_TITLE = '선택 이동';
 export const SELECT_MOVE_CONFIRM_LABEL = '선택하기';
 export const SELECT_MOVE_CONFIRM_SUFFIX = '개 선택하기';
+export const SELECT_MOVE_COUNT_SUFFIX = ' 건';
 export const SELECT_MOVE_EMPTY_TITLE = '이동할 수 있는 항목이 없어요.';
 export const SELECT_MOVE_LOADING = '목록을 불러오는 중이에요.';
 export const SELECT_MOVE_RETRY_LABEL = '다시 시도';
@@ -68,9 +69,9 @@ export const MOVE_DESTINATION_MOVING_LABEL = '이동 중...';
 export const BUDGET_LIST_TITLE = '예산 설정';
 export const BUDGET_LIST_EMPTY_TITLE =
   '아직 예산 설정할 장부가 존재하지 않아요.';
-export const BUDGET_LIST_EMPTY_SUBTITLE = "'폴더'에서 장부를 생성해주세요.";
+export const BUDGET_LIST_EMPTY_SUBTITLE = '‘폴더’에서 장부를 생성해주세요.';
 export const BUDGET_SHEET_PLACEHOLDER = '예산을 입력해주세요.';
-export const BUDGET_SHEET_TITLE = (ledgerName: string) => `'${ledgerName}' 예산 설정`;
+export const BUDGET_SHEET_TITLE = (ledgerName: string) => `‘${ledgerName}’ 예산 설정`;
 export const BUDGET_SHEET_CANCEL_LABEL = '취소';
 export const BUDGET_SAVE_LABEL = '저장하기';
 export const SNACKBAR_BUDGET_SAVED = '예산 설정이 완료되었어요.';

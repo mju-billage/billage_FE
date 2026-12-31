@@ -9,6 +9,7 @@ import AppBar from '../../components/Navigation/App bar/AppBar';
 import Divider from '../../components/Data Display/Divider/Divider';
 import Button from '../../components/Input/Button/Button';
 import * as supportService from '../../services/supportService';
+import { formatDateDot } from '../../utils/dueDate';
 import type { NoticeDetail } from '../../services/supportService';
 import { ApiError } from '../../services/apiClient';
 import {
@@ -22,7 +23,12 @@ import {
   NOTICE_DETAIL_RETRY_LABEL,
   NOTICE_LIST_TITLE,
 } from '../../constants/settingsScreenText';
-import { FOREGROUND_DISABLED, FOREGROUND_NEUTRAL_NORMAL, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 type NoticeDetailNavigationProp = NativeStackNavigationProp<RootStackParamList, 'NoticeDetail'>;
@@ -85,7 +91,7 @@ function NoticeDetailScreen() {
       {loadState === 'ready' && notice && (
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title}>{notice.title}</Text>
-          <Text style={styles.date}>{notice.createdAt}</Text>
+          <Text style={styles.date}>{formatDateDot(notice.createdAt)}</Text>
           <View style={styles.dividerWrapper}>
             <Divider />
           </View>
@@ -103,6 +109,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
   },
   date: {
     ...TYPOGRAPHY.body3,

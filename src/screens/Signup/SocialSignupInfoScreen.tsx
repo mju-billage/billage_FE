@@ -12,6 +12,7 @@ import { ApiError } from '../../services/apiClient';
 import * as authService from '../../services/authService';
 import * as groupService from '../../services/groupService';
 import { toUserErrorMessage } from '../../constants/apiErrorMessages';
+import { FOREGROUND_PRIMARY } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 import {
   SIGNUP_INFO_TITLE,
@@ -83,7 +84,7 @@ function SocialSignupInfoScreen() {
   };
 
   return (
-    <ScreenContainer background="secondary" edges={['bottom']} style={styles.container}>
+    <ScreenContainer background="secondary" edges={['top', 'bottom']} style={styles.container}>
       <View style={styles.backRow}>
         <BackButton onPress={() => navigation.goBack()} />
       </View>
@@ -128,17 +129,18 @@ function SocialSignupInfoScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 60,
+    paddingTop: 16,
     paddingHorizontal: 20,
   },
   scroll: {
     flex: 1,
   },
   backRow: {
-    marginBottom: 16,
+    marginBottom: 48,
   },
   title: {
     ...TYPOGRAPHY.h1,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 8,
   },
   header: {

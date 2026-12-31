@@ -28,7 +28,7 @@ import {
   getApiErrorMessage,
   isNetworkError,
 } from '../../constants/apiErrorMessages';
-import { shiftMonth } from '../../utils/calendarGrid';
+import { formatDateKey, shiftMonth, todayKey } from '../../utils/calendarGrid';
 import {
   CALENDAR_SCREEN_TITLE,
   CALENDAR_WEEKDAY_LABELS,
@@ -39,6 +39,7 @@ import {
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -152,6 +153,13 @@ function CalendarScreen() {
 
   const disabledDates: string[] = [];
 
+  // 오늘 이후 날짜는 흐리게, 금액 없이 보여준다(누를 수는 있다)
+  const today = todayKey();
+  const dimmedDates = Array.from(
+    { length: new Date(viewedYear, viewedMonth, 0).getDate() },
+    (_, index) => formatDateKey(viewedYear, viewedMonth, index + 1),
+  ).filter(dateKey => dateKey > today);
+
   const selectedDateKey =
     selectedDate != null
       ? `${viewedYear}.${String(viewedMonth).padStart(2, '0')}.${String(
@@ -187,16 +195,24 @@ function CalendarScreen() {
         title={CALENDAR_SCREEN_TITLE}
         onBackPress={() => navigation.goBack()}
       />
-      <View style={styles.scrollContent}>
+      <View style={[styles.scrollContent, styles.calendarBlock]}>
         <View style={styles.monthNavRow}>
           <View style={styles.monthNav}>
-            <Pressable onPress={() => handleChangeMonth(-1)} hitSlop={8}>
+            <Pressable
+              onPress={() => handleChangeMonth(-1)}
+              hitSlop={8}
+              style={styles.monthNavButton}
+            >
               <Image source={CHEVRON_LEFT_ICON} style={styles.chevronIcon} />
             </Pressable>
             <Text style={styles.monthLabel}>
               {viewedYear}년 {viewedMonth}월
             </Text>
-            <Pressable onPress={() => handleChangeMonth(1)} hitSlop={8}>
+            <Pressable
+              onPress={() => handleChangeMonth(1)}
+              hitSlop={8}
+              style={styles.monthNavButton}
+            >
               <Image source={CHEVRON_RIGHT_ICON} style={styles.chevronIcon} />
             </Pressable>
           </View>
@@ -228,6 +244,7 @@ function CalendarScreen() {
             selectedStartDate={selectedDateKey}
             selectedEndDate={selectedDateKey}
             disabledDates={disabledDates}
+            dimmedDates={dimmedDates}
             amountsSplitByDate={amountsSplitByDate}
             onSelectDate={handleSelectDate}
             onChangeMonth={handleChangeMonth}
@@ -262,7 +279,7 @@ function CalendarScreen() {
 
             {dayLoadState === 'ready' && dayEntries.length === 0 && (
               <View style={styles.dailyEmptyContainer}>
-                <Text style={styles.stateText}>{DAILY_EMPTY}</Text>
+                <Text style={styles.dailyEmptyText}>{DAILY_EMPTY}</Text>
               </View>
             )}
 
@@ -296,25 +313,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 40,
   },
+  calendarBlock: {
+    paddingBottom: 16,
+  },
   monthNavRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
-    marginTop: 30,
+    marginTop: 18,
+    marginBottom: 19,
   },
   monthNav: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 4,
+  },
+  monthNavButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chevronIcon: {
-    width: 20,
-    height: 20,
+    width: 24,
+    height: 24,
     tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   monthLabel: {
-    ...TYPOGRAPHY.h3,
+    ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   gap: {
     height: 16,
@@ -325,7 +352,12 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.body3,
     color: FOREGROUND_NEUTRAL_NORMAL,
     marginTop: 16,
-    marginBottom: 12,
+    marginBottom: 10,
+  },
+  dailyEmptyText: {
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
+    textAlign: 'center',
   },
   dailyEmptyContainer: {
     alignItems: 'center',

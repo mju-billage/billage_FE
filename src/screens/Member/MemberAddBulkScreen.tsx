@@ -7,7 +7,7 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import TextArea from '../../components/Input/Text Field/TextArea';
 import Button from '../../components/Input/Button/Button';
-import Divider from '../../components/Data Display/Divider/Divider';
+
 import { getActiveGroup } from '../../types/group';
 import * as memberService from '../../services/memberService';
 import { useSubmitLock } from '../../hooks/useSubmitLock';
@@ -107,10 +107,9 @@ function MemberAddBulkScreen() {
           helperText={formError ? undefined : MEMBER_ADD_BULK_HELPER}
           error={formError}
           maxLength={MEMBER_ADD_BULK_TEXT_MAX_LENGTH}
-          rows={8}
+          rows={9}
         />
       </View>
-      <Divider />
       <View style={styles.footer}>
         <Button
           label={MEMBER_ADD_SUBMIT_LABEL}
@@ -127,7 +126,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingTop: 12,
+    paddingTop: 16,
   },
   footer: {
     paddingHorizontal: 20,

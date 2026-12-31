@@ -39,6 +39,7 @@ import {
   FEEDBACK_NEGATIVE_BOLD,
   FOREGROUND_DISABLED,
   FOREGROUND_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
@@ -221,6 +222,7 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_PRIMARY,
   },
   rowDescription: {
     ...TYPOGRAPHY.body3,

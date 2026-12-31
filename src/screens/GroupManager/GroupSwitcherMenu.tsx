@@ -2,7 +2,13 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Menu from '../../components/Navigation/Menu/Menu';
 import { getActiveGroup, getCachedGroups } from '../../types/group';
 import { GROUP_SWITCHER_ADD_ALL } from '../../constants/groupManagerScreenText';
-import { BORDER_NEUTRAL_NORMAL, FILL_NEUTRAL_SUBTLE, OVERLAY_MENU_BACKDROP } from '../../constants/colors';
+import {
+  BORDER_NEUTRAL_NORMAL,
+  FILL_NEUTRAL_SUBTLE,
+  FOREGROUND_PRIMARY,
+  OVERLAY_MENU_BACKDROP,
+} from '../../constants/colors';
+import { TYPOGRAPHY } from '../../constants/typography';
 
 const ALL_GROUPS_KEY = '__all_groups__';
 const PLUS_ICON = require('../../assets/icons/action/Plus.png');
@@ -33,6 +39,9 @@ function GroupSwitcherMenu({
         <View style={styles.menuWrapper}>
           <Menu
             selectedKey={activeGroupId}
+            labelStyle={styles.label}
+            selectedLabelStyle={styles.selectedLabel}
+            iconStyle={styles.icon}
             sections={[
               groups.map(group => ({ key: group.id, label: group.name })),
               [{ key: ALL_GROUPS_KEY, label: GROUP_SWITCHER_ADD_ALL, icon: PLUS_ICON }],
@@ -56,13 +65,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: OVERLAY_MENU_BACKDROP,
   },
+  label: {
+    color: FOREGROUND_PRIMARY,
+  },
+  // 선택 색(FOREGROUND_SECONDARY)은 Menu 기본값을 두고, 덧붙는 bold 만 subtitle4 굵기로 되돌린다.
+  selectedLabel: {
+    ...TYPOGRAPHY.subtitle4,
+  },
+  icon: {
+    width: 20,
+    height: 20,
+    tintColor: FOREGROUND_PRIMARY,
+  },
   menuWrapper: {
     position: 'absolute',
     top: 48,
     left: 24,
     width: 200,
+    paddingVertical: 8,
+    paddingHorizontal: 0,
     backgroundColor: FILL_NEUTRAL_SUBTLE,
-    borderRadius: 12,
+    borderRadius: 8,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: BORDER_NEUTRAL_NORMAL,

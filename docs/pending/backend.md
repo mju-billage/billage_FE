@@ -117,3 +117,44 @@ Swagger 의 요청 형식과 같다(`src/services/authService.ts` socialLogin).
 코드가 분기되면 프론트는 추가 수정 없이 바로 기대 메시지가 뜬다(이미 분기
 구현돼 있음). 영어 원문이 더 나오면 `toUserErrorMessage`의 fieldErrors
 우선순위를 재검토한다.
+
+---
+
+## 5. 폴더 목록 — 장부 수정일(updatedAt) 필드 없음
+
+**현상/생긴 경위**
+
+디자인 QA 4차 기대값: 폴더 화면 장부 캡션에 처음엔 생성 날짜, 이후엔 최근 수정
+날짜를 보여준다. `GET /api/v1/groups/{groupId}/folder-items` 응답에는 `createdAt`
+만 있고 `updatedAt` 이 없어서(`src/services/folderService.ts`) 지금은 생성 날짜만
+표시한다.
+
+**물어볼 것**
+
+folder-items 의 장부 항목에 `updatedAt`(내역 추가·수정도 반영되는 값)을 내려줄 수
+있는지.
+
+**답이 오면 할 일**
+
+`FolderItemEntry` 에 `updatedAt` 을 추가하고 `FolderScreen.tsx`·
+`FolderSelectMoveScreen.tsx` 의 장부 캡션을 수정일 우선으로 바꾼다.
+
+---
+
+## 6. 내역 상세 — 저장된 영수증의 합계(totalAmount) 없음
+
+**현상/생긴 경위**
+
+스캔 직후에는 OCR 응답의 `totalAmount` 를 영수증 합계로 보여준다. 저장한 뒤
+`GET /api/v1/entries/{entryId}` 의 `ocr` 에는 `items` 만 있어서 상세 화면은 내역
+금액을 합계로 쓴다. 사용자가 "스캔된 내용으로 반영할까요?"에서 "아니요"를 누르고
+저장하면 품목과 합계가 안 맞는다.
+
+**물어볼 것**
+
+내역 상세의 `ocr` 에 영수증 `totalAmount` 를 함께 내려줄 수 있는지.
+
+**답이 오면 할 일**
+
+`EntryOcr` 에 합계를 추가하고 `TransactionDetailScreen.tsx` 의 `Receipt` 합계를 그
+값으로 바꾼다.

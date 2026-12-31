@@ -7,7 +7,7 @@ import {
   getRecentDaysWeeks,
 } from '../../../utils/calendarGrid';
 import { CALENDAR_WEEKDAY_LABELS } from '../../../constants/calendarScreenText';
-import { FONT_FAMILY, FONT_WEIGHT, TYPOGRAPHY } from '../../../constants/typography';
+import { TYPOGRAPHY } from '../../../constants/typography';
 import {
   FEEDBACK_NEGATIVE_BOLD,
   FILL_NEUTRAL_NORMAL,
@@ -34,6 +34,8 @@ type CalendarProps = {
   selectedStartDate?: string;
   selectedEndDate?: string;
   disabledDates?: string[];
+  /** ledger 전용 — 흐리게 그리고 금액을 숨긴다. disabledDates 와 달리 누를 수는 있다. */
+  dimmedDates?: string[];
   outlinedDates?: string[];
   weeksToShow?: number;
   showHeader?: boolean;
@@ -53,6 +55,7 @@ function Calendar({
   selectedStartDate,
   selectedEndDate,
   disabledDates,
+  dimmedDates,
   outlinedDates,
   weeksToShow,
   showHeader = true,
@@ -85,6 +88,7 @@ function Calendar({
     const dateKey = formatDateKey(year, month, cell.date);
     const isSelected = dateKey === selectedStartDate || dateKey === selectedEndDate;
     const isDisabled = disabledDates?.includes(dateKey) ?? false;
+    const isDimmed = isDisabled || (dimmedDates?.includes(dateKey) ?? false);
     const split = amountsSplitByDate?.[cell.date];
     const income = split?.income ?? 0;
     const expense = split?.expense ?? 0;
@@ -102,6 +106,7 @@ function Calendar({
           <Text
             style={[
               styles.ledgerDateText,
+              isDimmed && styles.dateTextDisabled,
               isSelected && styles.ledgerDateTextSelected,
               isDisabled && styles.dateTextDisabled,
             ]}
@@ -110,12 +115,12 @@ function Calendar({
           </Text>
         </View>
         <View style={styles.ledgerAmountWrap}>
-          {!isDisabled && income > 0 && (
+          {!isDimmed && income > 0 && (
             <Text style={styles.ledgerAmountIncome} numberOfLines={1}>
               +{formatCompactWon(income)}
             </Text>
           )}
-          {!isDisabled && expense > 0 && (
+          {!isDimmed && expense > 0 && (
             <Text style={styles.ledgerAmountExpense} numberOfLines={1}>
               -{formatCompactWon(expense)}
             </Text>
@@ -251,7 +256,11 @@ function Calendar({
       {showHeader && (
         variant === 'default' ? (
           <View style={styles.header}>
-            <Pressable onPress={() => onChangeMonth?.(-1)} hitSlop={8}>
+            <Pressable
+              onPress={() => onChangeMonth?.(-1)}
+              hitSlop={8}
+              style={styles.headerButton}
+            >
               <Image
                 source={CHEVRON_LEFT_ICON}
                 style={[styles.chevron, styles.chevronMuted]}
@@ -260,7 +269,11 @@ function Calendar({
             <Text style={styles.monthLabel}>
               {year}년 {month}월
             </Text>
-            <Pressable onPress={() => onChangeMonth?.(1)} hitSlop={8}>
+            <Pressable
+              onPress={() => onChangeMonth?.(1)}
+              hitSlop={8}
+              style={styles.headerButton}
+            >
               <Image
                 source={CHEVRON_RIGHT_ICON}
                 style={[styles.chevron, styles.chevronMuted]}
@@ -282,7 +295,13 @@ function Calendar({
         )
       )}
 
-      <View style={styles.weekdayRow}>
+      <View
+        style={[
+          styles.weekdayRow,
+          variant === 'default' && styles.weekdayRowDefault,
+          variant === 'ledger' && styles.weekdayRowLedger,
+        ]}
+      >
         {CALENDAR_WEEKDAY_LABELS.map(label => (
           <Text
             key={label}
@@ -304,6 +323,7 @@ function Calendar({
             styles.weekRow,
             variant === 'ledger' && styles.weekRowLedger,
             variant === 'default' && styles.weekRowDefault,
+            variant === 'default' && weekIndex > 0 && styles.weekRowDefaultSpaced,
           ]}
         >
           {week.map((cell, cellIndex) => {
@@ -413,7 +433,12 @@ function Calendar({
       ))}
 
       {showDateFields && (
-        <View style={styles.dateFieldWrapper}>
+        <View
+          style={[
+            styles.dateFieldWrapper,
+            variant === 'default' && styles.dateFieldWrapperDefault,
+          ]}
+        >
           {variant === 'default' ? (
             <DateField
               startDate={shortDateKey(selectedStartDate)}
@@ -439,18 +464,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 12,
-    marginBottom: 12,
+    gap: 4,
+    // 시트 제목 아래 16 과 합쳐 디자인의 18
+    marginTop: 2,
+    marginBottom: 19,
+  },
+  headerButton: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chevron: {
     width: 20,
     height: 20,
   },
   chevronMuted: {
+    width: 24,
+    height: 24,
     tintColor: FOREGROUND_NEUTRAL_SUBTLE,
   },
   monthLabel: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   headerMini: {
     flexDirection: 'row',
@@ -462,6 +498,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 8,
+  },
+  weekdayRowDefault: {
+    marginBottom: 15,
+  },
+  weekdayRowLedger: {
+    marginBottom: 13,
   },
   weekdayLabel: {
     ...TYPOGRAPHY.subtitle3,
@@ -481,10 +523,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   weekRowLedger: {
-    marginBottom: 2,
+    marginBottom: 0,
   },
   weekRowDefault: {
-    marginBottom: 4,
+    marginBottom: 0,
+  },
+  weekRowDefaultSpaced: {
+    marginTop: 2,
   },
   dayCell: {
     width: 36,
@@ -494,7 +539,7 @@ const styles = StyleSheet.create({
   },
   dayCellDefault: {
     flex: 1,
-    height: 44,
+    aspectRatio: 1,
     justifyContent: 'center',
     overflow: 'hidden',
     backgroundColor: 'transparent',
@@ -561,6 +606,7 @@ const styles = StyleSheet.create({
   },
   dayCellLedger: {
     flex: 1,
+    gap: 4,
     paddingVertical: 4,
     borderRadius: 8,
   },
@@ -582,24 +628,18 @@ const styles = StyleSheet.create({
     color: FOREGROUND_PRIMARY,
   },
   ledgerAmountWrap: {
-    height: 18,
+    height: 16,
     alignItems: 'center',
   },
   ledgerAmountIncome: {
-    fontFamily: FONT_FAMILY,
-    fontWeight: FONT_WEIGHT.medium,
-    fontSize: 8,
-    lineHeight: 10,
-    letterSpacing: 0.4,
-    color: FOREGROUND_PRIMARY,
+    ...TYPOGRAPHY.data,
+    lineHeight: 8,
+    color: FOREGROUND_SECONDARY,
   },
   ledgerAmountExpense: {
-    fontFamily: FONT_FAMILY,
-    fontWeight: FONT_WEIGHT.medium,
-    fontSize: 8,
-    lineHeight: 10,
-    letterSpacing: 0.4,
-    color: FOREGROUND_SECONDARY,
+    ...TYPOGRAPHY.data,
+    lineHeight: 8,
+    color: FOREGROUND_PRIMARY,
   },
   rangeBand: {
     position: 'absolute',
@@ -658,6 +698,7 @@ const styles = StyleSheet.create({
   },
   dateText: {
     ...TYPOGRAPHY.body3,
+    color: FOREGROUND_PRIMARY,
   },
   dateTextLarge: {
     ...TYPOGRAPHY.subtitle1,
@@ -692,6 +733,9 @@ const styles = StyleSheet.create({
   },
   dateFieldWrapper: {
     marginTop: 16,
+  },
+  dateFieldWrapperDefault: {
+    marginTop: 0,
   },
 });
 

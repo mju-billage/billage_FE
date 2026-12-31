@@ -9,6 +9,8 @@ import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import Dialog from '../../components/Feedback/Dialogs/Dialog';
 import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
+import SearchField from '../../components/Input/Search/SearchField';
+import CountRow from '../../components/Data Display/Lists/CountRow';
 import { setPendingSnackbar } from '../../utils/pendingSnackbar';
 import { formatDateShort } from '../../utils/dueDate';
 import FolderItem, {
@@ -43,6 +45,9 @@ import {
 } from '../../constants/apiErrorMessages';
 import {
   FOLDER_NAME_MAX_LENGTH,
+  FOLDER_SEARCH_EMPTY_SUBTITLE,
+  FOLDER_SEARCH_EMPTY_TITLE,
+  FOLDER_SEARCH_PLACEHOLDER,
   MOVE_DESTINATION_CONFIRM_LABEL,
   MOVE_DESTINATION_MOVING_LABEL,
   MOVE_DESTINATION_NO_SUBFOLDER,
@@ -51,13 +56,14 @@ import {
   NEW_FOLDER_CREATE_LABEL,
   NEW_FOLDER_DIALOG_TITLE,
   NEW_FOLDER_NAME_PLACEHOLDER,
+  SELECT_MOVE_COUNT_SUFFIX,
   SNACKBAR_FOLDER_CREATED_SUFFIX,
   SNACKBAR_FOLDER_MOVED_PREFIX,
   SNACKBAR_FOLDER_MOVED_SUFFIX,
   VIEW_TOGGLE_GRID_LABEL,
   VIEW_TOGGLE_LIST_LABEL,
 } from '../../constants/folderScreenText';
-import { FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
+import { FOREGROUND_NEUTRAL_NORMAL, FOREGROUND_NEUTRAL_SUBTLE } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const FOLDER_ADD_ICON = require('../../assets/icons/content/Folder Add.png');
@@ -80,6 +86,7 @@ function FolderMoveDestinationScreen() {
   const { items, sourceFolderId, destinationFolderId } = route.params;
 
   const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [isMoving, setIsMoving] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
   const [ledgers, setLedgers] = useState<LedgerSummary[]>([]);
@@ -105,6 +112,11 @@ function FolderMoveDestinationScreen() {
   const selectedIds = new Set(items.map(item => `${item.kind}-${item.id}`));
   const subfolders = getChildFolders(tree, destinationFolderId);
   const listItems: FolderListItem[] = mergeFolderListItems(subfolders, ledgers);
+  const filteredItems = searchQuery.trim()
+    ? listItems.filter(item =>
+        item.name.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+      )
+    : listItems;
 
   const loadLedgers = useCallback(async () => {
     if (!group) {
@@ -233,20 +245,41 @@ function FolderMoveDestinationScreen() {
       />
 
       <View style={styles.body}>
+        <View style={styles.searchWrapper}>
+          <SearchField
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onClear={() => setSearchQuery('')}
+            placeholder={FOLDER_SEARCH_PLACEHOLDER}
+            variant="outline"
+          />
+        </View>
+
+        {filteredItems.length > 0 && (
+          <CountRow text={`${filteredItems.length}${SELECT_MOVE_COUNT_SUFFIX}`} />
+        )}
+
         {listItems.length === 0 ? (
           <View style={styles.emptyState}>
             <Text style={styles.emptyTitle}>
               {MOVE_DESTINATION_NO_SUBFOLDER}
             </Text>
           </View>
+        ) : filteredItems.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.searchEmptyTitle}>{FOLDER_SEARCH_EMPTY_TITLE}</Text>
+            <Text style={styles.searchEmptySubtitle}>{FOLDER_SEARCH_EMPTY_SUBTITLE}</Text>
+          </View>
         ) : (
           <FlatList
             key={viewMode}
-            data={listItems}
+            data={filteredItems}
             keyExtractor={item => `${item.kind}-${item.id}`}
             numColumns={viewMode === 'grid' ? FOLDER_GRID_COLUMNS : 1}
             columnWrapperStyle={viewMode === 'grid' ? styles.gridRow : undefined}
-            contentContainerStyle={styles.listContent}
+            contentContainerStyle={
+              viewMode === 'grid' ? styles.listContentGrid : styles.listContentList
+            }
             renderItem={({ item }) => (
               <FolderItem
                 kind={item.kind}
@@ -311,20 +344,37 @@ function FolderMoveDestinationScreen() {
 const styles = StyleSheet.create({
   body: {
     flex: 1,
-    paddingTop: 16,
+    paddingTop: 8,
+  },
+  searchWrapper: {
     paddingHorizontal: 20,
   },
-  listContent: {
+  listContentGrid: {
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+  },
+  listContentList: {
     paddingBottom: 24,
   },
   gridRow: {
     justifyContent: 'flex-start',
     gap: FOLDER_GRID_COLUMN_GAP,
+    marginBottom: 4,
   },
   emptyState: {
     flex: 1,
     alignItems: 'center',
     paddingTop: 80,
+    paddingHorizontal: 20,
+  },
+  searchEmptyTitle: {
+    ...TYPOGRAPHY.subtitle3,
+    color: FOREGROUND_NEUTRAL_NORMAL,
+  },
+  searchEmptySubtitle: {
+    marginTop: 8,
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
   emptyTitle: {
     ...TYPOGRAPHY.subtitle3,
@@ -332,6 +382,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingVertical: 16,
+    paddingHorizontal: 20,
   },
 });
 

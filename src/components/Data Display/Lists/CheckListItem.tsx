@@ -3,6 +3,7 @@ import {
   FILL_NEUTRAL_NORMAL,
   FOREGROUND_DISABLED,
   FOREGROUND_SECONDARY,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
@@ -55,13 +56,14 @@ const styles = StyleSheet.create({
   },
   label: {
     ...TYPOGRAPHY.body1,
+    color: FOREGROUND_PRIMARY,
   },
   labelDisabled: {
     color: FOREGROUND_DISABLED,
   },
   checkmark: {
-    width: 18,
-    height: 18,
+    width: 24,
+    height: 24,
     tintColor: FOREGROUND_SECONDARY,
   },
 });

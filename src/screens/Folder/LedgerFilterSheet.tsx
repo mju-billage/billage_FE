@@ -223,20 +223,25 @@ function LedgerFilterSheet({
             </View>
           )}
 
-          <Text style={[styles.sectionLabel, styles.sectionLabelSpaced]}>{FILTER_TYPE_LABEL}</Text>
+          <Text style={[styles.sectionLabel, styles.sectionLabelSpaced, styles.typeLabel]}>
+            {FILTER_TYPE_LABEL}
+          </Text>
           <View style={styles.chipRow}>
             <FilterPill
               label={FILTER_TYPE_ALL}
+              style={styles.pillFlex}
               active={draft.type === 'all'}
               onPress={() => setDraft({ ...draft, type: 'all' })}
             />
             <FilterPill
               label={FILTER_TYPE_INCOME}
+              style={styles.pillFlex}
               active={draft.type === 'income'}
               onPress={() => setDraft({ ...draft, type: 'income' })}
             />
             <FilterPill
               label={FILTER_TYPE_EXPENSE}
+              style={styles.pillFlex}
               active={draft.type === 'expense'}
               onPress={() => setDraft({ ...draft, type: 'expense' })}
             />
@@ -246,11 +251,13 @@ function LedgerFilterSheet({
           <View style={styles.chipRow}>
             <FilterPill
               label={FILTER_SORT_LATEST}
+              style={styles.pillFlex}
               active={draft.sort === 'latest'}
               onPress={() => setDraft({ ...draft, sort: 'latest' })}
             />
             <FilterPill
               label={FILTER_SORT_OLDEST}
+              style={styles.pillFlex}
               active={draft.sort === 'oldest'}
               onPress={() => setDraft({ ...draft, sort: 'oldest' })}
             />
@@ -317,6 +324,7 @@ function LedgerFilterSheet({
 const styles = StyleSheet.create({
   title: {
     ...TYPOGRAPHY.h3,
+    color: FOREGROUND_PRIMARY,
     marginBottom: 16,
   },
   sectionLabel: {
@@ -327,6 +335,9 @@ const styles = StyleSheet.create({
   sectionLabelSpaced: {
     marginTop: 24,
   },
+  typeLabel: {
+    marginBottom: 16,
+  },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -334,7 +345,14 @@ const styles = StyleSheet.create({
   },
   chipFlex: {
     flex: 1,
+    height: 44,
     paddingHorizontal: 8,
+    paddingVertical: 0,
+  },
+  pillFlex: {
+    flex: 1,
+    height: 44,
+    paddingVertical: 0,
   },
   dateRangeFieldWrapper: {
     marginTop: 8,
@@ -342,7 +360,7 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 24,
+    marginTop: 36,
   },
   resetButton: {
     width: 75,

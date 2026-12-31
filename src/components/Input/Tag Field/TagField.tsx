@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Chip from '../../Data Display/Chips/Chip';
 import {
   FILL_NEUTRAL_NORMAL,
+  FOREGROUND_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
@@ -86,7 +87,7 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.subtitle4,
     flex: 1,
     padding: 0,
-    color: FOREGROUND_PRIMARY,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   tagRow: {
     flexDirection: 'row',

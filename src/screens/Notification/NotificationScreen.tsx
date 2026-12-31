@@ -7,6 +7,7 @@ import type { RootStackParamList } from '../../navigation/RootNavigator';
 import AppBar from '../../components/Navigation/App bar/AppBar';
 import Button from '../../components/Input/Button/Button';
 import NotificationListItem from './NotificationListItem';
+import { getActiveGroup } from '../../types/group';
 import * as supportService from '../../services/supportService';
 import type { NotificationItem } from '../../services/supportService';
 import { ApiError } from '../../services/apiClient';
@@ -20,7 +21,10 @@ import {
   NOTIFICATION_SCREEN_TITLE,
   NOTIFICATION_SETTINGS_ACCESSIBILITY_LABEL,
 } from '../../constants/notificationScreenText';
-import { FOREGROUND_DISABLED } from '../../constants/colors';
+import {
+  FOREGROUND_DISABLED,
+  FOREGROUND_NEUTRAL_SUBTLE,
+} from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
 
 const SETTINGS_ICON = require('../../assets/icons/system/Setting.png');
@@ -64,6 +68,15 @@ function NotificationScreen() {
     useCallback(() => {
       load();
     }, [load]),
+  );
+
+  const activeGroupId = getActiveGroup()?.id;
+  const visibleNotifications = notifications.filter(
+    item =>
+      activeGroupId == null ||
+      item.groupId === activeGroupId ||
+      item.category === 'NOTICE' ||
+      item.category === 'MARKETING',
   );
 
   const handlePressSettings = () => {
@@ -124,15 +137,15 @@ function NotificationScreen() {
         </View>
       )}
 
-      {loadState === 'ready' && notifications.length === 0 && (
-        <View style={styles.stateContainer}>
-          <Text style={styles.stateText}>{NOTIFICATION_EMPTY}</Text>
+      {loadState === 'ready' && visibleNotifications.length === 0 && (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyText}>{NOTIFICATION_EMPTY}</Text>
         </View>
       )}
 
-      {loadState === 'ready' && notifications.length > 0 && (
+      {loadState === 'ready' && visibleNotifications.length > 0 && (
         <FlatList
-          data={notifications}
+          data={visibleNotifications}
           keyExtractor={item => item.id}
           renderItem={({ item }) => (
             <NotificationListItem
@@ -156,6 +169,14 @@ const styles = StyleSheet.create({
   stateText: {
     ...TYPOGRAPHY.body2,
     color: FOREGROUND_DISABLED,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    paddingTop: 56,
+  },
+  emptyText: {
+    ...TYPOGRAPHY.body3,
+    color: FOREGROUND_NEUTRAL_SUBTLE,
   },
 });
 

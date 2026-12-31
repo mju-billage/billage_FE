@@ -14,6 +14,7 @@ import AppBar from '../../components/Navigation/App bar/AppBar';
 import BottomSheet from '../../components/Feedback/Dialogs/BottomSheet';
 import CheckListItem from '../../components/Data Display/Lists/CheckListItem';
 import CheckBox from '../../components/Input/Control/CheckBox';
+import Snackbar from '../../components/Feedback/Snackbar/Snackbar';
 import {
   captureWithFeedback,
   ensureGalleryPermission,
@@ -33,7 +34,7 @@ import { SNACKBAR_GALLERY_PERMISSION_DENIED } from '../../constants/commonText';
 import {
   BASIC_0,
   FOREGROUND_INVERSE,
-  NAVY_800,
+  FOREGROUND_NEUTRAL_NORMAL,
   OVERLAY_SCRIM,
 } from '../../constants/colors';
 import { TYPOGRAPHY } from '../../constants/typography';
@@ -48,7 +49,10 @@ type ReceiptGalleryPickerScreenProps = {
   onPicked: (images: PickedImage[]) => void;
   onBack: () => void;
   onMessage: (message: string) => void;
+  /** 갤러리 권한이 영구 거부된 경우. */
   onPermanentlyDenied: () => void;
+  /** 카메라 타일에서 카메라 권한이 영구 거부된 경우 — 이 화면은 닫지 않는다. */
+  onCameraPermanentlyDenied: () => void;
 };
 
 type GridItem = { kind: 'camera' } | { kind: 'photo'; node: PhotoIdentifier['node'] };
@@ -59,6 +63,7 @@ function ReceiptGalleryPickerScreen({
   onBack,
   onMessage,
   onPermanentlyDenied,
+  onCameraPermanentlyDenied,
 }: ReceiptGalleryPickerScreenProps) {
   const { width: windowWidth } = useWindowDimensions();
   const cellSize = (windowWidth - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
@@ -77,6 +82,8 @@ function ReceiptGalleryPickerScreen({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   /** 그리드 안 카메라 타일로 바로 찍은 사진(갤러리 목록엔 없는 것들). */
   const [cameraShots, setCameraShots] = useState<PickedImage[]>([]);
+  /** 이 화면이 떠 있는 동안에는 부모의 스낵바가 안 그려져, 화면을 안 닫는 안내는 여기서 띄운다. */
+  const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null);
 
   const selectedCount = selectedIds.size + cameraShots.length;
 
@@ -131,27 +138,27 @@ function ReceiptGalleryPickerScreen({
   };
 
   const togglePhoto = (node: PhotoIdentifier['node']) => {
+    if (!selectedIds.has(node.id) && selectedCount >= remainingSlots) {
+      setSnackbarMessage(SNACKBAR_RECEIPT_MAX_LIMIT);
+      return;
+    }
     setSelectedIds(current => {
       const next = new Set(current);
       if (next.has(node.id)) {
         next.delete(node.id);
-        return next;
+      } else {
+        next.add(node.id);
       }
-      if (selectedCount >= remainingSlots) {
-        onMessage(SNACKBAR_RECEIPT_MAX_LIMIT);
-        return current;
-      }
-      next.add(node.id);
       return next;
     });
   };
 
   const handlePressCamera = async () => {
     if (selectedCount >= remainingSlots) {
-      onMessage(SNACKBAR_RECEIPT_MAX_LIMIT);
+      setSnackbarMessage(SNACKBAR_RECEIPT_MAX_LIMIT);
       return;
     }
-    const image = await captureWithFeedback(onMessage, onPermanentlyDenied);
+    const image = await captureWithFeedback(setSnackbarMessage, onCameraPermanentlyDenied);
     if (image) {
       setCameraShots(current => [...current, image]);
     }
@@ -193,40 +200,49 @@ function ReceiptGalleryPickerScreen({
         selectedCount={selectedCount}
         onPressSelectionCount={handleConfirm}
       />
-      <FlatList
-        data={gridData}
-        numColumns={GRID_COLUMNS}
-        keyExtractor={(item, index) => (item.kind === 'camera' ? 'camera' : item.node.id) + index}
-        columnWrapperStyle={styles.row}
-        onEndReachedThreshold={0.5}
-        onEndReached={loadMore}
-        renderItem={({ item }) => {
-          if (item.kind === 'camera') {
+      <View style={styles.body}>
+        <FlatList
+          data={gridData}
+          numColumns={GRID_COLUMNS}
+          keyExtractor={(item, index) => (item.kind === 'camera' ? 'camera' : item.node.id) + index}
+          columnWrapperStyle={styles.row}
+          onEndReachedThreshold={0.5}
+          onEndReached={loadMore}
+          renderItem={({ item }) => {
+            if (item.kind === 'camera') {
+              return (
+                <Pressable
+                  style={[styles.cell, { width: cellSize, height: cellSize }, styles.cameraCell]}
+                  onPress={handlePressCamera}
+                >
+                  <Image source={CAMERA_ICON} style={styles.cameraIcon} />
+                  <Text style={styles.cameraLabel}>카메라</Text>
+                </Pressable>
+              );
+            }
+            const selected = selectedIds.has(item.node.id);
             return (
               <Pressable
-                style={[styles.cell, { width: cellSize, height: cellSize }, styles.cameraCell]}
-                onPress={handlePressCamera}
+                style={[styles.cell, { width: cellSize, height: cellSize }]}
+                onPress={() => togglePhoto(item.node)}
               >
-                <Image source={CAMERA_ICON} style={styles.cameraIcon} />
-                <Text style={styles.cameraLabel}>카메라</Text>
+                <Image source={{ uri: item.node.image.uri }} style={styles.cellImage} />
+                {selected && <View style={styles.selectedOverlay} />}
+                <View style={styles.checkboxSlot}>
+                  <CheckBox checked={selected} onToggle={() => togglePhoto(item.node)} shape="circle" />
+                </View>
               </Pressable>
             );
-          }
-          const selected = selectedIds.has(item.node.id);
-          return (
-            <Pressable
-              style={[styles.cell, { width: cellSize, height: cellSize }]}
-              onPress={() => togglePhoto(item.node)}
-            >
-              <Image source={{ uri: item.node.image.uri }} style={styles.cellImage} />
-              {selected && <View style={styles.selectedOverlay} />}
-              <View style={styles.checkboxSlot}>
-                <CheckBox checked={selected} onToggle={() => togglePhoto(item.node)} shape="circle" />
-              </View>
-            </Pressable>
-          );
-        }}
-      />
+          }}
+        />
+        <View style={styles.snackbarSlot} pointerEvents="box-none">
+          <Snackbar
+            visible={snackbarMessage != null}
+            title={snackbarMessage ?? ''}
+            onClose={() => setSnackbarMessage(null)}
+          />
+        </View>
+      </View>
 
       <BottomSheet visible={albumSheetVisible} onClose={() => setAlbumSheetVisible(false)}>
         <CheckListItem
@@ -252,6 +268,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: BASIC_0,
   },
+  body: {
+    flex: 1,
+  },
+  snackbarSlot: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 20,
+    zIndex: 10,
+    elevation: 10,
+  },
   row: {
     gap: GRID_GAP,
   },
@@ -264,18 +291,18 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   cameraCell: {
-    backgroundColor: NAVY_800,
+    backgroundColor: FOREGROUND_NEUTRAL_NORMAL,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 4,
   },
   cameraIcon: {
-    width: 28,
-    height: 28,
+    width: 32,
+    height: 32,
     tintColor: FOREGROUND_INVERSE,
   },
   cameraLabel: {
-    ...TYPOGRAPHY.caption,
+    ...TYPOGRAPHY.button,
     color: FOREGROUND_INVERSE,
   },
   selectedOverlay: {

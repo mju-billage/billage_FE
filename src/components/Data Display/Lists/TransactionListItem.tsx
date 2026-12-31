@@ -7,12 +7,12 @@ import { truncateWithEllipsis } from '../../../utils/truncateWithEllipsis';
 import {
   FILL_NEUTRAL_NORMAL,
   FOREGROUND_NEUTRAL_NORMAL,
-  FOREGROUND_NEUTRAL_SUBTLE,
   FOREGROUND_SECONDARY,
+  FOREGROUND_PRIMARY,
 } from '../../../constants/colors';
 import { TYPOGRAPHY } from '../../../constants/typography';
 
-const RECEIPT_ICON = require('../../../assets/icons/content/Report.png');
+const RECEIPT_ICON = require('../../../assets/icons/content/Bill.png');
 
 type TransactionListItemProps = {
   label?: string; 
@@ -38,6 +38,7 @@ function TransactionListItem({
     <Pressable
       style={({ pressed }) => [
         styles.container,
+        isPendingApproval && styles.containerPending,
         (pressed || hovered) && styles.containerActive,
       ]}
       onPress={onPress}
@@ -68,23 +69,28 @@ function TransactionListItem({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 4,
+    gap: 2,
     borderRadius: 8,
     paddingHorizontal: 20,
-    paddingVertical: 10,
+    paddingVertical: 8,
     marginHorizontal: -20,
+  },
+  // 승인요청 배지가 있는 줄은 디자인에서 68 높이(위아래 10, 간격 4)
+  containerPending: {
+    gap: 4,
+    paddingVertical: 10,
   },
   containerActive: {
     backgroundColor: FILL_NEUTRAL_NORMAL,
   },
   topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 20,
+    alignItems: 'flex-start',
+    minHeight: 16,
   },
   groupName: {
     ...TYPOGRAPHY.caption,
-    color: FOREGROUND_NEUTRAL_SUBTLE,
+    color: FOREGROUND_NEUTRAL_NORMAL,
   },
   statusSlot: {
     marginLeft: 'auto',
@@ -102,10 +108,12 @@ const styles = StyleSheet.create({
   },
   itemName: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
     flex: 1,
   },
   amount: {
     ...TYPOGRAPHY.subtitle1,
+    color: FOREGROUND_PRIMARY,
   },
   amountIncome: {
     color: FOREGROUND_SECONDARY,

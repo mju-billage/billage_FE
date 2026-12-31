@@ -3,11 +3,18 @@ import Svg, { Path } from 'react-native-svg';
 
 type FolderTabShapeProps = {
   fill: string;
+  /** 카드 위로 튀어나오는 높이(옵트인, 기본 20). 탭 높이는 그 두 배라 기울기가 끝나는 자리는 같다. */
+  overhang?: number;
 };
 
-function FolderTabShape({ fill }: FolderTabShapeProps) {
+function FolderTabShape({ fill, overhang }: FolderTabShapeProps) {
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={[
+        styles.wrapper,
+        overhang != null && { top: -overhang, height: overhang * 2 },
+      ]}
+    >
       <Svg
         width="100%"
         height="100%"
